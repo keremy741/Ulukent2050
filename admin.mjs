@@ -1,6 +1,7 @@
 import {randomBytes,scryptSync,timingSafeEqual,createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
-export async function makeAdmin(db,root,allow,body,json,aiStatus){
+import {summarizeResearch,RESEARCH_INSTRUCTIONS} from './research-ai.mjs';
+export async function makeAdmin(db,root,allow,body,json,aiStatus,ai){
  await db.exec("CREATE TABLE IF NOT EXISTS results(id TEXT PRIMARY KEY,created_at INTEGER NOT NULL,scenario TEXT NOT NULL,score INTEGER NOT NULL,water INTEGER NOT NULL,power INTEGER NOT NULL,farm INTEGER NOT NULL,nature INTEGER NOT NULL,access INTEGER NOT NULL,housing INTEGER NOT NULL)");
  const hash=process.env.ADMIN_PASSWORD_HASH||'',sessions=new Map(),page=readFileSync(new URL('./public/admin.html',import.meta.url));
  const digest=t=>createHash('sha256').update(t).digest('hex');
@@ -34,6 +35,19 @@ export async function makeAdmin(db,root,allow,body,json,aiStatus){
   if(a==='dashboard'&&req.method==='GET'){
    const n=async(q,...v)=>(await db.prepare(q).get(...v)).n;
    json(res,200,{total:await n('SELECT count(*) n FROM visitors'),active:await n('SELECT count(*) n FROM visitors WHERE last_seen>=?',Date.now()-90000),privateCount:await n("SELECT count(*) n FROM feedback WHERE visibility='private'"),publicCount:await n("SELECT count(*) n FROM feedback WHERE visibility='public'"),reviews:(await db.prepare('SELECT id,message,visibility,created_at FROM feedback ORDER BY created_at DESC LIMIT 500').all()),games:(await db.prepare('SELECT * FROM results ORDER BY created_at DESC LIMIT 500').all()),averages:(await db.prepare('SELECT count(*) AS count,avg(score) AS score,avg(water) AS water,avg(power) AS power,avg(farm) AS farm,avg(nature) AS nature,avg(access) AS access,avg(housing) AS housing FROM results').get()),daily:(await db.prepare('SELECT day,calls FROM daily ORDER BY day DESC LIMIT 30').all()),research:(await db.prepare('SELECT count(*) AS total,count(post) AS count,count(*)-count(post) AS pending,avg(pre) AS all_pre,avg(CASE WHEN post IS NOT NULL THEN pre END) AS pre,avg(post) AS post FROM research').get()),storage:db.mode,ai:aiStatus()});return true;
+  }
+  if(a==='research-analysis'&&req.method==='POST'){
+   const b=await body(req);
+   const focuses={general:'Genel değerlendirme',topics:'Konu bazında öğrenme kazanımları',method:'Yöntem ve bilimsel sınırlılıklar',report:'Araştırma raporuna uygun bulgular ve sınırlılıklar'};
+   if(!b||!Object.hasOwn(focuses,b.focus)){json(res,400,{error:'invalid_focus'});return true;}
+   const rows=await db.prepare('SELECT pre_answers,post,post_answers FROM research ORDER BY created_at LIMIT 10001').all();
+   if(rows.length>10000){json(res,422,{error:'research_too_large'});return true;}
+   const summary=summarizeResearch(rows),at=new Date().toISOString();
+   if(!summary.paired){json(res,200,{usedAI:false,summary,at,analysis:'Henüz eşleştirilmiş ön test ve son test bulunmuyor. Ön testler kaydedilmiş olsa bile öğrenme puanı farkı hesaplanamaz. Son testler tamamlandıktan sonra yeniden analiz edebilirsin. Bu işlemde yapay zekâ kullanılmadı.'});return true;}
+   if(!aiStatus().configured||typeof ai!=='function'){json(res,503,{error:'ai_not_configured'});return true;}
+   if(!allow('research-ai-global',6,3600000)){json(res,429,{error:'rate_limit'});return true;}
+   const analysis=await ai(RESEARCH_INSTRUCTIONS,JSON.stringify({focus:focuses[b.focus],summary}),1200);
+   json(res,200,{usedAI:true,summary,at,analysis});return true;
   }
   if(a==='restore'&&req.method==='POST'){
    const b=await body(req),spec={
