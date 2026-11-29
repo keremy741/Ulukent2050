@@ -15,7 +15,7 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
  const reply=async(res,r,p,extra={})=>{await store.save(r);json(res,200,{...view(r,p),...extra});};
  setInterval(clean,60000).unref();
  const token=()=>randomBytes(24).toString('hex'),roomCode=()=>randomBytes(4).toString('hex').toUpperCase();
- function view(r,member){const players=[...r.players.values()].map(p=>({alias:p.alias,name:p.name,turn:p.turn,score:p.score,online:Date.now()-p.last<35000,pre:p.shareScores?p.research?.pre??null:null,post:p.shareScores?p.research?.post??null:null,total:p.shareScores?competitionScore(p.score,p.research?.post):null,shareAnswers:!!p.share,owner:p===r.owner,ready:p.ready===true,submitted:!!p.pending,forfeited:!!p.forfeited,cityRank:p.cityRank??null,bonus:p.bonus||0,style:publicStyle(p.style),team:p.team??null,rankLevel:p.rankLevel||0}));players.sort((a,b)=>Number(b.turn===20&&b.total!==null)-Number(a.turn===20&&a.total!==null)||(b.total??-1)-(a.total??-1)||b.score-a.score||b.turn-a.turn||a.alias.localeCompare(b.alias));return {code:r.code,scenario:r.scenario,difficulty:r.difficulty,capacity:r.hosted?30:10,hosted:!!r.hosted,players,teamMode:!!r.teamMode,teams:teamResults(r),schedule:r.schedule||{},seconds:r.seconds||0,deadline:r.roundDeadline||null,serverNow:Date.now(),phase:r.phase,startedAt:r.startedAt||null,round:r.round||0,submitted:!!member.pending,forfeited:!!member.forfeited,reward:member.rewarded?member.award||100:0,rewardPending:!!member.award&&!member.rewarded,alias:member.alias,owner:member===r.owner,shareScores:!!member.shareScores,shareAnswers:!!member.share,allFinished:r.phase==='finished',classroomAnalysis:r.hosted&&r.classroomAnalysis?{summary:r.classroomAnalysis.summary,at:r.classroomAnalysis.at,feedback:r.classroomAnalysis.players.find(x=>x.id===member.alias)?.feedback??null}:null,classroomAnalyzing:!!r.classroomAnalyzing,analysis:member===r.owner?r.analysis??null:undefined};}
+ function view(r,member){const players=[...r.players.values()].map(p=>({alias:p.alias,name:p.name,turn:p.turn,score:p.score,online:!p.left&&!p.forfeited&&Date.now()-p.last<35000,pre:p.shareScores?p.research?.pre??null:null,post:p.shareScores?p.research?.post??null:null,total:p.shareScores?competitionScore(p.score,p.research?.post):null,shareAnswers:!!p.share,owner:p===r.owner,ready:p.ready===true,submitted:!!p.pending,forfeited:!!p.forfeited,cityRank:p.cityRank??null,bonus:p.bonus||0,style:publicStyle(p.style),team:p.team??null,rankLevel:p.rankLevel||0}));players.sort((a,b)=>Number(b.turn===20&&b.total!==null)-Number(a.turn===20&&a.total!==null)||(b.total??-1)-(a.total??-1)||b.score-a.score||b.turn-a.turn||a.alias.localeCompare(b.alias));return {code:r.code,scenario:r.scenario,difficulty:r.difficulty,capacity:r.hosted?30:10,hosted:!!r.hosted,players,teamMode:!!r.teamMode,teams:teamResults(r),schedule:r.schedule||{},seconds:r.seconds||0,deadline:r.roundDeadline||null,serverNow:Date.now(),phase:r.phase,startedAt:r.startedAt||null,round:r.round||0,submitted:!!member.pending,forfeited:!!member.forfeited,reward:member.rewarded?member.award||100:0,rewardPending:!!member.award&&!member.rewarded,alias:member.alias,owner:member===r.owner,shareScores:!!member.shareScores,shareAnswers:!!member.share,decisionConsent:!!member.decisionConsent,allFinished:r.phase==='finished',classroomAnalysis:r.hosted&&r.classroomAnalysis?{summary:r.classroomAnalysis.summary,at:r.classroomAnalysis.at,feedback:r.classroomAnalysis.players.find(x=>x.id===member.alias)?.feedback??null}:null,classroomAnalyzing:!!r.classroomAnalyzing,analysis:member===r.owner?r.analysis??null:undefined};}
  function advance(r,adminNext=false){
   if(r.phase!=='playing'||(r.hosted&&!adminNext))return;
   const active=[...r.players.values()].filter(p=>!p.forfeited);
@@ -73,7 +73,7 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
  }
  const r=rooms.get(String(b.code||'').toUpperCase()),p=r?.players.get(roomTokenKey(b.token));if(!r||!p||p.left){json(res,404,{error:'room_missing'});return true;}
  if(b.action==='leave'){if(['playing','finished'].includes(r.phase)){if(r.phase==='finished'){await settle(r);if(p.award&&!p.rewarded){json(res,503,{error:'reward_pending'});return true;}}else{p.forfeited=true;p.pending=null;}p.left=true;p.last=0;r.last=Date.now();if(!r.hosted&&r.owner===p)r.owner=[...r.players.values()].find(x=>!x.forfeited&&!x.left)||r.owner;advance(r);await store.save(r);await settle(r);await store.save(r);json(res,200,{ok:true});return true;}if(r.phase==='finished'){await settle(r);if(p.award&&!p.rewarded){json(res,503,{error:'reward_pending'});return true;}}r.players.delete(roomTokenKey(b.token));if(!r.players.size){if(r.phase!=='finished')r.phase='abandoned';await store.save(r);rooms.delete(r.code);}else{if(!r.hosted&&r.owner===p)r.owner=[...r.players.values()].find(x=>!x.forfeited)||r.players.values().next().value;advance(r);await settle(r);}r.analysis=null;await store.save(r);json(res,200,{ok:true});return true;}
- if(r.phase==='abandoned'){json(res,409,{error:'room_forfeited'});return true;}
+ if(r.phase==='abandoned'){await store.save(r);json(res,409,{error:'room_forfeited'});return true;}
  expire(r);if(p.forfeited){await store.save(r);json(res,409,{error:'room_forfeited'});return true;}
  if(b.action==='ready'){
   if(r.phase!=='waiting'){json(res,409,{error:'room_started'});return true;}
@@ -89,7 +89,7 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
  if(b.action==='style'){
   p.style=publicStyle(await cosmetics.wallet(p.profileId));p.last=r.last=Date.now();await reply(res,r,p);return true;
  }
- if(b.action==='privacy'){p.shareScores=b.shareScores===true;p.share=p.shareScores&&b.shareAnswers===true;r.analysis=null;p.last=r.last=Date.now();await reply(res,r,p);return true;}
+ if(b.action==='privacy'){if(b.decisionConsent===false){p.decisionConsent=false;if(p.pending)delete p.pending.decision;for(const x of p.history||[])delete x.decision;}p.shareScores=b.shareScores===true;p.share=p.shareScores&&b.shareAnswers===true;r.analysis=null;p.last=r.last=Date.now();await reply(res,r,p);return true;}
  if(b.action==='analyze'){
   if(r.hosted||r.owner!==p){json(res,403,{error:'owner_only'});return true;}
   if(r.phase!=='finished'){json(res,409,{error:'room_not_finished'});return true;}
@@ -114,7 +114,7 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
   advance(r);
  }
 
- if(typeof b.researchId==='string'&&!p.research?.post&&(p.research?.id!==b.researchId||p.turn===20)){const row=await competition.researchFor(b.researchId,p.profileId);if(row&&p.research?.post==null&&(!p.research||p.research.id===row.id)&&(row.post==null||(p.turn===20&&row.scenario===r.scenario&&row.difficulty===r.difficulty))){if(JSON.stringify(p.research)!==JSON.stringify(row)){p.research=row;r.analysis=null;}}}
+ if(typeof b.researchId==='string'&&!p.research?.post&&(p.research?.id!==b.researchId||p.turn===20)){const row=await competition.researchFor(b.researchId,p.profileId);if(row&&row.study_group!=='comparison'&&p.research?.post==null&&(!p.research||p.research.id===row.id)&&(row.post==null||(p.turn===20&&row.scenario===r.scenario&&row.difficulty===r.difficulty))){if(JSON.stringify(p.research)!==JSON.stringify(row)){p.research=row;r.analysis=null;}}}
  await settle(r);
  p.last=r.last=Date.now();await reply(res,r,p);return true;
  };
@@ -127,14 +127,14 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
   if(b.action==='status'){if(r){await settle(r);await store.save(r);}return {room:hostedView(r)};}
   if(b.action==='create'){
    if(r?.classroomAnalyzing||r&&['waiting','playing'].includes(r.phase))return {status:409,error:'live_already_active'};
-   if(r?.phase==='finished'){await settle(r);if([...r.players.values()].some(p=>p.award&&!p.rewarded))return {status:409,error:'reward_pending'};}
+   if(r?.phase==='finished'){await settle(r);await store.save(r);if([...r.players.values()].some(p=>p.award&&!p.rewarded))return {status:409,error:'reward_pending'};}
    if(!scenarios.includes(b.scenario)||!levels.includes(b.difficulty)||rooms.size>=100)return {status:400,error:'invalid_room'};
    let c;do{c=roomCode();}while(rooms.has(c));r={code:c,scenario:b.scenario,difficulty:b.difficulty,last:Date.now(),players:new Map(),counter:0,phase:'waiting',round:0,roundId:token(),hosted:true,schedule:sharedSchedule(),teamMode:b.teamMode===true,seconds:[30,60,90].includes(b.seconds)?b.seconds:0};rooms.set(c,r);hostedCode=c;await store.save(r);return {room:hostedView(r)};
   }
   if(!r||b.code!==r.code)return {status:409,error:'room_changed'};
   if(b.action==='analyze'){
    if(r.phase!=='finished')return {status:409,error:'room_not_finished'};
-   if(r.classroomAnalysis)return {room:hostedView(r)};
+   if(r.classroomAnalysis){await store.save(r);return {room:hostedView(r)};}
    if(r.classroomAnalyzing)return {status:409,error:'analysis_in_progress'};
    if(!aiStatus?.().configured||typeof ai!=='function')return {status:503,error:'ai_not_configured'};
    const payload=classroomPayload(r);
