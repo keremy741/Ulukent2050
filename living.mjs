@@ -272,6 +272,7 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
   }
   return {status:400,error:'invalid_action'};
  };
+ const rawAdmin=handler.adminLive;handler.adminLive=async(b)=>{const result=await rawAdmin(b);if(!result.error&&['create','start','next','remove','cancel','team-names','team-style','team-move','team-captain','announce','pause','resume','extra-time'].includes(b.action)){try{await moderation.log(b.action,b.code||result.room?.code,b.alias||'');}catch(e){console.warn('Admin log failed',e?.code||'db_error');}}return result;};
  handler.publicConfig=()=>({maintenance:!!moderation.settings.maintenance,announcement:moderation.settings.announcement||null});
  return handler;
 }
