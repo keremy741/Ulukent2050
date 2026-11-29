@@ -28,11 +28,11 @@ export async function makeRanks(db,competition,allow,body,json){
   if(b.action==='visibility'&&typeof b.listed==='boolean'){await ensure(p.id);await db.prepare('UPDATE player_ranks SET listed=? WHERE profile_id=?').run(b.listed,p.id);}
   else if(b.action!=='get'){json(res,400,{error:'invalid_action'});return true;}
   const rows=await db.prepare('SELECT p.name,r.rp FROM player_ranks r JOIN player_profiles p ON p.id=r.profile_id WHERE r.listed=true ORDER BY r.rp DESC,p.name,p.id LIMIT 100').all();
-  const date=new Date(),quarter=Math.floor(date.getUTCMonth()/3),since=Date.UTC(date.getUTCFullYear(),quarter*3,1),season=date.getUTCFullYear()+' Q'+(quarter+1);
+  const since=Date.now()-86400000,season='24h';
   const seasonRows=await db.prepare('SELECT p.name,GREATEST(0,SUM(m.rp_delta)) AS rp FROM rank_match_rewards m JOIN player_profiles p ON p.id=m.profile_id JOIN player_ranks r ON r.profile_id=p.id WHERE r.listed=true AND m.created_at>=? AND m.rp_delta IS NOT NULL GROUP BY p.id,p.name ORDER BY rp DESC,p.name LIMIT 100').all(since);
   const ownSeason=await db.prepare('SELECT GREATEST(0,COALESCE(SUM(rp_delta),0)) AS rp FROM rank_match_rewards WHERE profile_id=? AND created_at>=?').get(p.id,since);
-  const history=await db.prepare('SELECT m.score,m.place,m.finishers,m.rp_delta,m.created_at,COALESCE(w.amount,0) AS kdy FROM rank_match_rewards m LEFT JOIN cosmetic_rewards w ON w.profile_id=m.profile_id AND w.round_id=m.round_id WHERE m.profile_id=? ORDER BY m.created_at DESC LIMIT 30').all(p.id);
-  json(res,200,{...await get(p.id),rows,season,seasonRows,seasonRP:ownSeason.rp,history});return true;
+  const history=await db.prepare('SELECT m.score,m.place,m.finishers,m.rp_delta,m.created_at,COALESCE(w.amount,0) AS kdy FROM rank_match_rewards m LEFT JOIN cosmetic_rewards w ON w.profile_id=m.profile_id AND w.round_id=m.round_id WHERE m.profile_id=? AND m.created_at>=? ORDER BY m.created_at DESC LIMIT 100').all(p.id,since);
+  const stats=await db.prepare('SELECT count(*) AS matches,avg(score) AS average,max(score) AS best,count(*) FILTER (WHERE place=1) AS wins FROM rank_match_rewards WHERE profile_id=? AND created_at>=?').get(p.id,since);json(res,200,{...await get(p.id),rows,season,seasonRows,seasonRP:ownSeason.rp,history,stats});return true;
  }
  return {get,award,refresh,handler};
 }

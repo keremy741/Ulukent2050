@@ -115,8 +115,8 @@ export async function makeAdmin(db,root,allow,body,json,aiStatus,ai,adminLive){
   if(a==='player-history'&&req.method==='POST'){
    const b=await body(req);if(typeof b.profileId!=='string'||!/^[a-f0-9]{32}$/.test(b.profileId)){json(res,400,{error:'invalid_profile'});return true;}
    const p=await db.prepare('SELECT p.name,COALESCE(r.rp,0) AS rp,COALESCE(w.balance,0) AS balance FROM player_profiles p LEFT JOIN player_ranks r ON r.profile_id=p.id LEFT JOIN player_wallets w ON w.profile_id=p.id WHERE p.id=?').get(b.profileId);if(!p){json(res,404,{error:'profile_missing'});return true;}
-   const matches=await db.prepare('SELECT m.score,m.place,m.finishers,m.rp_delta,m.created_at,COALESCE(w.amount,0) AS kdy FROM rank_match_rewards m LEFT JOIN cosmetic_rewards w ON w.profile_id=m.profile_id AND w.round_id=m.round_id WHERE m.profile_id=? ORDER BY m.created_at DESC LIMIT 100').all(b.profileId);
-   const rewards=await db.prepare('SELECT amount,created_at FROM cosmetic_rewards WHERE profile_id=? ORDER BY created_at DESC LIMIT 100').all(b.profileId);
+   const matches=await db.prepare('SELECT m.score,m.place,m.finishers,m.rp_delta,m.created_at,COALESCE(w.amount,0) AS kdy FROM rank_match_rewards m LEFT JOIN cosmetic_rewards w ON w.profile_id=m.profile_id AND w.round_id=m.round_id WHERE m.profile_id=? AND m.created_at>=? ORDER BY m.created_at DESC LIMIT 100').all(b.profileId,Date.now()-86400000);
+   const rewards=await db.prepare('SELECT amount,created_at FROM cosmetic_rewards WHERE profile_id=? AND created_at>=? ORDER BY created_at DESC LIMIT 100').all(b.profileId,Date.now()-86400000);
    const changes=await db.prepare('SELECT previous_rp,new_rp,reason,created_at FROM admin_rank_changes WHERE profile_id=? ORDER BY created_at DESC LIMIT 50').all(b.profileId);
    json(res,200,{profile:p,matches,rewards,changes});return true;
   }

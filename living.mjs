@@ -2,11 +2,12 @@ import {randomBytes} from 'node:crypto';
 import {makeCompetition,competitionScore,roomAnalysisData} from './competition.mjs';
 import {makeCosmetics,publicStyle} from './cosmetics.mjs';
 import {makeRanks,RANK_MIN} from './ranks.mjs';
+import {makeRoomChat,DAY} from './room-chat.mjs';
 import {classroomPayload,CLASSROOM_PROMPT,parseClassroomAnalysis} from './classroom-ai.mjs';
 import {makeRoomStore,roomTokenKey,sharedSchedule,teamResults} from './room-store.mjs';
 const TEAM_COLORS=['#66c6ff','#72d89a','#ffd477','#c69cff','#ffad73','#ff9696'];
 const TEAM_ICONS=['💧','🌳','⚡','🏙️','🌾','🌍'];
-const TEAM_MESSAGES=['water','power','farm','nature','access','housing','balance','ready','agree','review'];
+
 function validateTeamNames(raw,count=6){
  if(raw===undefined)return Array.from({length:count},(_,i)=>'Takım '+(i+1));
  if(!Array.isArray(raw)||raw.length!==count||raw.some(n=>typeof n!=='string'))return null;
@@ -22,12 +23,13 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
  const ranks=await makeRanks(db,competition,allow,body,json);
  const cosmetics=await makeCosmetics(db,competition,allow,body,json);
  const rooms=new Map(),keys=['water','power','farm','nature','access','housing'],scenarios=['balanced','dry','growth'],levels=['easy','normal','hard'];
- const store=await makeRoomStore(db);let hostedCode=null;for(const r of await store.restore()){rooms.set(r.code,r);if(r.hosted&&(!hostedCode||(['waiting','playing'].includes(r.phase)&&!['waiting','playing'].includes(rooms.get(hostedCode)?.phase))))hostedCode=r.code;for(const p of r.players.values())if(p.research?.id){try{p.research=await competition.researchFor(p.research.id,p.profileId);}catch{p.research=null;}}}
- const clean=()=>{const now=Date.now();for(const [code,r] of rooms){if(now-r.last>7200000&&!r.classroomAnalyzing){if(['waiting','playing'].includes(r.phase)){r.phase='abandoned';void store.save(r).catch(()=>{});}rooms.delete(code);}}};
+ const store=await makeRoomStore(db);const chat=await makeRoomChat(db);let hostedCode=null;for(const r of await store.restore()){rooms.set(r.code,r);if(r.hosted&&(!hostedCode||(['waiting','playing'].includes(r.phase)&&!['waiting','playing'].includes(rooms.get(hostedCode)?.phase))))hostedCode=r.code;for(const p of r.players.values())if(p.research?.id){try{p.research=await competition.researchFor(p.research.id,p.profileId);}catch{p.research=null;}}}
+ const clean=()=>{const now=Date.now();for(const [code,r] of rooms){if((r.phase==='finished'?now-(r.finishedAt||r.last)>=DAY:now-r.last>7200000)&&!r.classroomAnalyzing&&!r.settlement){if(['waiting','playing'].includes(r.phase)){r.phase='abandoned';void store.save(r).catch(()=>{});}rooms.delete(code);}}};
  const reply=async(res,r,p,extra={})=>{await ranks.refresh(r.players.values());await store.save(r);json(res,200,{...view(r,p),...extra});};
- setInterval(clean,60000).unref();
+ async function pruneHistory(){clean();await store.prune();const cutoff=Date.now()-DAY;await db.prepare('DELETE FROM rank_match_rewards WHERE created_at<?').run(cutoff);await db.prepare('DELETE FROM cosmetic_rewards WHERE created_at<?').run(cutoff);await chat.prune();}
+ await pruneHistory();setInterval(()=>{void pruneHistory().catch(e=>console.warn('History cleanup retry',e?.code||'db_error'));},60000).unref();
  const token=()=>randomBytes(24).toString('hex'),roomCode=()=>randomBytes(4).toString('hex').toUpperCase();
- function view(r,member){const players=[...r.players.values()].map(p=>({alias:p.alias,name:p.name,turn:p.turn,score:p.score,online:!p.left&&!p.forfeited&&Date.now()-p.last<35000,pre:p.shareScores?p.research?.pre??null:null,post:p.shareScores?p.research?.post??null:null,total:p.shareScores?competitionScore(p.score,p.research?.post):null,shareAnswers:!!p.share,owner:p===r.owner,ready:p.ready===true,submitted:!!p.pending,forfeited:!!p.forfeited,cityRank:p.cityRank??null,bonus:p.bonus||0,style:publicStyle(p.style),team:p.team??null,teamName:p.team?r.teamNames?.[p.team-1]??null:null,captain:!!p.team&&r.captains?.[p.team]===p.alias,teamColor:p.team?r.teamColors?.[p.team-1]??TEAM_COLORS[p.team-1]:null,teamIcon:p.team?r.teamIcons?.[p.team-1]??TEAM_ICONS[p.team-1]:null,teamBonus:p.teamBonus||0,rp:p.rp||0}));players.sort((a,b)=>Number(b.turn===20&&b.total!==null)-Number(a.turn===20&&a.total!==null)||(b.total??-1)-(a.total??-1)||b.score-a.score||b.turn-a.turn||a.alias.localeCompare(b.alias));return {code:r.code,scenario:r.scenario,difficulty:r.difficulty,capacity:r.hosted?30:10,hosted:!!r.hosted,ranked:!!r.ranked,players,teamMode:!!r.teamMode,teamNames:r.teamNames||null,teamCount:r.teamCount||6,teamColors:r.teamColors||TEAM_COLORS,teamIcons:r.teamIcons||TEAM_ICONS,paused:!!r.paused,pausedRemaining:r.pausedRemaining??null,announcement:r.announcement||null,tournament:r.tournament||null,teamMessages:member.team?(r.teamMessages||[]).filter(m=>m.team===member.team).slice(-12):[],teamVotes:member.team?Object.fromEntries(keys.map(k=>[k,[...r.players.values()].filter(p=>!p.forfeited&&p.team===member.team&&p.teamVote?.round===r.round&&p.teamVote.key===k).length])):null,myTeamVote:member.teamVote?.round===r.round?member.teamVote.key:null,teams:teamResults(r),schedule:r.schedule||{},seconds:r.seconds||0,deadline:r.roundDeadline||null,serverNow:Date.now(),phase:r.phase,startedAt:r.startedAt||null,round:r.round||0,submitted:!!member.pending,forfeited:!!member.forfeited,reward:member.rewarded?member.award||100:0,rewardPending:!!member.award&&!member.rewarded,alias:member.alias,owner:member===r.owner,shareScores:!!member.shareScores,shareAnswers:!!member.share,decisionConsent:!!member.decisionConsent,allFinished:r.phase==='finished',classroomAnalysis:r.hosted&&r.classroomAnalysis?{summary:r.classroomAnalysis.summary,at:r.classroomAnalysis.at,feedback:r.classroomAnalysis.players.find(x=>x.id===member.alias)?.feedback??null}:null,classroomAnalyzing:!!r.classroomAnalyzing,analysis:member===r.owner?r.analysis??null:undefined};}
+ function view(r,member){const players=[...r.players.values()].map(p=>({alias:p.alias,name:p.name,turn:p.turn,score:p.score,online:!p.left&&!p.forfeited&&Date.now()-p.last<35000,pre:p.shareScores?p.research?.pre??null:null,post:p.shareScores?p.research?.post??null:null,total:p.shareScores?competitionScore(p.score,p.research?.post):null,shareAnswers:!!p.share,owner:p===r.owner,ready:p.ready===true,submitted:!!p.pending,forfeited:!!p.forfeited,cityRank:p.cityRank??null,bonus:p.bonus||0,style:publicStyle(p.style),team:p.team??null,teamName:p.team?r.teamNames?.[p.team-1]??null:null,captain:!!p.team&&r.captains?.[p.team]===p.alias,teamColor:p.team?r.teamColors?.[p.team-1]??TEAM_COLORS[p.team-1]:null,teamIcon:p.team?r.teamIcons?.[p.team-1]??TEAM_ICONS[p.team-1]:null,teamBonus:p.teamBonus||0,rp:p.rp||0}));players.sort((a,b)=>Number(b.turn===20&&b.total!==null)-Number(a.turn===20&&a.total!==null)||(b.total??-1)-(a.total??-1)||b.score-a.score||b.turn-a.turn||a.alias.localeCompare(b.alias));return {code:r.code,scenario:r.scenario,difficulty:r.difficulty,capacity:r.hosted?30:10,hosted:!!r.hosted,ranked:!!r.ranked,players,teamMode:!!r.teamMode,teamNames:r.teamNames||null,teamCount:r.teamCount||6,teamColors:r.teamColors||TEAM_COLORS,teamIcons:r.teamIcons||TEAM_ICONS,paused:!!r.paused,pausedRemaining:r.pausedRemaining??null,announcement:r.announcement||null,tournament:r.tournament||null,finishedAt:r.finishedAt??null,teamVotes:member.team?Object.fromEntries(keys.map(k=>[k,[...r.players.values()].filter(p=>!p.forfeited&&p.team===member.team&&p.teamVote?.round===r.round&&p.teamVote.key===k).length])):null,myTeamVote:member.teamVote?.round===r.round?member.teamVote.key:null,teams:teamResults(r),schedule:r.schedule||{},seconds:r.seconds||0,deadline:r.roundDeadline||null,serverNow:Date.now(),phase:r.phase,startedAt:r.startedAt||null,round:r.round||0,submitted:!!member.pending,forfeited:!!member.forfeited,reward:member.rewarded?member.award||100:0,rewardPending:!!member.award&&!member.rewarded,alias:member.alias,owner:member===r.owner,shareScores:!!member.shareScores,shareAnswers:!!member.share,decisionConsent:!!member.decisionConsent,allFinished:r.phase==='finished',classroomAnalysis:r.hosted&&r.classroomAnalysis?{summary:r.classroomAnalysis.summary,at:r.classroomAnalysis.at,feedback:r.classroomAnalysis.players.find(x=>x.id===member.alias)?.feedback??null}:null,classroomAnalyzing:!!r.classroomAnalyzing,analysis:member===r.owner?r.analysis??null:undefined};}
  function advance(r,adminNext=false){
   if(r.phase!=='playing'||r.paused||(r.hosted&&!adminNext))return;
   const active=[...r.players.values()].filter(p=>!p.forfeited);
@@ -36,14 +38,14 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
   for(const p of active){p.turn=p.pending.turn;p.score=p.pending.score;(p.history||=[]).push({turn:p.turn,score:p.score,values:p.pending.values,...(p.decisionConsent&&p.pending.decision?{decision:p.pending.decision}:{} )});p.pending=null;}
   r.round++;r.roundDeadline=r.seconds&&r.round<20?Date.now()+r.seconds*1000:null;
   if(r.round===20){
-   r.phase='finished';
+   r.phase='finished';r.finishedAt=Date.now();
    const finishers=active.sort((a,b)=>b.score-a.score||a.alias.localeCompare(b.alias));
    for(let i=0;i<finishers.length;i++){const p=finishers[i];p.cityRank=finishers.findIndex(x=>x.score===p.score)+1;p.bonus=finishers.length>=2?({1:150,2:100,3:50}[p.cityRank]||0):0;p.award=100+p.bonus;}
    if(r.teamMode&&r.teamBonusEnabled){const teams=teamResults(r);if(teams.length>=2)for(const p of finishers){if(teams.some(t=>t.team===p.team&&t.score===teams[0].score)){p.teamBonus=100;p.award+=100;}}}
   }
  }
  function expire(r){if(r.phase!=='playing'||r.hosted)return;for(const p of r.players.values())if(!p.forfeited&&Date.now()-p.last>=120000){p.forfeited=true;p.pending=null;}if(r.owner?.forfeited){r.owner=[...r.players.values()].find(p=>!p.forfeited)||r.owner;}advance(r);}
- async function settle(r){if(r.phase!=='finished')return;if(r.settlement)return r.settlement;
+ async function settle(r){if(r.phase!=='finished'||Date.now()-(r.finishedAt||r.last)>=DAY)return;if(r.settlement)return r.settlement;
   r.settlement=(async()=>{if(r.ranked&&!r.hosted){await store.save(r);const finishers=[...r.players.values()].filter(p=>p.turn===20&&!p.forfeited);if(finishers.length>=2){for(const p of finishers){if(p.rankSettled)continue;try{await ranks.award(p.profileId,r.roundId,p.score,p.cityRank,finishers.length);p.rankSettled=true;}catch(e){console.warn('RP settlement retry required',e?.code||'db_error');}}}}for(const p of r.players.values()){if(!p.award||p.rewarded)continue;try{await cosmetics.reward(p.profileId,r.roundId,p.award);p.rewarded=true;}catch(e){console.warn('Room reward retry required',e?.code||'db_error');}}})();
   try{await r.settlement;}finally{r.settlement=null;}
  }
@@ -105,10 +107,14 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
   if(!r.teamMode||!p.team||r.phase!=='playing'||r.paused||b.round!==r.round||!keys.includes(b.key)){json(res,409,{error:'invalid_vote'});return true;}
   if(!allow('team-vote:'+p.profileId,15,10000)){json(res,429,{error:'rate_limit'});return true;}p.teamVote={round:r.round,key:b.key};await reply(res,r,p);return true;
  }
- if(b.action==='team-message'){
-  if(!r.teamMode||!p.team||!['waiting','playing'].includes(r.phase)||!TEAM_MESSAGES.includes(b.message)){json(res,400,{error:'invalid_message'});return true;}
-  if(!allow('team-message:'+p.profileId,8,10000)){json(res,429,{error:'rate_limit'});return true;}
-  (r.teamMessages||=[]).push({team:p.team,alias:p.alias,name:p.name,message:b.message,at:Date.now()});r.teamMessages=r.teamMessages.slice(-120);await reply(res,r,p);return true;
+ if(b.action==='chat-list'||b.action==='chat-send'){
+  if(!['waiting','playing','finished'].includes(r.phase)||!['public','team'].includes(b.channel)||(b.channel==='team'&&!p.team)){json(res,403,{error:'chat_unavailable'});return true;}
+  if(!allow('chat-read:'+p.profileId,120,60000)){json(res,429,{error:'rate_limit'});return true;}
+  if(b.action==='chat-send'){
+   if(!allow('chat-send:'+p.profileId,8,10000)){json(res,429,{error:'rate_limit'});return true;}
+   if(!await chat.send(r,p,b.channel,b.message)){json(res,400,{error:'invalid_message'});return true;}
+  }
+  json(res,200,{messages:await chat.list(r,p,b.channel)});return true;
  }
  if(b.action==='style'){
   p.style=publicStyle(await cosmetics.wallet(p.profileId));p.last=r.last=Date.now();await reply(res,r,p);return true;
@@ -148,6 +154,15 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
  function hostedView(r){if(!r)return null;const v=view(r,{});return {code:v.code,scenario:v.scenario,difficulty:v.difficulty,phase:v.phase,round:v.round,capacity:v.capacity,teamMode:v.teamMode,teamNames:v.teamNames,teamCount:v.teamCount,teamColors:v.teamColors,teamIcons:v.teamIcons,paused:v.paused,pausedRemaining:v.pausedRemaining,announcement:v.announcement,tournament:v.tournament,teams:v.teams,seconds:v.seconds,deadline:v.deadline,serverNow:v.serverNow,schedule:v.schedule,players:v.players.map(p=>({alias:p.alias,name:p.name,turn:p.turn,score:p.score,online:p.online,ready:p.ready,submitted:p.submitted,forfeited:p.forfeited,cityRank:p.cityRank,bonus:p.bonus,style:p.style,team:p.team,teamName:p.teamName,captain:p.captain,teamColor:p.teamColor,teamIcon:p.teamIcon,teamBonus:p.teamBonus,rp:p.rp,invalidSubmissions:[...r.players.values()].find(x=>x.alias===p.alias)?.invalidSubmissions||0,values:[...r.players.values()].find(x=>x.alias===p.alias)?.history?.at(-1)?.values||[50,50,50,50,50,50]})),classroomAnalyzing:!!r.classroomAnalyzing,classroomAnalysis:r.classroomAnalysis?{summary:r.classroomAnalysis.summary,at:r.classroomAnalysis.at,players:r.classroomAnalysis.players.map(x=>({...x,name:[...r.players.values()].find(p=>p.alias===x.id)?.name||x.id}))}:null,rewardPending:[...r.players.values()].filter(p=>p.award&&!p.rewarded).length};}
  handler.adminLive=async(b)=>{
   clean();let r=rooms.get(hostedCode);
+  if(b.action==='chat-list'){
+   const code=typeof b.code==='string'?b.code.trim().toUpperCase():'',channel=b.channel||'all';
+   if((code&&!/^[A-F0-9]{8}$/.test(code))||!['all','public','team'].includes(channel))return {status:400,error:'invalid_filter'};
+   return {messages:await chat.adminList(code,channel)};
+  }
+  if(b.action==='chat-delete'){
+   if(typeof b.id!=='string'||!/^[a-f0-9]{32}$/.test(b.id))return {status:400,error:'invalid_id'};
+   return {ok:await chat.remove(b.id)};
+  }
   if(b.action==='archives')return {archives:await store.archives()};
   if(b.action==='decision-stats')return {decisions:await store.decisionStats()};
   if(b.action==='status'){if(r){await settle(r);await store.save(r);}return {room:hostedView(r)};}
