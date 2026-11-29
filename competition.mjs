@@ -2,11 +2,16 @@ import {randomBytes,createHash} from 'node:crypto';
 import {canonicalize,publicQuiz,QUIZ_KEYS,topicResults,quizForm} from './quiz-bank.mjs';
 const uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
 const hash=s=>createHash('sha256').update(s).digest('hex');
+export function normalizePlayerName(name){return name.normalize('NFKC').trim().replace(/\s+/gu,' ').toLowerCase().replace(/i\u0307/g,'i').replace(/\u0131/g,'i');}
 const valid=a=>Array.isArray(a)&&a.length===10&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=2);
 const score=(a,k)=>a.reduce((n,x,i)=>n+Number(x===k[i]),0);
 const scenarios=['balanced','dry','growth'],levels=['easy','normal','hard'];
 export async function makeCompetition(db,allow,body,json){
  await db.exec('CREATE TABLE IF NOT EXISTS player_profiles(id TEXT PRIMARY KEY,name TEXT NOT NULL,token_hash TEXT UNIQUE NOT NULL,created_at BIGINT NOT NULL); CREATE TABLE IF NOT EXISTS research_identity(research_id TEXT PRIMARY KEY,profile_id TEXT NOT NULL REFERENCES player_profiles(id),pre_raw TEXT NOT NULL,post_raw TEXT);');
+ // Reserve all historical names without modifying any existing profile or research result.
+ await db.exec('CREATE TABLE IF NOT EXISTS player_name_claims(name_key TEXT PRIMARY KEY)');
+ const existing=await db.prepare('SELECT name FROM player_profiles').all();
+ for(const name of new Set(existing.map(p=>normalizePlayerName(p.name))))await db.prepare('INSERT INTO player_name_claims(name_key) VALUES(?) ON CONFLICT DO NOTHING').run(name);
  async function profile(b){if(typeof b?.profileToken!=='string'||!/^[a-f0-9]{64}$/.test(b.profileToken))return null;return (await db.prepare('SELECT id,name FROM player_profiles WHERE token_hash=?').get(hash(b.profileToken)))||null;}
  async function researchFor(id,profileId){if(!uuid(id))return null;return (await db.prepare('SELECT r.id,r.pre,r.post,r.pre_answers,r.post_answers,r.scenario,r.difficulty,i.pre_raw,i.post_raw FROM research r JOIN research_identity i ON i.research_id=r.id WHERE r.id=? AND i.profile_id=?').get(id,profileId))||null;}
  async function handler(req,res,path,ip){
@@ -18,10 +23,11 @@ export async function makeCompetition(db,allow,body,json){
   if(path==='/api/profile'){
    if(b.action==='get'){const p=await profile(b);json(res,p?200:401,p?{id:p.id,name:p.name}:{error:'profile_required'});return true;}
    if(!allow('profile-create:'+ip,15,3600000)){json(res,429,{error:'rate_limit'});return true;}
-   const name=typeof b.name==='string'?b.name.trim().normalize('NFC'):'';
+   const name=typeof b.name==='string'?b.name.normalize('NFKC').trim().replace(/\s+/gu,' '):'';
    if(b.action!=='register'||b.consent!==true||name.length<2||name.length>24||!(/^[\p{L}\p{M}\p{N} _.-]+$/u.test(name))||/\d{6,}/.test(name)){json(res,400,{error:'invalid_name'});return true;}
    const token=randomBytes(32).toString('hex'),id=randomBytes(16).toString('hex');
-   await db.prepare('INSERT INTO player_profiles VALUES(?,?,?,?)').run(id,name,hash(token),Date.now());json(res,201,{id,name,token});return true;
+   const claim=await db.prepare('WITH reserved AS (INSERT INTO player_name_claims(name_key) VALUES(?) ON CONFLICT DO NOTHING RETURNING name_key) INSERT INTO player_profiles(id,name,token_hash,created_at) SELECT ?,?,?,? FROM reserved').run(normalizePlayerName(name),id,name,hash(token),Date.now());
+   if(!claim.changes){json(res,409,{error:'name_taken'});return true;}json(res,201,{id,name,token});return true;
   }
   const p=await profile(b);if(!p){json(res,401,{error:'profile_required'});return true;}
   if(!uuid(b.id)){json(res,400,{error:'invalid_id'});return true;}
