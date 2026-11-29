@@ -35,6 +35,28 @@ export async function makeAdmin(db,root,allow,body,json,aiStatus){
    const n=async(q,...v)=>(await db.prepare(q).get(...v)).n;
    json(res,200,{total:await n('SELECT count(*) n FROM visitors'),active:await n('SELECT count(*) n FROM visitors WHERE last_seen>=?',Date.now()-90000),privateCount:await n("SELECT count(*) n FROM feedback WHERE visibility='private'"),publicCount:await n("SELECT count(*) n FROM feedback WHERE visibility='public'"),reviews:(await db.prepare('SELECT id,message,visibility,created_at FROM feedback ORDER BY created_at DESC LIMIT 500').all()),games:(await db.prepare('SELECT * FROM results ORDER BY created_at DESC LIMIT 500').all()),averages:(await db.prepare('SELECT count(*) AS count,avg(score) AS score,avg(water) AS water,avg(power) AS power,avg(farm) AS farm,avg(nature) AS nature,avg(access) AS access,avg(housing) AS housing FROM results').get()),daily:(await db.prepare('SELECT day,calls FROM daily ORDER BY day DESC LIMIT 30').all()),research:(await db.prepare('SELECT count(*) AS count,avg(pre) AS pre,avg(post) AS post FROM research').get()),storage:db.mode,ai:aiStatus()});return true;
   }
+  if(a==='restore'&&req.method==='POST'){
+   const b=await body(req),spec={
+    feedback:['id','visibility','message','created_at'],
+    results:['id','created_at','scenario','score','water','power','farm','nature','access','housing'],
+    research:['id','created_at','scenario','difficulty','pre','post','pre_answers','post_answers'],
+    daily:['day','calls']
+   };
+   if(!Object.hasOwn(spec,b.kind)||!Array.isArray(b.rows)||b.rows.length<1||b.rows.length>25){json(res,400,{error:'invalid_backup'});return true;}
+   const num=(v,min,max)=>typeof v==='number'&&Number.isInteger(v)&&v>=min&&v<=max;
+   const date=v=>{const n=typeof v==='number'?v:Date.parse(v);return Number.isInteger(n)&&n>0&&n<=Date.now()+86400000?n:null;};
+   const uuid=v=>typeof v==='string'&&/^[a-f0-9-]{36}$/i.test(v);
+   const scenario=v=>['balanced','dry','growth'].includes(v);
+   const answers=v=>{try{const a=typeof v==='string'?JSON.parse(v):v;return Array.isArray(a)&&a.length===10&&a.every(n=>num(n,0,2))?JSON.stringify(a):null;}catch{return null;}};
+   const rows=[];for(const x of b.rows){if(!x||typeof x!=='object'){json(res,400,{error:'invalid_row'});return true;}const ts=date(x.created_at);
+    if(b.kind==='feedback'){if(!ts||typeof x.id!=='string'||!/^[a-f0-9]{24}$/.test(x.id)||!['private','public'].includes(x.visibility)||typeof x.message!=='string'||x.message.length<10||x.message.length>801){json(res,400,{error:'invalid_row'});return true;}rows.push([x.id,x.message,x.visibility,ts]);}
+    else if(b.kind==='results'){const k=['score','water','power','farm','nature','access','housing'];if(!ts||!uuid(x.id)||!scenario(x.scenario)||!k.every(v=>num(x[v],0,100))){json(res,400,{error:'invalid_row'});return true;}rows.push([x.id,ts,x.scenario,...k.map(v=>x[v])]);}
+    else if(b.kind==='research'){const pre=answers(x.pre_answers),post=answers(x.post_answers);if(!ts||!uuid(x.id)||!scenario(x.scenario)||!['easy','normal','hard'].includes(x.difficulty)||!num(x.pre,0,10)||!num(x.post,0,10)||!pre||!post){json(res,400,{error:'invalid_row'});return true;}rows.push([x.id,ts,x.scenario,x.difficulty,x.pre,x.post,pre,post]);}
+    else{if(typeof x.day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x.day)||!num(x.calls,0,1000000)){json(res,400,{error:'invalid_row'});return true;}rows.push([x.day,x.calls]);}
+   }
+   const queries={feedback:'INSERT OR IGNORE INTO feedback VALUES(?,?,?,?)',results:'INSERT OR IGNORE INTO results VALUES(?,?,?,?,?,?,?,?,?,?)',research:'INSERT OR IGNORE INTO research VALUES(?,?,?,?,?,?,?,?)',daily:'INSERT INTO daily VALUES(?,?) ON CONFLICT(day) DO UPDATE SET calls=CASE WHEN excluded.calls>daily.calls THEN excluded.calls ELSE daily.calls END'};
+   let written=0;for(const v of rows)written+=(await db.prepare(queries[b.kind]).run(...v)).changes||0;json(res,200,{ok:true,written});return true;
+  }
   if(a==='records'&&req.method==='POST'){const b=await body(req);const queries={research:'SELECT * FROM research ORDER BY created_at DESC LIMIT 50 OFFSET ?',visitors:'SELECT alias,first_seen,last_seen FROM visitors ORDER BY first_seen DESC,alias LIMIT 50 OFFSET ?',results:'SELECT * FROM results ORDER BY created_at DESC LIMIT 50 OFFSET ?',feedback:'SELECT * FROM feedback ORDER BY created_at DESC LIMIT 50 OFFSET ?',daily:'SELECT day,calls FROM daily ORDER BY day DESC LIMIT 50 OFFSET ?'};if(!Object.hasOwn(queries,b.kind)||!Number.isInteger(b.offset)||b.offset<0||b.offset>1000000){json(res,400,{error:'invalid_page'});return true;}const rows=await db.prepare(queries[b.kind]).all(b.offset);json(res,200,{rows,offset:b.offset,more:rows.length===50});return true;}
   if(a==='visitors.csv'&&req.method==='GET'){csv(res,'ulukent-visitors.csv',['alias','first_seen','last_seen'],(await db.prepare('SELECT alias,first_seen,last_seen FROM visitors ORDER BY first_seen DESC').all()).map(x=>({...x,first_seen:new Date(x.first_seen).toISOString(),last_seen:new Date(x.last_seen).toISOString()})));return true;}
   if(a==='delete-feedback'&&req.method==='POST'){const b=await body(req);if(typeof b.id!=='string'||!/^[a-f0-9]{24}$/.test(b.id)){json(res,400,{error:'invalid_id'});return true;}json(res,200,{ok:(await db.prepare('DELETE FROM feedback WHERE id=?').run(b.id)).changes>0});return true;}
