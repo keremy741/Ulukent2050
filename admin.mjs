@@ -57,6 +57,11 @@ export async function makeAdmin(db,root,allow,body,json,aiStatus,ai,adminLive){
    const n=async(q,...v)=>(await db.prepare(q).get(...v)).n;
    json(res,200,{total:await n('SELECT count(*) n FROM visitors'),active:await n('SELECT count(*) n FROM visitors WHERE last_seen>=?',Date.now()-90000),privateCount:await n("SELECT count(*) n FROM feedback WHERE visibility='private'"),publicCount:await n("SELECT count(*) n FROM feedback WHERE visibility='public'"),reviews:(await db.prepare('SELECT id,message,visibility,created_at FROM feedback ORDER BY created_at DESC LIMIT 500').all()),games:(await db.prepare('SELECT * FROM results ORDER BY created_at DESC LIMIT 500').all()),averages:(await db.prepare('SELECT count(*) AS count,avg(score) AS score,avg(water) AS water,avg(power) AS power,avg(farm) AS farm,avg(nature) AS nature,avg(access) AS access,avg(housing) AS housing FROM results').get()),daily:(await db.prepare('SELECT day,calls FROM daily ORDER BY day DESC LIMIT 30').all()),research:(await db.prepare('SELECT count(*) AS total,count(post) AS count,count(*)-count(post) AS pending,avg(pre) AS all_pre,avg(CASE WHEN post IS NOT NULL THEN pre END) AS pre,avg(post) AS post FROM research').get()),storage:db.mode,ai:aiStatus()});return true;
   }
+  if(a==='research-stats'&&req.method==='GET'){
+   const rows=await db.prepare('SELECT pre_answers,post,post_answers FROM research ORDER BY created_at LIMIT 10001').all();
+   if(rows.length>10000){json(res,422,{error:'research_too_large'});return true;}
+   const summary=summarizeResearch(rows);json(res,200,{summary,at:Date.now()});return true;
+  }
   if(a==='research-analysis'&&req.method==='POST'){
    const b=await body(req);
    const focuses={general:'Genel değerlendirme',topics:'Konu bazında öğrenme kazanımları',method:'Yöntem ve bilimsel sınırlılıklar',report:'Araştırma raporuna uygun bulgular ve sınırlılıklar'};
