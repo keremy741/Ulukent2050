@@ -11,9 +11,9 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
  const clean=()=>{const now=Date.now();for(const [code,r] of rooms){if(now-r.last>7200000)rooms.delete(code);}};
  setInterval(clean,60000).unref();
  const token=()=>randomBytes(24).toString('hex'),roomCode=()=>randomBytes(4).toString('hex').toUpperCase();
- function view(r,member){const players=[...r.players.values()].map(p=>({alias:p.alias,name:p.name,turn:p.turn,score:p.score,online:Date.now()-p.last<35000,pre:p.shareScores?p.research?.pre??null:null,post:p.shareScores?p.research?.post??null:null,total:p.shareScores?competitionScore(p.score,p.research?.post):null,shareAnswers:!!p.share,owner:p===r.owner,ready:p.ready===true,submitted:!!p.pending,forfeited:!!p.forfeited,cityRank:p.cityRank??null,bonus:p.bonus||0,style:publicStyle(p.style)}));players.sort((a,b)=>Number(b.turn===20&&b.total!==null)-Number(a.turn===20&&a.total!==null)||(b.total??-1)-(a.total??-1)||b.score-a.score||b.turn-a.turn||a.alias.localeCompare(b.alias));return {code:r.code,scenario:r.scenario,difficulty:r.difficulty,capacity:10,players,phase:r.phase,startedAt:r.startedAt||null,round:r.round||0,submitted:!!member.pending,forfeited:!!member.forfeited,reward:member.rewarded?member.award||100:0,rewardPending:!!member.award&&!member.rewarded,alias:member.alias,owner:member===r.owner,shareScores:!!member.shareScores,shareAnswers:!!member.share,allFinished:r.phase==='finished',analysis:member===r.owner?r.analysis??null:undefined};}
- function advance(r){
-  if(r.phase!=='playing')return;
+ function view(r,member){const players=[...r.players.values()].map(p=>({alias:p.alias,name:p.name,turn:p.turn,score:p.score,online:Date.now()-p.last<35000,pre:p.shareScores?p.research?.pre??null:null,post:p.shareScores?p.research?.post??null:null,total:p.shareScores?competitionScore(p.score,p.research?.post):null,shareAnswers:!!p.share,owner:p===r.owner,ready:p.ready===true,submitted:!!p.pending,forfeited:!!p.forfeited,cityRank:p.cityRank??null,bonus:p.bonus||0,style:publicStyle(p.style)}));players.sort((a,b)=>Number(b.turn===20&&b.total!==null)-Number(a.turn===20&&a.total!==null)||(b.total??-1)-(a.total??-1)||b.score-a.score||b.turn-a.turn||a.alias.localeCompare(b.alias));return {code:r.code,scenario:r.scenario,difficulty:r.difficulty,capacity:r.hosted?30:10,hosted:!!r.hosted,players,phase:r.phase,startedAt:r.startedAt||null,round:r.round||0,submitted:!!member.pending,forfeited:!!member.forfeited,reward:member.rewarded?member.award||100:0,rewardPending:!!member.award&&!member.rewarded,alias:member.alias,owner:member===r.owner,shareScores:!!member.shareScores,shareAnswers:!!member.share,allFinished:r.phase==='finished',analysis:member===r.owner?r.analysis??null:undefined};}
+ function advance(r,adminNext=false){
+  if(r.phase!=='playing'||(r.hosted&&!adminNext))return;
   const active=[...r.players.values()].filter(p=>!p.forfeited);
   if(!active.length){r.phase='abandoned';return;}
   if(!active.every(p=>p.pending?.turn===r.round+1))return;
@@ -25,18 +25,18 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
    for(let i=0;i<finishers.length;i++){const p=finishers[i];p.cityRank=finishers.findIndex(x=>x.score===p.score)+1;p.bonus=finishers.length>=2?({1:150,2:100,3:50}[p.cityRank]||0):0;p.award=100+p.bonus;}
   }
  }
- function expire(r){if(r.phase!=='playing')return;for(const p of r.players.values())if(!p.forfeited&&Date.now()-p.last>=40000){p.forfeited=true;p.pending=null;}if(r.owner?.forfeited){r.owner=[...r.players.values()].find(p=>!p.forfeited)||r.owner;}advance(r);}
+ function expire(r){if(r.phase!=='playing'||r.hosted)return;for(const p of r.players.values())if(!p.forfeited&&Date.now()-p.last>=40000){p.forfeited=true;p.pending=null;}if(r.owner?.forfeited){r.owner=[...r.players.values()].find(p=>!p.forfeited)||r.owner;}advance(r);}
  async function settle(r){if(r.phase!=='finished')return;if(r.settlement)return r.settlement;
   r.settlement=(async()=>{for(const p of r.players.values()){if(!p.award||p.rewarded)continue;try{await cosmetics.reward(p.profileId,r.roundId,p.award);p.rewarded=true;}catch(e){console.warn('Room reward retry required',e?.code||'db_error');}}})();
   try{await r.settlement;}finally{r.settlement=null;}
  }
- return async(req,res,path,ip)=>{
+ const handler=async(req,res,path,ip)=>{
  if(await competition.handler(req,res,path,ip))return true;
  if(await cosmetics.handler(req,res,path,ip))return true;
  if(!['/api/rooms','/api/research'].includes(path))return false;
  if(req.method!=='POST'){json(res,405,{error:'method'});return true;}
  if(req.headers.origin){try{if(new URL(req.headers.origin).host!==req.headers.host){json(res,403,{error:'origin'});return true;}}catch{json(res,403,{error:'origin'});return true;}}
- if(!allow('living:'+ip,480,60000)){json(res,429,{error:'rate_limit'});return true;}
+ if(!allow('living:'+ip,2200,60000)){json(res,429,{error:'rate_limit'});return true;}
  const b=await body(req);
  if(path==='/api/research'){
   const valid=a=>Array.isArray(a)&&a.length===10&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=2);
@@ -56,26 +56,27 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
  }
  clean();
  if(b.action==='create'||b.action==='join'){
-  if(!allow('room-join:'+ip,30,60000)){json(res,429,{error:'rate_limit'});return true;}
+  if(!allow('room-join:'+ip,100,60000)){json(res,429,{error:'rate_limit'});return true;}
   const profile=await competition.profile(b);if(!profile){json(res,401,{error:'profile_required'});return true;}
   let r;if(b.action==='create'){if(rooms.size>=100||!scenarios.includes(b.scenario)||!levels.includes(b.difficulty)){json(res,400,{error:'room_limit'});return true;}let c;do{c=roomCode();}while(rooms.has(c));r={code:c,scenario:b.scenario,difficulty:b.difficulty,last:Date.now(),players:new Map(),counter:0,phase:'waiting',round:0,roundId:token()};rooms.set(c,r);}
   else{r=rooms.get(String(b.code||'').toUpperCase());if(!r){json(res,404,{error:'room_missing'});return true;}}
   if(r.phase!=='waiting'){json(res,409,{error:'room_started'});return true;}
-  if(r.players.size>=10){json(res,409,{error:'room_full'});return true;}
+  if(r.players.size>=(r.hosted?30:10)){json(res,409,{error:'room_full'});return true;}
   if([...r.players.values()].some(p=>p.profileId===profile.id)){json(res,409,{error:'already_joined'});return true;}
   const style=publicStyle(await cosmetics.wallet(profile.id));
-  if(r.phase!=='waiting'||r.players.size>=10||[...r.players.values()].some(p=>p.profileId===profile.id)){json(res,409,{error:'room_changed'});return true;}
-  const t=token(),p={alias:'U-'+(++r.counter),name:profile.name,profileId:profile.id,turn:0,score:50,last:Date.now(),shareScores:b.shareScores===true,share:b.shareScores===true&&b.shareAnswers===true,research:null,ready:false,style,rewarded:false};r.players.set(t,p);if(!r.owner)r.owner=p;r.last=Date.now();r.analysis=null;json(res,200,{...view(r,p),token:t});return true;
+  if(r.phase!=='waiting'||r.players.size>=(r.hosted?30:10)||[...r.players.values()].some(p=>p.profileId===profile.id)){json(res,409,{error:'room_changed'});return true;}
+  const t=token(),p={alias:'U-'+(++r.counter),name:profile.name,profileId:profile.id,turn:0,score:50,last:Date.now(),shareScores:b.shareScores===true,share:b.shareScores===true&&b.shareAnswers===true,research:null,ready:false,style,rewarded:false};r.players.set(t,p);if(!r.hosted&&!r.owner)r.owner=p;r.last=Date.now();r.analysis=null;json(res,200,{...view(r,p),token:t});return true;
  }
  const r=rooms.get(String(b.code||'').toUpperCase()),p=r?.players.get(b.token);if(!r||!p){json(res,404,{error:'room_missing'});return true;}
- if(b.action==='leave'){if(r.phase==='finished'){await settle(r);if(p.award&&!p.rewarded){json(res,503,{error:'reward_pending'});return true;}}r.players.delete(b.token);if(!r.players.size)rooms.delete(r.code);else{if(r.owner===p)r.owner=[...r.players.values()].find(x=>!x.forfeited)||r.players.values().next().value;advance(r);await settle(r);}r.analysis=null;json(res,200,{ok:true});return true;}
+ if(b.action==='leave'){if(r.phase==='finished'){await settle(r);if(p.award&&!p.rewarded){json(res,503,{error:'reward_pending'});return true;}}r.players.delete(b.token);if(!r.players.size)rooms.delete(r.code);else{if(!r.hosted&&r.owner===p)r.owner=[...r.players.values()].find(x=>!x.forfeited)||r.players.values().next().value;advance(r);await settle(r);}r.analysis=null;json(res,200,{ok:true});return true;}
+ if(r.phase==='abandoned'){json(res,409,{error:'room_forfeited'});return true;}
  expire(r);if(p.forfeited){json(res,409,{error:'room_forfeited'});return true;}
  if(b.action==='ready'){
   if(r.phase!=='waiting'){json(res,409,{error:'room_started'});return true;}
   p.ready=b.ready===true;p.last=r.last=Date.now();json(res,200,view(r,p));return true;
  }
  if(b.action==='start'){
-  if(p!==r.owner){json(res,403,{error:'owner_only'});return true;}
+  if(r.hosted||p!==r.owner){json(res,403,{error:'owner_only'});return true;}
   if(r.phase!=='waiting'){json(res,409,{error:'room_started'});return true;}
   const members=[...r.players.values()];
   if(members.length<2||members.some(x=>!x.ready||Date.now()-x.last>=35000)){json(res,409,{error:'players_not_ready'});return true;}
@@ -86,7 +87,7 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
  }
  if(b.action==='privacy'){p.shareScores=b.shareScores===true;p.share=p.shareScores&&b.shareAnswers===true;r.analysis=null;p.last=r.last=Date.now();json(res,200,view(r,p));return true;}
  if(b.action==='analyze'){
-  if(r.owner!==p){json(res,403,{error:'owner_only'});return true;}
+  if(r.hosted||r.owner!==p){json(res,403,{error:'owner_only'});return true;}
   if(r.phase!=='finished'){json(res,409,{error:'room_not_finished'});return true;}
   const candidates=roomAnalysisData([...r.players.values()]);
   if(!candidates.length){json(res,422,{error:'no_consented_results'});return true;}
@@ -113,4 +114,39 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
  await settle(r);
  p.last=r.last=Date.now();json(res,200,view(r,p));return true;
  };
+ // Called exclusively from the authenticated /api/admin route, never from a player request.
+ let hostedCode=null;
+ function hostedView(r){if(!r)return null;const v=view(r,{});return {code:v.code,scenario:v.scenario,difficulty:v.difficulty,phase:v.phase,round:v.round,capacity:v.capacity,players:v.players.map(p=>({alias:p.alias,name:p.name,turn:p.turn,score:p.score,online:p.online,ready:p.ready,submitted:p.submitted,forfeited:p.forfeited,cityRank:p.cityRank,bonus:p.bonus,style:p.style})),rewardPending:[...r.players.values()].filter(p=>p.award&&!p.rewarded).length};}
+ handler.adminLive=async(b)=>{
+  clean();let r=rooms.get(hostedCode);
+  if(b.action==='status'){if(r)await settle(r);return {room:hostedView(r)};}
+  if(b.action==='create'){
+   if(r&&['waiting','playing'].includes(r.phase))return {status:409,error:'live_already_active'};
+   if(r?.phase==='finished'){await settle(r);if([...r.players.values()].some(p=>p.award&&!p.rewarded))return {status:409,error:'reward_pending'};}
+   if(!scenarios.includes(b.scenario)||!levels.includes(b.difficulty)||rooms.size>=100)return {status:400,error:'invalid_room'};
+   let c;do{c=roomCode();}while(rooms.has(c));r={code:c,scenario:b.scenario,difficulty:b.difficulty,last:Date.now(),players:new Map(),counter:0,phase:'waiting',round:0,roundId:token(),hosted:true};rooms.set(c,r);hostedCode=c;return {room:hostedView(r)};
+  }
+  if(!r||b.code!==r.code)return {status:409,error:'room_changed'};
+  if(b.action==='start'){
+   if(r.phase!=='waiting')return {status:409,error:'room_started'};
+   const members=[...r.players.values()];if(members.length<2||members.some(p=>!p.ready||Date.now()-p.last>=35000))return {status:409,error:'players_not_ready'};
+   r.phase='playing';r.startedAt=r.last=Date.now();return {room:hostedView(r)};
+  }
+  if(b.action==='next'){
+   if(r.phase!=='playing'||b.round!==r.round)return {status:409,error:'round_changed'};
+   const active=[...r.players.values()].filter(p=>!p.forfeited);if(!active.length||active.some(p=>p.pending?.turn!==r.round+1))return {status:409,error:'decisions_pending'};
+   advance(r,true);r.last=Date.now();await settle(r);return {room:hostedView(r)};
+  }
+  if(b.action==='remove'){
+   if(!['waiting','playing'].includes(r.phase))return {status:409,error:'room_finished'};
+   const entry=[...r.players.entries()].find(([,p])=>p.alias===b.alias&&!p.forfeited);if(!entry)return {status:404,error:'player_missing'};
+   const [t,p]=entry;if(r.phase==='waiting')r.players.delete(t);else{p.forfeited=true;p.pending=null;}r.last=Date.now();return {room:hostedView(r)};
+  }
+  if(b.action==='cancel'){
+   if(!['waiting','playing'].includes(r.phase))return {status:409,error:'room_finished'};
+   r.phase='abandoned';r.last=Date.now();return {room:hostedView(r)};
+  }
+  return {status:400,error:'invalid_action'};
+ };
+ return handler;
 }
