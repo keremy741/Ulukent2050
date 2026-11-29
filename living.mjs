@@ -1,7 +1,7 @@
 import {randomBytes} from 'node:crypto';
 export const QUIZ_KEYS={pre:[1,2,0,1,2,0,2,1,0,1],post:[2,0,1,2,1,0,1,2,1,0]};
-export function makeLiving(db,allow,body,json){
- db.exec("CREATE TABLE IF NOT EXISTS research(id TEXT PRIMARY KEY,created_at INTEGER NOT NULL,scenario TEXT NOT NULL,difficulty TEXT NOT NULL,pre INTEGER NOT NULL,post INTEGER NOT NULL,pre_answers TEXT NOT NULL,post_answers TEXT NOT NULL)");
+export async function makeLiving(db,allow,body,json){
+ await db.exec("CREATE TABLE IF NOT EXISTS research(id TEXT PRIMARY KEY,created_at INTEGER NOT NULL,scenario TEXT NOT NULL,difficulty TEXT NOT NULL,pre INTEGER NOT NULL,post INTEGER NOT NULL,pre_answers TEXT NOT NULL,post_answers TEXT NOT NULL)");
  const rooms=new Map(),keys=['water','power','farm','nature','access','housing'],scenarios=['balanced','dry','growth'],levels=['easy','normal','hard'];
  const clean=()=>{const now=Date.now();for(const [code,r] of rooms){if(now-r.last>7200000)rooms.delete(code);}};
  setInterval(clean,60000).unref();
@@ -18,7 +18,7 @@ export function makeLiving(db,allow,body,json){
   if(b.consent!==true||typeof b.id!=='string'||!/^[a-f0-9-]{36}$/i.test(b.id)||!valid(b.pre)||!valid(b.post)||!scenarios.includes(b.scenario)||!levels.includes(b.difficulty)){json(res,400,{error:'invalid_research'});return true;}
   if(!allow('research:'+ip,30,3600000)){json(res,429,{error:'rate_limit'});return true;}
   const score=(a,k)=>a.reduce((n,x,i)=>n+Number(x===k[i]),0);
-  db.prepare('INSERT OR IGNORE INTO research VALUES(?,?,?,?,?,?,?,?)').run(b.id,Date.now(),b.scenario,b.difficulty,score(b.pre,QUIZ_KEYS.pre),score(b.post,QUIZ_KEYS.post),JSON.stringify(b.pre),JSON.stringify(b.post));
+  (await db.prepare('INSERT OR IGNORE INTO research VALUES(?,?,?,?,?,?,?,?)').run(b.id,Date.now(),b.scenario,b.difficulty,score(b.pre,QUIZ_KEYS.pre),score(b.post,QUIZ_KEYS.post),JSON.stringify(b.pre),JSON.stringify(b.post)));
   json(res,200,{ok:true});return true;
  }
  clean();
