@@ -72,13 +72,13 @@ export async function makeAdmin(db,root,allow,body,json,aiStatus,ai,adminLive){
    const focuses={general:'Genel değerlendirme',topics:'Konu bazında öğrenme kazanımları',method:'Yöntem ve bilimsel sınırlılıklar',report:'Araştırma raporuna uygun bulgular ve sınırlılıklar'};
    if(!b||!Object.hasOwn(focuses,b.focus)){json(res,400,{error:'invalid_focus'});return true;}
    const selected=b.profileId||null;if(selected!==null&&(typeof selected!=='string'||!/^[a-f0-9]{32}$/.test(selected))){json(res,400,{error:'invalid_profile'});return true;}
-   const rows=selected?await db.prepare('SELECT r.pre_answers,r.post,r.post_answers FROM research r JOIN research_identity i ON i.research_id=r.id WHERE i.profile_id=? ORDER BY r.created_at LIMIT 10001').all(selected):await db.prepare('SELECT pre_answers,post,post_answers FROM research ORDER BY created_at LIMIT 10001').all();
+   const rows=selected?await db.prepare('SELECT r.pre_answers,r.post,r.post_answers,i.study_group FROM research r JOIN research_identity i ON i.research_id=r.id WHERE i.profile_id=? ORDER BY r.created_at LIMIT 10001').all(selected):await db.prepare("SELECT r.pre_answers,r.post,r.post_answers,COALESCE(i.study_group,'unassigned') AS study_group FROM research r LEFT JOIN research_identity i ON i.research_id=r.id ORDER BY r.created_at LIMIT 10001").all();
    if(rows.length>10000){json(res,422,{error:'research_too_large'});return true;}
    const summary=summarizeResearch(rows),at=new Date().toISOString();
    if(!summary.paired){json(res,200,{usedAI:false,summary,at,analysis:'Henüz eşleştirilmiş ön test ve son test bulunmuyor. Ön testler kaydedilmiş olsa bile öğrenme puanı farkı hesaplanamaz. Son testler tamamlandıktan sonra yeniden analiz edebilirsin. Bu işlemde yapay zekâ kullanılmadı.'});return true;}
    if(!aiStatus().configured||typeof ai!=='function'){json(res,503,{error:'ai_not_configured'});return true;}
    if(!allow('research-ai-global',6,3600000)){json(res,429,{error:'rate_limit'});return true;}
-   const analysis=await ai(RESEARCH_INSTRUCTIONS,JSON.stringify({focus:focuses[b.focus],scope:selected?'Tek seçili oyuncunun gönüllü test oturumları':'Tüm gönüllü oturumlar',summary}),1200);
+   const analysis=await ai(RESEARCH_INSTRUCTIONS+' Gruplar ayrı verilmişse oyun, karşılaştırma ve atanmamış oturumları ayrı yorumla; karma ortalamayı oyunun etkisi sayma. Grup ataması veya öz beyan tek başına randomize deney kanıtı değildir.',JSON.stringify({focus:focuses[b.focus],scope:selected?'Tek seçili oyuncunun gönüllü test oturumları':'Tüm gönüllü oturumlar',summary,groups:Object.fromEntries(['game','comparison','unassigned'].map(g=>[g,summarizeResearch(rows.filter(x=>(x.study_group||'unassigned')===g))]))}),1200);
    json(res,200,{usedAI:true,summary,at,analysis});return true;
   }
   if(a==='restore'&&req.method==='POST'){
