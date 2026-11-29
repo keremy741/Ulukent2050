@@ -8,7 +8,7 @@ const scenarios=['balanced','dry','growth'],levels=['easy','normal','hard'];
 export async function makeCompetition(db,allow,body,json){
  await db.exec('CREATE TABLE IF NOT EXISTS player_profiles(id TEXT PRIMARY KEY,name TEXT NOT NULL,token_hash TEXT UNIQUE NOT NULL,created_at BIGINT NOT NULL); CREATE TABLE IF NOT EXISTS research_identity(research_id TEXT PRIMARY KEY,profile_id TEXT NOT NULL REFERENCES player_profiles(id),pre_raw TEXT NOT NULL,post_raw TEXT);');
  async function profile(b){if(typeof b?.profileToken!=='string'||!/^[a-f0-9]{64}$/.test(b.profileToken))return null;return (await db.prepare('SELECT id,name FROM player_profiles WHERE token_hash=?').get(hash(b.profileToken)))||null;}
- async function researchFor(id,profileId){if(!uuid(id))return null;return (await db.prepare('SELECT r.id,r.pre,r.post,r.pre_answers,r.post_answers,r.scenario,r.difficulty FROM research r JOIN research_identity i ON i.research_id=r.id WHERE r.id=? AND i.profile_id=?').get(id,profileId))||null;}
+ async function researchFor(id,profileId){if(!uuid(id))return null;return (await db.prepare('SELECT r.id,r.pre,r.post,r.pre_answers,r.post_answers,r.scenario,r.difficulty,i.pre_raw,i.post_raw FROM research r JOIN research_identity i ON i.research_id=r.id WHERE r.id=? AND i.profile_id=?').get(id,profileId))||null;}
  async function handler(req,res,path,ip){
   if(!['/api/profile','/api/quiz','/api/research-v20'].includes(path))return false;
   if(req.method!=='POST'){json(res,405,{error:'method'});return true;}
@@ -43,6 +43,17 @@ export async function makeCompetition(db,allow,body,json){
  return {handler,profile,researchFor};
 }
 export function competitionScore(map,post){return post==null?null:Math.round((.7*map+.3*post*10)*10)/10;}
+function selectedTopics(r){
+ const topics=topicResults(JSON.parse(r.pre_answers),JSON.parse(r.post_answers));
+ for(const phase of ['pre','post']){
+  const raw=JSON.parse(r[phase+'_raw']||'null');if(!valid(raw))continue;
+  quizForm(r.id,phase).forEach((item,i)=>{
+   const chosen=item.options[raw[i]]?.split('|')[0],expected=item.options[item.correct]?.split('|')[0];
+   if(chosen&&expected)topics[item.topic][phase+'Answer']={chosen,expected};
+  });
+ }
+ return topics;
+}
 export function roomAnalysisData(players){
- return players.filter(p=>p.share&&p.turn===20&&p.research?.post!=null).sort((a,b)=>competitionScore(b.score,b.research.post)-competitionScore(a.score,a.research.post)||b.score-a.score||a.alias.localeCompare(b.alias)).map((p,i)=>({label:'P'+(i+1),map:p.score,pre:p.research.pre,post:p.research.post,total:competitionScore(p.score,p.research.post),topics:topicResults(JSON.parse(p.research.pre_answers),JSON.parse(p.research.post_answers)),alias:p.alias,name:p.name}));
+ return players.filter(p=>p.share&&p.turn===20&&p.research?.post!=null).sort((a,b)=>competitionScore(b.score,b.research.post)-competitionScore(a.score,a.research.post)||b.score-a.score||a.alias.localeCompare(b.alias)).map((p,i)=>({label:'P'+(i+1),map:p.score,pre:p.research.pre,post:p.research.post,total:competitionScore(p.score,p.research.post),topics:selectedTopics(p.research),alias:p.alias,name:p.name}));
 }
