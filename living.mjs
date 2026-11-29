@@ -4,6 +4,13 @@ import {makeCosmetics,publicStyle} from './cosmetics.mjs';
 import {makeRanks} from './ranks.mjs';
 import {classroomPayload,CLASSROOM_PROMPT,parseClassroomAnalysis} from './classroom-ai.mjs';
 import {makeRoomStore,roomTokenKey,sharedSchedule,teamResults} from './room-store.mjs';
+function validateTeamNames(raw){
+ if(raw===undefined)return Array.from({length:6},(_,i)=>'Takım '+(i+1));
+ if(!Array.isArray(raw)||raw.length!==6||raw.some(n=>typeof n!=='string'))return null;
+ const names=raw.map((n,i)=>n.normalize('NFKC').trim().replace(/\s+/gu,' ')||'Takım '+(i+1));
+ if(names.some(n=>n.length>32||/[\p{Cc}\p{Cf}]/u.test(n))||new Set(names.map(n=>n.toLocaleLowerCase('tr-TR'))).size!==6)return null;
+ return names;
+}
 export const QUIZ_KEYS={pre:[1,2,0,1,2,0,2,1,0,1],post:[2,0,1,2,1,0,1,2,1,0]};
 export async function makeLiving(db,allow,body,json,ai,aiStatus){
  await db.exec("CREATE TABLE IF NOT EXISTS research(id TEXT PRIMARY KEY,created_at INTEGER NOT NULL,scenario TEXT NOT NULL,difficulty TEXT NOT NULL,pre INTEGER NOT NULL,post INTEGER,pre_answers TEXT NOT NULL,post_answers TEXT)");
@@ -17,7 +24,7 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
  const reply=async(res,r,p,extra={})=>{await ranks.refresh(r.players.values());await store.save(r);json(res,200,{...view(r,p),...extra});};
  setInterval(clean,60000).unref();
  const token=()=>randomBytes(24).toString('hex'),roomCode=()=>randomBytes(4).toString('hex').toUpperCase();
- function view(r,member){const players=[...r.players.values()].map(p=>({alias:p.alias,name:p.name,turn:p.turn,score:p.score,online:!p.left&&!p.forfeited&&Date.now()-p.last<35000,pre:p.shareScores?p.research?.pre??null:null,post:p.shareScores?p.research?.post??null:null,total:p.shareScores?competitionScore(p.score,p.research?.post):null,shareAnswers:!!p.share,owner:p===r.owner,ready:p.ready===true,submitted:!!p.pending,forfeited:!!p.forfeited,cityRank:p.cityRank??null,bonus:p.bonus||0,style:publicStyle(p.style),team:p.team??null,rp:p.rp||0}));players.sort((a,b)=>Number(b.turn===20&&b.total!==null)-Number(a.turn===20&&a.total!==null)||(b.total??-1)-(a.total??-1)||b.score-a.score||b.turn-a.turn||a.alias.localeCompare(b.alias));return {code:r.code,scenario:r.scenario,difficulty:r.difficulty,capacity:r.hosted?30:10,hosted:!!r.hosted,ranked:!!r.ranked,players,teamMode:!!r.teamMode,teams:teamResults(r),schedule:r.schedule||{},seconds:r.seconds||0,deadline:r.roundDeadline||null,serverNow:Date.now(),phase:r.phase,startedAt:r.startedAt||null,round:r.round||0,submitted:!!member.pending,forfeited:!!member.forfeited,reward:member.rewarded?member.award||100:0,rewardPending:!!member.award&&!member.rewarded,alias:member.alias,owner:member===r.owner,shareScores:!!member.shareScores,shareAnswers:!!member.share,decisionConsent:!!member.decisionConsent,allFinished:r.phase==='finished',classroomAnalysis:r.hosted&&r.classroomAnalysis?{summary:r.classroomAnalysis.summary,at:r.classroomAnalysis.at,feedback:r.classroomAnalysis.players.find(x=>x.id===member.alias)?.feedback??null}:null,classroomAnalyzing:!!r.classroomAnalyzing,analysis:member===r.owner?r.analysis??null:undefined};}
+ function view(r,member){const players=[...r.players.values()].map(p=>({alias:p.alias,name:p.name,turn:p.turn,score:p.score,online:!p.left&&!p.forfeited&&Date.now()-p.last<35000,pre:p.shareScores?p.research?.pre??null:null,post:p.shareScores?p.research?.post??null:null,total:p.shareScores?competitionScore(p.score,p.research?.post):null,shareAnswers:!!p.share,owner:p===r.owner,ready:p.ready===true,submitted:!!p.pending,forfeited:!!p.forfeited,cityRank:p.cityRank??null,bonus:p.bonus||0,style:publicStyle(p.style),team:p.team??null,teamName:p.team?r.teamNames?.[p.team-1]??null:null,rp:p.rp||0}));players.sort((a,b)=>Number(b.turn===20&&b.total!==null)-Number(a.turn===20&&a.total!==null)||(b.total??-1)-(a.total??-1)||b.score-a.score||b.turn-a.turn||a.alias.localeCompare(b.alias));return {code:r.code,scenario:r.scenario,difficulty:r.difficulty,capacity:r.hosted?30:10,hosted:!!r.hosted,ranked:!!r.ranked,players,teamMode:!!r.teamMode,teamNames:r.teamNames||null,teams:teamResults(r),schedule:r.schedule||{},seconds:r.seconds||0,deadline:r.roundDeadline||null,serverNow:Date.now(),phase:r.phase,startedAt:r.startedAt||null,round:r.round||0,submitted:!!member.pending,forfeited:!!member.forfeited,reward:member.rewarded?member.award||100:0,rewardPending:!!member.award&&!member.rewarded,alias:member.alias,owner:member===r.owner,shareScores:!!member.shareScores,shareAnswers:!!member.share,decisionConsent:!!member.decisionConsent,allFinished:r.phase==='finished',classroomAnalysis:r.hosted&&r.classroomAnalysis?{summary:r.classroomAnalysis.summary,at:r.classroomAnalysis.at,feedback:r.classroomAnalysis.players.find(x=>x.id===member.alias)?.feedback??null}:null,classroomAnalyzing:!!r.classroomAnalyzing,analysis:member===r.owner?r.analysis??null:undefined};}
  function advance(r,adminNext=false){
   if(r.phase!=='playing'||(r.hosted&&!adminNext))return;
   const active=[...r.players.values()].filter(p=>!p.forfeited);
@@ -122,7 +129,7 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
  p.last=r.last=Date.now();await reply(res,r,p);return true;
  };
  // Called exclusively from the authenticated /api/admin route, never from a player request.
- function hostedView(r){if(!r)return null;const v=view(r,{});return {code:v.code,scenario:v.scenario,difficulty:v.difficulty,phase:v.phase,round:v.round,capacity:v.capacity,teamMode:v.teamMode,teams:v.teams,seconds:v.seconds,deadline:v.deadline,serverNow:v.serverNow,schedule:v.schedule,players:v.players.map(p=>({alias:p.alias,name:p.name,turn:p.turn,score:p.score,online:p.online,ready:p.ready,submitted:p.submitted,forfeited:p.forfeited,cityRank:p.cityRank,bonus:p.bonus,style:p.style,team:p.team,values:[...r.players.values()].find(x=>x.alias===p.alias)?.history?.at(-1)?.values||[50,50,50,50,50,50]})),classroomAnalyzing:!!r.classroomAnalyzing,classroomAnalysis:r.classroomAnalysis?{summary:r.classroomAnalysis.summary,at:r.classroomAnalysis.at,players:r.classroomAnalysis.players.map(x=>({...x,name:[...r.players.values()].find(p=>p.alias===x.id)?.name||x.id}))}:null,rewardPending:[...r.players.values()].filter(p=>p.award&&!p.rewarded).length};}
+ function hostedView(r){if(!r)return null;const v=view(r,{});return {code:v.code,scenario:v.scenario,difficulty:v.difficulty,phase:v.phase,round:v.round,capacity:v.capacity,teamMode:v.teamMode,teamNames:v.teamNames,teams:v.teams,seconds:v.seconds,deadline:v.deadline,serverNow:v.serverNow,schedule:v.schedule,players:v.players.map(p=>({alias:p.alias,name:p.name,turn:p.turn,score:p.score,online:p.online,ready:p.ready,submitted:p.submitted,forfeited:p.forfeited,cityRank:p.cityRank,bonus:p.bonus,style:p.style,team:p.team,teamName:p.teamName,values:[...r.players.values()].find(x=>x.alias===p.alias)?.history?.at(-1)?.values||[50,50,50,50,50,50]})),classroomAnalyzing:!!r.classroomAnalyzing,classroomAnalysis:r.classroomAnalysis?{summary:r.classroomAnalysis.summary,at:r.classroomAnalysis.at,players:r.classroomAnalysis.players.map(x=>({...x,name:[...r.players.values()].find(p=>p.alias===x.id)?.name||x.id}))}:null,rewardPending:[...r.players.values()].filter(p=>p.award&&!p.rewarded).length};}
  handler.adminLive=async(b)=>{
   clean();let r=rooms.get(hostedCode);
   if(b.action==='archives')return {archives:await store.archives()};
@@ -132,9 +139,15 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
    if(r?.classroomAnalyzing||r&&['waiting','playing'].includes(r.phase))return {status:409,error:'live_already_active'};
    if(r?.phase==='finished'){await settle(r);await store.save(r);if([...r.players.values()].some(p=>p.award&&!p.rewarded))return {status:409,error:'reward_pending'};}
    if(!scenarios.includes(b.scenario)||!levels.includes(b.difficulty)||rooms.size>=100)return {status:400,error:'invalid_room'};
-   let c;do{c=roomCode();}while(rooms.has(c));r={code:c,scenario:b.scenario,difficulty:b.difficulty,last:Date.now(),players:new Map(),counter:0,phase:'waiting',round:0,roundId:token(),hosted:true,schedule:sharedSchedule(),teamMode:b.teamMode===true,seconds:[30,60,90].includes(b.seconds)?b.seconds:0};rooms.set(c,r);hostedCode=c;await store.save(r);return {room:hostedView(r)};
+   const teamNames=b.teamMode===true?validateTeamNames(b.teamNames):null;if(b.teamMode===true&&!teamNames)return {status:400,error:'invalid_team_names'};
+   let c;do{c=roomCode();}while(rooms.has(c));r={code:c,scenario:b.scenario,difficulty:b.difficulty,last:Date.now(),players:new Map(),counter:0,phase:'waiting',round:0,roundId:token(),hosted:true,schedule:sharedSchedule(),teamMode:b.teamMode===true,teamNames,seconds:[30,60,90].includes(b.seconds)?b.seconds:0};rooms.set(c,r);hostedCode=c;await store.save(r);return {room:hostedView(r)};
   }
   if(!r||b.code!==r.code)return {status:409,error:'room_changed'};
+  if(b.action==='team-names'){
+   if(!r.teamMode||r.phase!=='waiting')return {status:409,error:'room_started'};
+   const names=validateTeamNames(b.teamNames);if(!names)return {status:400,error:'invalid_team_names'};
+   r.teamNames=names;r.last=Date.now();await store.save(r);return {room:hostedView(r)};
+  }
   if(b.action==='analyze'){
    if(r.phase!=='finished')return {status:409,error:'room_not_finished'};
    if(r.classroomAnalysis){await store.save(r);return {room:hostedView(r)};}
