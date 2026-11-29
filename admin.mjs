@@ -1,8 +1,9 @@
 import {randomBytes,scryptSync,timingSafeEqual,createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {summarizeResearch,RESEARCH_INSTRUCTIONS} from './research-ai.mjs';
-export async function makeAdmin(db,root,allow,body,json,aiStatus,ai){
+export async function makeAdmin(db,root,allow,body,json,aiStatus,ai,adminLive){
  await db.exec("CREATE TABLE IF NOT EXISTS results(id TEXT PRIMARY KEY,created_at INTEGER NOT NULL,scenario TEXT NOT NULL,score INTEGER NOT NULL,water INTEGER NOT NULL,power INTEGER NOT NULL,farm INTEGER NOT NULL,nature INTEGER NOT NULL,access INTEGER NOT NULL,housing INTEGER NOT NULL)");
+ await db.exec('CREATE TABLE IF NOT EXISTS admin_kdy_grants(id TEXT PRIMARY KEY,profile_id TEXT NOT NULL REFERENCES player_profiles(id),amount INTEGER NOT NULL CHECK(amount>0),reason TEXT NOT NULL,created_at BIGINT NOT NULL)');
  const hash=process.env.ADMIN_PASSWORD_HASH||'',sessions=new Map(),page=readFileSync(new URL('./public/admin.html',import.meta.url));
  const digest=t=>createHash('sha256').update(t).digest('hex');
  function verify(p){if(typeof p!=='string'||p.length>200)return false;try{const [salt,h]=hash.split(':');if(!/^[a-f0-9]{32}$/.test(salt)||!/^[a-f0-9]{128}$/.test(h))return false;return timingSafeEqual(scryptSync(p,Buffer.from(salt,'hex'),64),Buffer.from(h,'hex'));}catch{return false;}}
@@ -32,6 +33,26 @@ export async function makeAdmin(db,root,allow,body,json,aiStatus,ai){
   }
   const auth=session(req);if(!auth){json(res,401,{error:'login_required'});return true;}
   if(a==='logout'&&req.method==='POST'){sessions.delete(auth);res.setHeader('Set-Cookie',cookie('',0));json(res,200,{ok:true});return true;}
+  if(a==='live-room'&&(req.method==='GET'||req.method==='POST')){
+   if(typeof adminLive!=='function'){json(res,503,{error:'live_unavailable'});return true;}
+   if(!allow('admin-live',180,60000)){json(res,429,{error:'rate_limit'});return true;}
+   const b=req.method==='GET'?{action:'status'}:await body(req);const result=await adminLive(b||{});const {status=200,...payload}=result;json(res,status,payload);return true;
+  }
+  if(a==='kdy-grants'&&req.method==='GET'){
+   const rows=await db.prepare('SELECT g.id,g.amount,g.reason,g.created_at,p.name FROM admin_kdy_grants g JOIN player_profiles p ON p.id=g.profile_id ORDER BY g.created_at DESC LIMIT 50').all();json(res,200,{rows});return true;
+  }
+  if(a==='grant-kdy'&&req.method==='POST'){
+   const b=await body(req),reason=typeof b.reason==='string'?b.reason.trim():'';
+   if(!/^[a-f0-9]{32}$/.test(b.profileId||'')||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(b.id||'')||!Number.isInteger(b.amount)||b.amount<1||b.amount>10000||reason.length<1||reason.length>120){json(res,400,{error:'invalid_grant'});return true;}
+   if(!allow('admin-kdy-grants',30,60000)){json(res,429,{error:'rate_limit'});return true;}
+   const profile=await db.prepare('SELECT id,name FROM player_profiles WHERE id=?').get(b.profileId);
+   if(!profile){json(res,404,{error:'profile_missing'});return true;}
+   await db.prepare('INSERT INTO player_wallets(profile_id) VALUES(?) ON CONFLICT DO NOTHING').run(profile.id);
+   await db.prepare('WITH granted AS (INSERT INTO admin_kdy_grants(id,profile_id,amount,reason,created_at) VALUES(?,?,?,?,?) ON CONFLICT DO NOTHING RETURNING profile_id,amount) UPDATE player_wallets w SET balance=w.balance+g.amount FROM granted g WHERE w.profile_id=g.profile_id').run(b.id,profile.id,b.amount,reason,Date.now());
+   const g=await db.prepare('SELECT profile_id,amount,reason FROM admin_kdy_grants WHERE id=?').get(b.id);
+   if(!g||g.profile_id!==profile.id||g.amount!==b.amount||g.reason!==reason){json(res,409,{error:'grant_conflict'});return true;}
+   const w=await db.prepare('SELECT balance FROM player_wallets WHERE profile_id=?').get(profile.id);json(res,200,{ok:true,name:profile.name,balance:w.balance,amount:g.amount});return true;
+  }
   if(a==='dashboard'&&req.method==='GET'){
    const n=async(q,...v)=>(await db.prepare(q).get(...v)).n;
    json(res,200,{total:await n('SELECT count(*) n FROM visitors'),active:await n('SELECT count(*) n FROM visitors WHERE last_seen>=?',Date.now()-90000),privateCount:await n("SELECT count(*) n FROM feedback WHERE visibility='private'"),publicCount:await n("SELECT count(*) n FROM feedback WHERE visibility='public'"),reviews:(await db.prepare('SELECT id,message,visibility,created_at FROM feedback ORDER BY created_at DESC LIMIT 500').all()),games:(await db.prepare('SELECT * FROM results ORDER BY created_at DESC LIMIT 500').all()),averages:(await db.prepare('SELECT count(*) AS count,avg(score) AS score,avg(water) AS water,avg(power) AS power,avg(farm) AS farm,avg(nature) AS nature,avg(access) AS access,avg(housing) AS housing FROM results').get()),daily:(await db.prepare('SELECT day,calls FROM daily ORDER BY day DESC LIMIT 30').all()),research:(await db.prepare('SELECT count(*) AS total,count(post) AS count,count(*)-count(post) AS pending,avg(pre) AS all_pre,avg(CASE WHEN post IS NOT NULL THEN pre END) AS pre,avg(post) AS post FROM research').get()),storage:db.mode,ai:aiStatus()});return true;
@@ -72,7 +93,7 @@ export async function makeAdmin(db,root,allow,body,json,aiStatus,ai){
    const queries={feedback:'INSERT OR IGNORE INTO feedback VALUES(?,?,?,?)',results:'INSERT OR IGNORE INTO results VALUES(?,?,?,?,?,?,?,?,?,?)',research:'INSERT INTO research VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET post=excluded.post,post_answers=excluded.post_answers,scenario=excluded.scenario,difficulty=excluded.difficulty WHERE research.post IS NULL AND excluded.post IS NOT NULL AND research.pre_answers=excluded.pre_answers',daily:'INSERT INTO daily VALUES(?,?) ON CONFLICT(day) DO UPDATE SET calls=CASE WHEN excluded.calls>daily.calls THEN excluded.calls ELSE daily.calls END'};
    let written=0;for(const v of rows)written+=(await db.prepare(queries[b.kind]).run(...v)).changes||0;json(res,200,{ok:true,written});return true;
   }
-  if(a==='profiles'&&req.method==='GET'){const profiles=await db.prepare('SELECT p.id,p.name,count(i.research_id) AS attempts FROM player_profiles p LEFT JOIN research_identity i ON i.profile_id=p.id GROUP BY p.id,p.name ORDER BY p.name,p.id LIMIT 5000').all();json(res,200,{profiles});return true;}
+  if(a==='profiles'&&req.method==='GET'){const profiles=await db.prepare('SELECT p.id,p.name,count(i.research_id) AS attempts,COALESCE(w.balance,0) AS balance FROM player_profiles p LEFT JOIN research_identity i ON i.profile_id=p.id LEFT JOIN player_wallets w ON w.profile_id=p.id GROUP BY p.id,p.name,w.balance ORDER BY p.name,p.id LIMIT 5000').all();json(res,200,{profiles});return true;}
   if(a==='records'&&req.method==='POST'){const b=await body(req);const queries={research:'SELECT r.*,p.name AS player_name,i.pre_raw,i.post_raw FROM research r LEFT JOIN research_identity i ON i.research_id=r.id LEFT JOIN player_profiles p ON p.id=i.profile_id ORDER BY r.created_at DESC LIMIT 50 OFFSET ?',visitors:'SELECT alias,first_seen,last_seen FROM visitors ORDER BY first_seen DESC,alias LIMIT 50 OFFSET ?',results:'SELECT * FROM results ORDER BY created_at DESC LIMIT 50 OFFSET ?',feedback:'SELECT * FROM feedback ORDER BY created_at DESC LIMIT 50 OFFSET ?',daily:'SELECT day,calls FROM daily ORDER BY day DESC LIMIT 50 OFFSET ?'};if(!Object.hasOwn(queries,b.kind)||!Number.isInteger(b.offset)||b.offset<0||b.offset>1000000){json(res,400,{error:'invalid_page'});return true;}const selected=b.profileId||null;if(selected!==null&&(typeof selected!=='string'||!/^[a-f0-9]{32}$/.test(selected))){json(res,400,{error:'invalid_profile'});return true;}const rows=b.kind==='research'&&selected?await db.prepare('SELECT r.*,p.name AS player_name,i.pre_raw,i.post_raw FROM research r JOIN research_identity i ON i.research_id=r.id JOIN player_profiles p ON p.id=i.profile_id WHERE p.id=? ORDER BY r.created_at DESC LIMIT 50 OFFSET ?').all(selected,b.offset):await db.prepare(queries[b.kind]).all(b.offset);json(res,200,{rows,offset:b.offset,more:rows.length===50});return true;}
   if(a==='visitors.csv'&&req.method==='GET'){csv(res,'ulukent-visitors.csv',['alias','first_seen','last_seen'],(await db.prepare('SELECT alias,first_seen,last_seen FROM visitors ORDER BY first_seen DESC').all()).map(x=>({...x,first_seen:new Date(x.first_seen).toISOString(),last_seen:new Date(x.last_seen).toISOString()})));return true;}
   if(a==='delete-feedback'&&req.method==='POST'){const b=await body(req);if(typeof b.id!=='string'||!/^[a-f0-9]{24}$/.test(b.id)){json(res,400,{error:'invalid_id'});return true;}json(res,200,{ok:(await db.prepare('DELETE FROM feedback WHERE id=?').run(b.id)).changes>0});return true;}
