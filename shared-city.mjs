@@ -20,5 +20,5 @@ export function applySharedRound(r,active){if(!sharedMode(r))return;
  }}
 export function eliminateTeam(r){if(r.mode!=='elimination'||![5,10,15].includes(r.round))return;
  const active=[...r.players.values()].filter(p=>!p.forfeited&&!p.eliminated),teams=[...new Set(active.map(p=>p.team))];if(teams.length<=2)return;
- const lowest=teams.sort((a,b)=>cityScore(r.sharedCities[a].values)-cityScore(r.sharedCities[b].values)||b-a)[0];(r.eliminatedTeams||=[]).push(lowest);for(const p of active)if(p.team===lowest)p.eliminated=true;
+ const ordered=teams.sort((a,b)=>cityScore(r.sharedCities[a].values)-cityScore(r.sharedCities[b].values)||b-a),out=ordered.slice(0,r.round===15?teams.length-2:1);(r.eliminatedTeams||=[]).push(...out);for(const p of active)if(out.includes(p.team))p.eliminated=true;
 }
