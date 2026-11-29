@@ -53,6 +53,15 @@ export async function makeAdmin(db,root,allow,body,json,aiStatus,ai,adminLive){
    if(!g||g.profile_id!==profile.id||g.amount!==b.amount||g.reason!==reason){json(res,409,{error:'grant_conflict'});return true;}
    const w=await db.prepare('SELECT balance FROM player_wallets WHERE profile_id=?').get(profile.id);json(res,200,{ok:true,name:profile.name,balance:w.balance,amount:g.amount});return true;
   }
+  if(a==='player-analytics'&&req.method==='GET'){
+   if(!allow('admin-player-analytics',120,60000)){json(res,429,{error:'rate_limit'});return true;}
+   const now=Date.now(),cutoff=now-90000;
+   const ratings=await db.prepare('SELECT count(*) AS count,avg(score) AS average,min(score) AS lowest,max(score) AS highest FROM game_ratings').get();
+   const distribution=await db.prepare('SELECT score,count(*) AS count FROM game_ratings GROUP BY score ORDER BY score').all();
+   const visitors=await db.prepare('SELECT alias,session_started,last_seen FROM visitors WHERE last_seen>=? ORDER BY session_started ASC NULLS LAST,alias LIMIT 500').all(cutoff);
+   const active=(await db.prepare('SELECT count(*) AS n FROM visitors WHERE last_seen>=?').get(cutoff)).n;
+   json(res,200,{ratings,distribution,active,at:now,visitors:visitors.map(v=>({alias:v.alias,started:v.session_started,lastSeen:v.last_seen,seconds:v.session_started==null?null:Math.floor(Math.max(0,v.last_seen-v.session_started)/1000)}))});return true;
+  }
   if(a==='dashboard'&&req.method==='GET'){
    const n=async(q,...v)=>(await db.prepare(q).get(...v)).n;
    json(res,200,{total:await n('SELECT count(*) n FROM visitors'),active:await n('SELECT count(*) n FROM visitors WHERE last_seen>=?',Date.now()-90000),privateCount:await n("SELECT count(*) n FROM feedback WHERE visibility='private'"),publicCount:await n("SELECT count(*) n FROM feedback WHERE visibility='public'"),reviews:(await db.prepare('SELECT id,message,visibility,created_at FROM feedback ORDER BY created_at DESC LIMIT 500').all()),games:(await db.prepare('SELECT * FROM results ORDER BY created_at DESC LIMIT 500').all()),averages:(await db.prepare('SELECT count(*) AS count,avg(score) AS score,avg(water) AS water,avg(power) AS power,avg(farm) AS farm,avg(nature) AS nature,avg(access) AS access,avg(housing) AS housing FROM results').get()),daily:(await db.prepare('SELECT day,calls FROM daily ORDER BY day DESC LIMIT 30').all()),research:(await db.prepare('SELECT count(*) AS total,count(post) AS count,count(*)-count(post) AS pending,avg(pre) AS all_pre,avg(CASE WHEN post IS NOT NULL THEN pre END) AS pre,avg(post) AS post FROM research').get()),storage:db.mode,ai:aiStatus()});return true;
