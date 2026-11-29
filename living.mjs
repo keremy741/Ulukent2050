@@ -2,6 +2,7 @@ import {randomBytes} from 'node:crypto';
 import {makeCompetition,competitionScore,roomAnalysisData} from './competition.mjs';
 import {makeCosmetics,publicStyle} from './cosmetics.mjs';
 import {classroomPayload,CLASSROOM_PROMPT,parseClassroomAnalysis} from './classroom-ai.mjs';
+import {makeRoomStore,roomTokenKey,sharedSchedule,teamResults} from './room-store.mjs';
 export const QUIZ_KEYS={pre:[1,2,0,1,2,0,2,1,0,1],post:[2,0,1,2,1,0,1,2,1,0]};
 export async function makeLiving(db,allow,body,json,ai,aiStatus){
  await db.exec("CREATE TABLE IF NOT EXISTS research(id TEXT PRIMARY KEY,created_at INTEGER NOT NULL,scenario TEXT NOT NULL,difficulty TEXT NOT NULL,pre INTEGER NOT NULL,post INTEGER,pre_answers TEXT NOT NULL,post_answers TEXT)");
@@ -9,17 +10,19 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
  const competition=await makeCompetition(db,allow,body,json);
  const cosmetics=await makeCosmetics(db,competition,allow,body,json);
  const rooms=new Map(),keys=['water','power','farm','nature','access','housing'],scenarios=['balanced','dry','growth'],levels=['easy','normal','hard'];
- const clean=()=>{const now=Date.now();for(const [code,r] of rooms){if(now-r.last>7200000)rooms.delete(code);}};
+ const store=await makeRoomStore(db);let hostedCode=null;for(const r of await store.restore()){rooms.set(r.code,r);if(r.hosted&&!hostedCode)hostedCode=r.code;for(const p of r.players.values())if(p.research?.id){try{p.research=await competition.researchFor(p.research.id,p.profileId);}catch{p.research=null;}}}
+ const clean=()=>{const now=Date.now();for(const [code,r] of rooms){if(now-r.last>7200000&&!r.classroomAnalyzing){if(['waiting','playing'].includes(r.phase)){r.phase='abandoned';void store.save(r).catch(()=>{});}rooms.delete(code);}}};
+ const reply=async(res,r,p,extra={})=>{await store.save(r);json(res,200,{...view(r,p),...extra});};
  setInterval(clean,60000).unref();
  const token=()=>randomBytes(24).toString('hex'),roomCode=()=>randomBytes(4).toString('hex').toUpperCase();
- function view(r,member){const players=[...r.players.values()].map(p=>({alias:p.alias,name:p.name,turn:p.turn,score:p.score,online:Date.now()-p.last<35000,pre:p.shareScores?p.research?.pre??null:null,post:p.shareScores?p.research?.post??null:null,total:p.shareScores?competitionScore(p.score,p.research?.post):null,shareAnswers:!!p.share,owner:p===r.owner,ready:p.ready===true,submitted:!!p.pending,forfeited:!!p.forfeited,cityRank:p.cityRank??null,bonus:p.bonus||0,style:publicStyle(p.style)}));players.sort((a,b)=>Number(b.turn===20&&b.total!==null)-Number(a.turn===20&&a.total!==null)||(b.total??-1)-(a.total??-1)||b.score-a.score||b.turn-a.turn||a.alias.localeCompare(b.alias));return {code:r.code,scenario:r.scenario,difficulty:r.difficulty,capacity:r.hosted?30:10,hosted:!!r.hosted,players,phase:r.phase,startedAt:r.startedAt||null,round:r.round||0,submitted:!!member.pending,forfeited:!!member.forfeited,reward:member.rewarded?member.award||100:0,rewardPending:!!member.award&&!member.rewarded,alias:member.alias,owner:member===r.owner,shareScores:!!member.shareScores,shareAnswers:!!member.share,allFinished:r.phase==='finished',classroomAnalysis:r.hosted&&r.classroomAnalysis?{summary:r.classroomAnalysis.summary,at:r.classroomAnalysis.at,feedback:r.classroomAnalysis.players.find(x=>x.id===member.alias)?.feedback??null}:null,classroomAnalyzing:!!r.classroomAnalyzing,analysis:member===r.owner?r.analysis??null:undefined};}
+ function view(r,member){const players=[...r.players.values()].map(p=>({alias:p.alias,name:p.name,turn:p.turn,score:p.score,online:Date.now()-p.last<35000,pre:p.shareScores?p.research?.pre??null:null,post:p.shareScores?p.research?.post??null:null,total:p.shareScores?competitionScore(p.score,p.research?.post):null,shareAnswers:!!p.share,owner:p===r.owner,ready:p.ready===true,submitted:!!p.pending,forfeited:!!p.forfeited,cityRank:p.cityRank??null,bonus:p.bonus||0,style:publicStyle(p.style),team:p.team??null}));players.sort((a,b)=>Number(b.turn===20&&b.total!==null)-Number(a.turn===20&&a.total!==null)||(b.total??-1)-(a.total??-1)||b.score-a.score||b.turn-a.turn||a.alias.localeCompare(b.alias));return {code:r.code,scenario:r.scenario,difficulty:r.difficulty,capacity:r.hosted?30:10,hosted:!!r.hosted,players,teamMode:!!r.teamMode,teams:teamResults(r),schedule:r.schedule||{},seconds:r.seconds||0,deadline:r.roundDeadline||null,serverNow:Date.now(),phase:r.phase,startedAt:r.startedAt||null,round:r.round||0,submitted:!!member.pending,forfeited:!!member.forfeited,reward:member.rewarded?member.award||100:0,rewardPending:!!member.award&&!member.rewarded,alias:member.alias,owner:member===r.owner,shareScores:!!member.shareScores,shareAnswers:!!member.share,allFinished:r.phase==='finished',classroomAnalysis:r.hosted&&r.classroomAnalysis?{summary:r.classroomAnalysis.summary,at:r.classroomAnalysis.at,feedback:r.classroomAnalysis.players.find(x=>x.id===member.alias)?.feedback??null}:null,classroomAnalyzing:!!r.classroomAnalyzing,analysis:member===r.owner?r.analysis??null:undefined};}
  function advance(r,adminNext=false){
   if(r.phase!=='playing'||(r.hosted&&!adminNext))return;
   const active=[...r.players.values()].filter(p=>!p.forfeited);
   if(!active.length){r.phase='abandoned';return;}
   if(!active.every(p=>p.pending?.turn===r.round+1))return;
-  for(const p of active){p.turn=p.pending.turn;p.score=p.pending.score;if(r.hosted){(p.history||=[]).push({turn:p.turn,score:p.score,values:p.pending.values});}p.pending=null;}
-  r.round++;
+  for(const p of active){p.turn=p.pending.turn;p.score=p.pending.score;(p.history||=[]).push({turn:p.turn,score:p.score,values:p.pending.values});p.pending=null;}
+  r.round++;r.roundDeadline=r.seconds&&r.round<20?Date.now()+r.seconds*1000:null;
   if(r.round===20){
    r.phase='finished';
    const finishers=active.sort((a,b)=>b.score-a.score||a.alias.localeCompare(b.alias));
@@ -59,34 +62,34 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
  if(b.action==='create'||b.action==='join'){
   if(!allow('room-join:'+ip,100,60000)){json(res,429,{error:'rate_limit'});return true;}
   const profile=await competition.profile(b);if(!profile){json(res,401,{error:'profile_required'});return true;}
-  let r;if(b.action==='create'){if(rooms.size>=100||!scenarios.includes(b.scenario)||!levels.includes(b.difficulty)){json(res,400,{error:'room_limit'});return true;}let c;do{c=roomCode();}while(rooms.has(c));r={code:c,scenario:b.scenario,difficulty:b.difficulty,last:Date.now(),players:new Map(),counter:0,phase:'waiting',round:0,roundId:token()};rooms.set(c,r);}
+  let r;if(b.action==='create'){if(rooms.size>=100||!scenarios.includes(b.scenario)||!levels.includes(b.difficulty)){json(res,400,{error:'room_limit'});return true;}let c;do{c=roomCode();}while(rooms.has(c));r={code:c,scenario:b.scenario,difficulty:b.difficulty,last:Date.now(),players:new Map(),counter:0,phase:'waiting',round:0,roundId:token(),schedule:sharedSchedule()};rooms.set(c,r);}
   else{r=rooms.get(String(b.code||'').toUpperCase());if(!r){json(res,404,{error:'room_missing'});return true;}}
   if(r.phase!=='waiting'){json(res,409,{error:'room_started'});return true;}
   if(r.players.size>=(r.hosted?30:10)){json(res,409,{error:'room_full'});return true;}
   if([...r.players.values()].some(p=>p.profileId===profile.id)){json(res,409,{error:'already_joined'});return true;}
   const style=publicStyle(await cosmetics.wallet(profile.id));
   if(r.phase!=='waiting'||r.players.size>=(r.hosted?30:10)||[...r.players.values()].some(p=>p.profileId===profile.id)){json(res,409,{error:'room_changed'});return true;}
-  const t=token(),p={alias:'U-'+(++r.counter),name:profile.name,profileId:profile.id,turn:0,score:50,last:Date.now(),shareScores:b.shareScores===true,share:b.shareScores===true&&b.shareAnswers===true,research:null,ready:false,style,rewarded:false};r.players.set(t,p);if(!r.hosted&&!r.owner)r.owner=p;r.last=Date.now();r.analysis=null;json(res,200,{...view(r,p),token:t});return true;
+  const t=token(),p={alias:'U-'+(++r.counter),name:profile.name,profileId:profile.id,turn:0,score:50,last:Date.now(),shareScores:b.shareScores===true,share:b.shareScores===true&&b.shareAnswers===true,research:null,ready:false,style,rewarded:false};if(r.teamMode){const counts=Array.from({length:6},(_,i)=>[i+1,[...r.players.values()].filter(x=>x.team===i+1).length]);p.team=counts.sort((a,b)=>a[1]-b[1]||a[0]-b[0])[0][0];}r.players.set(roomTokenKey(t),p);if(!r.hosted&&!r.owner)r.owner=p;r.last=Date.now();r.analysis=null;await reply(res,r,p,{token:t});return true;
  }
- const r=rooms.get(String(b.code||'').toUpperCase()),p=r?.players.get(b.token);if(!r||!p||p.left){json(res,404,{error:'room_missing'});return true;}
- if(b.action==='leave'){if(r.hosted&&['playing','finished'].includes(r.phase)){if(r.phase==='finished'){await settle(r);if(p.award&&!p.rewarded){json(res,503,{error:'reward_pending'});return true;}}else{p.forfeited=true;p.pending=null;}p.left=true;p.last=0;r.last=Date.now();json(res,200,{ok:true});return true;}if(r.phase==='finished'){await settle(r);if(p.award&&!p.rewarded){json(res,503,{error:'reward_pending'});return true;}}r.players.delete(b.token);if(!r.players.size)rooms.delete(r.code);else{if(!r.hosted&&r.owner===p)r.owner=[...r.players.values()].find(x=>!x.forfeited)||r.players.values().next().value;advance(r);await settle(r);}r.analysis=null;json(res,200,{ok:true});return true;}
+ const r=rooms.get(String(b.code||'').toUpperCase()),p=r?.players.get(roomTokenKey(b.token));if(!r||!p||p.left){json(res,404,{error:'room_missing'});return true;}
+ if(b.action==='leave'){if(r.hosted&&['playing','finished'].includes(r.phase)){if(r.phase==='finished'){await settle(r);if(p.award&&!p.rewarded){json(res,503,{error:'reward_pending'});return true;}}else{p.forfeited=true;p.pending=null;}p.left=true;p.last=0;r.last=Date.now();await store.save(r);json(res,200,{ok:true});return true;}if(r.phase==='finished'){await settle(r);if(p.award&&!p.rewarded){json(res,503,{error:'reward_pending'});return true;}}r.players.delete(roomTokenKey(b.token));if(!r.players.size){if(r.phase!=='finished')r.phase='abandoned';await store.save(r);rooms.delete(r.code);}else{if(!r.hosted&&r.owner===p)r.owner=[...r.players.values()].find(x=>!x.forfeited)||r.players.values().next().value;advance(r);await settle(r);}r.analysis=null;await store.save(r);json(res,200,{ok:true});return true;}
  if(r.phase==='abandoned'){json(res,409,{error:'room_forfeited'});return true;}
- expire(r);if(p.forfeited){json(res,409,{error:'room_forfeited'});return true;}
+ expire(r);if(p.forfeited){await store.save(r);json(res,409,{error:'room_forfeited'});return true;}
  if(b.action==='ready'){
   if(r.phase!=='waiting'){json(res,409,{error:'room_started'});return true;}
-  p.ready=b.ready===true;p.last=r.last=Date.now();json(res,200,view(r,p));return true;
+  p.ready=b.ready===true;p.last=r.last=Date.now();await reply(res,r,p);return true;
  }
  if(b.action==='start'){
   if(r.hosted||p!==r.owner){json(res,403,{error:'owner_only'});return true;}
   if(r.phase!=='waiting'){json(res,409,{error:'room_started'});return true;}
   const members=[...r.players.values()];
   if(members.length<2||members.some(x=>!x.ready||Date.now()-x.last>=35000)){json(res,409,{error:'players_not_ready'});return true;}
-  r.phase='playing';r.startedAt=Date.now();r.last=r.startedAt;json(res,200,view(r,p));return true;
+  r.phase='playing';r.startedAt=Date.now();r.last=r.startedAt;r.roundDeadline=r.seconds?r.startedAt+r.seconds*1000:null;await reply(res,r,p);return true;
  }
  if(b.action==='style'){
-  p.style=publicStyle(await cosmetics.wallet(p.profileId));p.last=r.last=Date.now();json(res,200,view(r,p));return true;
+  p.style=publicStyle(await cosmetics.wallet(p.profileId));p.last=r.last=Date.now();await reply(res,r,p);return true;
  }
- if(b.action==='privacy'){p.shareScores=b.shareScores===true;p.share=p.shareScores&&b.shareAnswers===true;r.analysis=null;p.last=r.last=Date.now();json(res,200,view(r,p));return true;}
+ if(b.action==='privacy'){p.shareScores=b.shareScores===true;p.share=p.shareScores&&b.shareAnswers===true;r.analysis=null;p.last=r.last=Date.now();await reply(res,r,p);return true;}
  if(b.action==='analyze'){
   if(r.hosted||r.owner!==p){json(res,403,{error:'owner_only'});return true;}
   if(r.phase!=='finished'){json(res,409,{error:'room_not_finished'});return true;}
@@ -100,7 +103,7 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
   const current=roomAnalysisData([...r.players.values()]);
   if(rooms.get(r.code)!==r||r.owner!==p||JSON.stringify(current)!==JSON.stringify(candidates)){json(res,409,{error:'room_changed'});return true;}
   r.analysis={answer,winners,labels:candidates.map(x=>({label:x.label,name:x.name,alias:x.alias})),at:Date.now()};
-  json(res,200,view(r,p));return true;
+  await reply(res,r,p);return true;
  }
  if(b.action!=='sync'){json(res,400,{error:'invalid_action'});return true;}
  p.last=r.last=Date.now();
@@ -111,21 +114,21 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
   advance(r);
  }
 
- if(typeof b.researchId==='string'&&!p.research?.post){const row=await competition.researchFor(b.researchId,p.profileId);if(row&&p.research?.post==null&&(!p.research||p.research.id===row.id)&&(row.post==null||(p.turn===20&&row.scenario===r.scenario&&row.difficulty===r.difficulty))){if(JSON.stringify(p.research)!==JSON.stringify(row)){p.research=row;r.analysis=null;}}}
+ if(typeof b.researchId==='string'&&!p.research?.post&&(p.research?.id!==b.researchId||p.turn===20)){const row=await competition.researchFor(b.researchId,p.profileId);if(row&&p.research?.post==null&&(!p.research||p.research.id===row.id)&&(row.post==null||(p.turn===20&&row.scenario===r.scenario&&row.difficulty===r.difficulty))){if(JSON.stringify(p.research)!==JSON.stringify(row)){p.research=row;r.analysis=null;}}}
  await settle(r);
- p.last=r.last=Date.now();json(res,200,view(r,p));return true;
+ p.last=r.last=Date.now();await reply(res,r,p);return true;
  };
  // Called exclusively from the authenticated /api/admin route, never from a player request.
- let hostedCode=null;
- function hostedView(r){if(!r)return null;const v=view(r,{});return {code:v.code,scenario:v.scenario,difficulty:v.difficulty,phase:v.phase,round:v.round,capacity:v.capacity,players:v.players.map(p=>({alias:p.alias,name:p.name,turn:p.turn,score:p.score,online:p.online,ready:p.ready,submitted:p.submitted,forfeited:p.forfeited,cityRank:p.cityRank,bonus:p.bonus,style:p.style})),classroomAnalyzing:!!r.classroomAnalyzing,classroomAnalysis:r.classroomAnalysis?{summary:r.classroomAnalysis.summary,at:r.classroomAnalysis.at,players:r.classroomAnalysis.players.map(x=>({...x,name:[...r.players.values()].find(p=>p.alias===x.id)?.name||x.id}))}:null,rewardPending:[...r.players.values()].filter(p=>p.award&&!p.rewarded).length};}
+ function hostedView(r){if(!r)return null;const v=view(r,{});return {code:v.code,scenario:v.scenario,difficulty:v.difficulty,phase:v.phase,round:v.round,capacity:v.capacity,teamMode:v.teamMode,teams:v.teams,seconds:v.seconds,deadline:v.deadline,serverNow:v.serverNow,schedule:v.schedule,players:v.players.map(p=>({alias:p.alias,name:p.name,turn:p.turn,score:p.score,online:p.online,ready:p.ready,submitted:p.submitted,forfeited:p.forfeited,cityRank:p.cityRank,bonus:p.bonus,style:p.style,team:p.team,values:[...r.players.values()].find(x=>x.alias===p.alias)?.history?.at(-1)?.values||[50,50,50,50,50,50]})),classroomAnalyzing:!!r.classroomAnalyzing,classroomAnalysis:r.classroomAnalysis?{summary:r.classroomAnalysis.summary,at:r.classroomAnalysis.at,players:r.classroomAnalysis.players.map(x=>({...x,name:[...r.players.values()].find(p=>p.alias===x.id)?.name||x.id}))}:null,rewardPending:[...r.players.values()].filter(p=>p.award&&!p.rewarded).length};}
  handler.adminLive=async(b)=>{
   clean();let r=rooms.get(hostedCode);
-  if(b.action==='status'){if(r)await settle(r);return {room:hostedView(r)};}
+  if(b.action==='archives')return {archives:await store.archives()};
+  if(b.action==='status'){if(r){await settle(r);await store.save(r);}return {room:hostedView(r)};}
   if(b.action==='create'){
    if(r?.classroomAnalyzing||r&&['waiting','playing'].includes(r.phase))return {status:409,error:'live_already_active'};
    if(r?.phase==='finished'){await settle(r);if([...r.players.values()].some(p=>p.award&&!p.rewarded))return {status:409,error:'reward_pending'};}
    if(!scenarios.includes(b.scenario)||!levels.includes(b.difficulty)||rooms.size>=100)return {status:400,error:'invalid_room'};
-   let c;do{c=roomCode();}while(rooms.has(c));r={code:c,scenario:b.scenario,difficulty:b.difficulty,last:Date.now(),players:new Map(),counter:0,phase:'waiting',round:0,roundId:token(),hosted:true};rooms.set(c,r);hostedCode=c;return {room:hostedView(r)};
+   let c;do{c=roomCode();}while(rooms.has(c));r={code:c,scenario:b.scenario,difficulty:b.difficulty,last:Date.now(),players:new Map(),counter:0,phase:'waiting',round:0,roundId:token(),hosted:true,schedule:sharedSchedule(),teamMode:b.teamMode===true,seconds:[30,60,90].includes(b.seconds)?b.seconds:0};rooms.set(c,r);hostedCode=c;await store.save(r);return {room:hostedView(r)};
   }
   if(!r||b.code!==r.code)return {status:409,error:'room_changed'};
   if(b.action==='analyze'){
@@ -137,7 +140,7 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
    if(!payload.players.length)return {status:422,error:'no_game_data'};
    if(!allow('classroom-ai-global',4,3600000))return {status:429,error:'rate_limit'};
    r.classroomAnalyzing=true;r.last=Date.now();
-   try{const raw=await ai(CLASSROOM_PROMPT,JSON.stringify(payload),4600);const analysis=parseClassroomAnalysis(raw,payload);if(rooms.get(r.code)!==r||r.phase!=='finished')return {status:409,error:'room_changed'};r.classroomAnalysis=analysis;r.last=Date.now();}
+   try{const raw=await ai(CLASSROOM_PROMPT,JSON.stringify(payload),4600);const analysis=parseClassroomAnalysis(raw,payload);if(rooms.get(r.code)!==r||r.phase!=='finished')return {status:409,error:'room_changed'};r.classroomAnalysis=analysis;r.last=Date.now();await store.save(r);}
    catch(e){const reason=['daily_limit','ai_not_configured','ai_invalid_key','ai_permission','ai_quota','ai_rate_limit','ai_model_unavailable','ai_request_invalid','ai_unavailable','ai_empty_response','invalid_analysis'].includes(e.message)?e.message:'invalid_analysis';return {status:502,error:reason};}
    finally{r.classroomAnalyzing=false;}
    return {room:hostedView(r)};
@@ -145,21 +148,21 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
   if(b.action==='start'){
    if(r.phase!=='waiting')return {status:409,error:'room_started'};
    const members=[...r.players.values()];if(members.length<2||members.some(p=>!p.ready||Date.now()-p.last>=35000))return {status:409,error:'players_not_ready'};
-   r.phase='playing';r.startedAt=r.last=Date.now();return {room:hostedView(r)};
+   r.phase='playing';r.startedAt=r.last=Date.now();r.roundDeadline=r.seconds?r.startedAt+r.seconds*1000:null;await store.save(r);return {room:hostedView(r)};
   }
   if(b.action==='next'){
    if(r.phase!=='playing'||b.round!==r.round)return {status:409,error:'round_changed'};
-   const active=[...r.players.values()].filter(p=>!p.forfeited);if(!active.length||active.some(p=>p.pending?.turn!==r.round+1))return {status:409,error:'decisions_pending'};
-   advance(r,true);r.last=Date.now();await settle(r);return {room:hostedView(r)};
+   let active=[...r.players.values()].filter(p=>!p.forfeited);if(b.closeLate===true&&r.roundDeadline&&Date.now()>=r.roundDeadline&&active.some(p=>p.pending)){for(const p of active)if(!p.pending){p.forfeited=true;}active=active.filter(p=>!p.forfeited);}if(!active.length||active.some(p=>p.pending?.turn!==r.round+1))return {status:409,error:'decisions_pending'};
+   advance(r,true);r.last=Date.now();await store.save(r);await settle(r);await store.save(r);return {room:hostedView(r)};
   }
   if(b.action==='remove'){
    if(!['waiting','playing'].includes(r.phase))return {status:409,error:'room_finished'};
    const entry=[...r.players.entries()].find(([,p])=>p.alias===b.alias&&!p.forfeited);if(!entry)return {status:404,error:'player_missing'};
-   const [t,p]=entry;if(r.phase==='waiting')r.players.delete(t);else{p.forfeited=true;p.pending=null;}r.last=Date.now();return {room:hostedView(r)};
+   const [t,p]=entry;if(r.phase==='waiting')r.players.delete(t);else{p.forfeited=true;p.pending=null;}r.last=Date.now();await store.save(r);return {room:hostedView(r)};
   }
   if(b.action==='cancel'){
    if(!['waiting','playing'].includes(r.phase))return {status:409,error:'room_finished'};
-   r.phase='abandoned';r.last=Date.now();return {room:hostedView(r)};
+   r.phase='abandoned';r.last=Date.now();await store.save(r);return {room:hostedView(r)};
   }
   return {status:400,error:'invalid_action'};
  };
