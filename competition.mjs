@@ -18,11 +18,11 @@ export async function makeCompetition(db,allow,body,json){
   if(!['/api/profile','/api/quiz','/api/research-v20'].includes(path))return false;
   if(req.method!=='POST'){json(res,405,{error:'method'});return true;}
   if(req.headers.origin){try{if(new URL(req.headers.origin).host!==req.headers.host){json(res,403,{error:'origin'});return true;}}catch{json(res,403,{error:'origin'});return true;}}
-  if(!allow('competition:'+ip,120,60000)){json(res,429,{error:'rate_limit'});return true;}
+  if(!allow('competition:'+ip,300,60000)){json(res,429,{error:'rate_limit'});return true;}
   const b=await body(req);
   if(path==='/api/profile'){
    if(b.action==='get'){const p=await profile(b);json(res,p?200:401,p?{id:p.id,name:p.name}:{error:'profile_required'});return true;}
-   if(!allow('profile-create:'+ip,15,3600000)){json(res,429,{error:'rate_limit'});return true;}
+   if(!allow('profile-create:'+ip,80,3600000)){json(res,429,{error:'rate_limit'});return true;}
    const name=typeof b.name==='string'?b.name.normalize('NFKC').trim().replace(/\s+/gu,' '):'';
    if(b.action!=='register'||b.consent!==true||name.length<2||name.length>24||!(/^[\p{L}\p{M}\p{N} _.-]+$/u.test(name))||/\d{6,}/.test(name)){json(res,400,{error:'invalid_name'});return true;}
    const token=randomBytes(32).toString('hex'),id=randomBytes(16).toString('hex');
@@ -33,7 +33,7 @@ export async function makeCompetition(db,allow,body,json){
   if(!uuid(b.id)){json(res,400,{error:'invalid_id'});return true;}
   if(path==='/api/quiz'){if(!['pre','post'].includes(b.phase)){json(res,400,{error:'invalid_phase'});return true;}if(b.phase==='post'&&!await researchFor(b.id,p.id)){json(res,404,{error:'research_missing'});return true;}json(res,200,{questions:publicQuiz(b.id,b.phase)});return true;}
   if(b.consent!==true||!scenarios.includes(b.scenario)||!levels.includes(b.difficulty)||!valid(b.answers)||!['pre','post'].includes(b.phase)){json(res,400,{error:'invalid_research'});return true;}
-  if(!allow('v20-research:'+ip,40,3600000)){json(res,429,{error:'rate_limit'});return true;}
+  if(!allow('v20-research:'+ip,180,3600000)){json(res,429,{error:'rate_limit'});return true;}
   const a=canonicalize(b.id,b.phase,b.answers),raw=JSON.stringify(b.answers),canon=JSON.stringify(a),points=score(a,QUIZ_KEYS[b.phase]);
   if(b.phase==='pre'){
    // One statement links the new record to its authenticated display-name profile.
