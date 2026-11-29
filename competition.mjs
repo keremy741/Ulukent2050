@@ -34,7 +34,7 @@ export async function makeCompetition(db,allow,body,json){
    await db.prepare('WITH added AS (INSERT INTO research(id,created_at,scenario,difficulty,pre,post,pre_answers,post_answers) VALUES(?,?,?,?,?,NULL,?,NULL) ON CONFLICT(id) DO NOTHING RETURNING id) INSERT INTO research_identity(research_id,profile_id,pre_raw) SELECT id,?,? FROM added').run(b.id,Date.now(),b.scenario,b.difficulty,points,canon,p.id,raw);
   }else{
    // Only the owning profile can complete its existing attempt; retries never replace answers.
-   await db.prepare('WITH updated AS (UPDATE research r SET post=?,post_answers=? FROM research_identity i WHERE r.id=? AND i.research_id=r.id AND i.profile_id=? AND r.post IS NULL RETURNING r.id) UPDATE research_identity i SET post_raw=? FROM updated u WHERE i.research_id=u.id').run(points,canon,b.id,p.id,raw);
+   await db.prepare('WITH updated AS (UPDATE research r SET post=?,post_answers=?,scenario=?,difficulty=? FROM research_identity i WHERE r.id=? AND i.research_id=r.id AND i.profile_id=? AND r.post IS NULL RETURNING r.id) UPDATE research_identity i SET post_raw=? FROM updated u WHERE i.research_id=u.id').run(points,canon,b.scenario,b.difficulty,b.id,p.id,raw);
   }
   const result=await researchFor(b.id,p.id);const meta=await db.prepare('SELECT pre_raw,post_raw FROM research_identity WHERE research_id=? AND profile_id=?').get(b.id,p.id);
   if(!result||!meta||(b.phase==='pre'?meta.pre_raw:meta.post_raw)!==raw){json(res,409,{error:'research_conflict'});return true;}
