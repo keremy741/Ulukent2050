@@ -1,0 +1,35 @@
+name: Isolated V30 capacity test
+on:
+  push:
+    branches: [test/v30-capacity]
+permissions:
+  contents: read
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test_only
+          POSTGRES_DB: ulukent_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test -d ulukent_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci || npm install
+      - name: Run API test against a constrained, isolated server
+        run: |
+          export ADMIN_PASSWORD_HASH=$(node --input-type=module -e "import {scryptSync} from 'node:crypto';const salt='0123456789abcdef0123456789abcdef';console.log(salt+':'+scryptSync('local-load-only',Buffer.from(salt,'hex'),64).toString('hex'))")
+          docker run --rm -d --name ulukent-load --network host --cpus=.15 --memory=512m -e DATABASE_URL=postgresql://test:test_only@127.0.0.1:5432/ulukent_test -e ADMIN_PASSWORD_HASH -e PORT=3001 -v "$PWD:/app:ro" -w /app node:22-bookworm-slim node server.mjs
+          trap 'docker logs ulukent-load 2>&1 | tail -30; docker stop ulukent-load >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 40); do if curl -fsS http://127.0.0.1:3001/api/config >/dev/null; then break; fi; sleep 1; done
+          node tests/capacity-isolated.mjs
