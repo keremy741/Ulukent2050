@@ -54,7 +54,7 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
   if(!aiStatus?.().configured||typeof ai!=='function'){json(res,503,{error:'ai_not_configured'});return true;}
   if(!allow('room-ai-global',6,3600000)){json(res,429,{error:'rate_limit'});return true;}
   const payload=candidates.map(({alias,name,...safe})=>safe),best=payload[0].total,winners=candidates.filter(x=>x.total===best).map(x=>({alias:x.alias,name:x.name,label:x.label}));
-  const answer=await ai('Türkçe veya istenen oyun dilinde, eğitim amaçlı yarışmanın gönüllü paylaşım yapan ve oyunu bitiren katılımcılarını değerlendir. Yalnızca verilen P kodlarını, hesaplanmış şehir puanlarını, ön/son test puanlarını ve konu bazlı doğru/yanlış sonuçlarını kullan. Toplam puan %70 şehir + %30 son test yüzdesi. En yüksek toplam puan kazanan; eşitlik varsa ortak kazanan. Başka bir kazanan uydurma. Puan farkı nedensel öğrenme kanıtı değildir. Kısa şekilde her katılımcının güçlü ve geliştirilecek yönlerini, kazananı ve sınırlılıkları yaz. İsim, kimlik veya kişilik çıkarımı yapma. Verilmeyen katılımcıları değerlendirme.',JSON.stringify({language:['tr','en','az','es','de','fr','ar','ru'].includes(b.lang)?b.lang:'tr',players:payload}),1000);
+  const answer=await ai('Türkçe veya istenen oyun dilinde, eğitim amaçlı yarışmanın gönüllü paylaşım yapan ve oyunu bitiren katılımcılarını değerlendir. Yalnızca verilen P kodlarını, hesaplanmış şehir puanlarını, ön/son test puanlarını ve konu bazlı doğru/yanlış sonuçlarını, işaretlenen seçenekleri ve doğru seçenekleri kullan. Toplam puan %70 şehir + %30 son test yüzdesi. En yüksek toplam puan kazanan; eşitlik varsa ortak kazanan. Başka bir kazanan uydurma. Puan farkı nedensel öğrenme kanıtı değildir. Kısa şekilde her katılımcının güçlü ve geliştirilecek yönlerini, kazananı ve sınırlılıkları yaz. İsim, kimlik veya kişilik çıkarımı yapma. Verilmeyen katılımcıları değerlendirme.',JSON.stringify({language:['tr','en','az','es','de','fr','ar','ru'].includes(b.lang)?b.lang:'tr',players:payload}),1000);
   // Refuse to retain an analysis if a player withdrew consent or left during the request.
   const current=roomAnalysisData([...r.players.values()]);
   if(rooms.get(r.code)!==r||r.owner!==p||JSON.stringify(current)!==JSON.stringify(candidates)){json(res,409,{error:'room_changed'});return true;}
@@ -66,7 +66,7 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
   const a=keys.map(k=>b.scores[k]),mean=a.reduce((x,y)=>x+y,0)/6,min=Math.min(...a),gap=Math.max(...a)-min;
   if(p.turn<20){p.turn=b.turn;p.score=Math.round(Math.max(0,Math.min(100,.65*mean+.35*min-.15*gap)));}
  }
- if(typeof b.researchId==='string'&&!p.research?.post){const row=await competition.researchFor(b.researchId,p.profileId);if(row&&(!p.research||p.research.id===row.id)){if(JSON.stringify(p.research)!==JSON.stringify(row)){p.research=row;r.analysis=null;}}}
+ if(typeof b.researchId==='string'&&!p.research?.post){const row=await competition.researchFor(b.researchId,p.profileId);if(row&&p.research?.post==null&&(!p.research||p.research.id===row.id)&&(row.post==null||(p.turn===20&&row.scenario===r.scenario&&row.difficulty===r.difficulty))){if(JSON.stringify(p.research)!==JSON.stringify(row)){p.research=row;r.analysis=null;}}}
  p.last=r.last=Date.now();json(res,200,view(r,p));return true;
  };
 }
