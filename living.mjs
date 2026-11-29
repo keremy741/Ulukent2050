@@ -4,11 +4,14 @@ import {makeCosmetics,publicStyle} from './cosmetics.mjs';
 import {makeRanks} from './ranks.mjs';
 import {classroomPayload,CLASSROOM_PROMPT,parseClassroomAnalysis} from './classroom-ai.mjs';
 import {makeRoomStore,roomTokenKey,sharedSchedule,teamResults} from './room-store.mjs';
-function validateTeamNames(raw){
- if(raw===undefined)return Array.from({length:6},(_,i)=>'Takım '+(i+1));
- if(!Array.isArray(raw)||raw.length!==6||raw.some(n=>typeof n!=='string'))return null;
+const TEAM_COLORS=['#66c6ff','#72d89a','#ffd477','#c69cff','#ffad73','#ff9696'];
+const TEAM_ICONS=['💧','🌳','⚡','🏙️','🌾','🌍'];
+const TEAM_MESSAGES=['water','power','farm','nature','access','housing','balance','ready','agree','review'];
+function validateTeamNames(raw,count=6){
+ if(raw===undefined)return Array.from({length:count},(_,i)=>'Takım '+(i+1));
+ if(!Array.isArray(raw)||raw.length!==count||raw.some(n=>typeof n!=='string'))return null;
  const names=raw.map((n,i)=>n.normalize('NFKC').trim().replace(/\s+/gu,' ')||'Takım '+(i+1));
- if(names.some(n=>n.length>32||/[\p{Cc}\p{Cf}]/u.test(n))||new Set(names.map(n=>n.toLocaleLowerCase('tr-TR'))).size!==6)return null;
+ if(names.some(n=>n.length>32||/[\p{Cc}\p{Cf}]/u.test(n))||new Set(names.map(n=>n.toLocaleLowerCase('tr-TR'))).size!==count)return null;
  return names;
 }
 export const QUIZ_KEYS={pre:[1,2,0,1,2,0,2,1,0,1],post:[2,0,1,2,1,0,1,2,1,0]};
@@ -24,9 +27,9 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
  const reply=async(res,r,p,extra={})=>{await ranks.refresh(r.players.values());await store.save(r);json(res,200,{...view(r,p),...extra});};
  setInterval(clean,60000).unref();
  const token=()=>randomBytes(24).toString('hex'),roomCode=()=>randomBytes(4).toString('hex').toUpperCase();
- function view(r,member){const players=[...r.players.values()].map(p=>({alias:p.alias,name:p.name,turn:p.turn,score:p.score,online:!p.left&&!p.forfeited&&Date.now()-p.last<35000,pre:p.shareScores?p.research?.pre??null:null,post:p.shareScores?p.research?.post??null:null,total:p.shareScores?competitionScore(p.score,p.research?.post):null,shareAnswers:!!p.share,owner:p===r.owner,ready:p.ready===true,submitted:!!p.pending,forfeited:!!p.forfeited,cityRank:p.cityRank??null,bonus:p.bonus||0,style:publicStyle(p.style),team:p.team??null,teamName:p.team?r.teamNames?.[p.team-1]??null:null,rp:p.rp||0}));players.sort((a,b)=>Number(b.turn===20&&b.total!==null)-Number(a.turn===20&&a.total!==null)||(b.total??-1)-(a.total??-1)||b.score-a.score||b.turn-a.turn||a.alias.localeCompare(b.alias));return {code:r.code,scenario:r.scenario,difficulty:r.difficulty,capacity:r.hosted?30:10,hosted:!!r.hosted,ranked:!!r.ranked,players,teamMode:!!r.teamMode,teamNames:r.teamNames||null,teams:teamResults(r),schedule:r.schedule||{},seconds:r.seconds||0,deadline:r.roundDeadline||null,serverNow:Date.now(),phase:r.phase,startedAt:r.startedAt||null,round:r.round||0,submitted:!!member.pending,forfeited:!!member.forfeited,reward:member.rewarded?member.award||100:0,rewardPending:!!member.award&&!member.rewarded,alias:member.alias,owner:member===r.owner,shareScores:!!member.shareScores,shareAnswers:!!member.share,decisionConsent:!!member.decisionConsent,allFinished:r.phase==='finished',classroomAnalysis:r.hosted&&r.classroomAnalysis?{summary:r.classroomAnalysis.summary,at:r.classroomAnalysis.at,feedback:r.classroomAnalysis.players.find(x=>x.id===member.alias)?.feedback??null}:null,classroomAnalyzing:!!r.classroomAnalyzing,analysis:member===r.owner?r.analysis??null:undefined};}
+ function view(r,member){const players=[...r.players.values()].map(p=>({alias:p.alias,name:p.name,turn:p.turn,score:p.score,online:!p.left&&!p.forfeited&&Date.now()-p.last<35000,pre:p.shareScores?p.research?.pre??null:null,post:p.shareScores?p.research?.post??null:null,total:p.shareScores?competitionScore(p.score,p.research?.post):null,shareAnswers:!!p.share,owner:p===r.owner,ready:p.ready===true,submitted:!!p.pending,forfeited:!!p.forfeited,cityRank:p.cityRank??null,bonus:p.bonus||0,style:publicStyle(p.style),team:p.team??null,teamName:p.team?r.teamNames?.[p.team-1]??null:null,captain:!!p.team&&r.captains?.[p.team]===p.alias,teamColor:p.team?r.teamColors?.[p.team-1]??TEAM_COLORS[p.team-1]:null,teamIcon:p.team?r.teamIcons?.[p.team-1]??TEAM_ICONS[p.team-1]:null,teamBonus:p.teamBonus||0,rp:p.rp||0}));players.sort((a,b)=>Number(b.turn===20&&b.total!==null)-Number(a.turn===20&&a.total!==null)||(b.total??-1)-(a.total??-1)||b.score-a.score||b.turn-a.turn||a.alias.localeCompare(b.alias));return {code:r.code,scenario:r.scenario,difficulty:r.difficulty,capacity:r.hosted?30:10,hosted:!!r.hosted,ranked:!!r.ranked,players,teamMode:!!r.teamMode,teamNames:r.teamNames||null,teamCount:r.teamCount||6,teamColors:r.teamColors||TEAM_COLORS,teamIcons:r.teamIcons||TEAM_ICONS,paused:!!r.paused,pausedRemaining:r.pausedRemaining??null,announcement:r.announcement||null,tournament:r.tournament||null,teamMessages:member.team?(r.teamMessages||[]).filter(m=>m.team===member.team).slice(-12):[],teams:teamResults(r),schedule:r.schedule||{},seconds:r.seconds||0,deadline:r.roundDeadline||null,serverNow:Date.now(),phase:r.phase,startedAt:r.startedAt||null,round:r.round||0,submitted:!!member.pending,forfeited:!!member.forfeited,reward:member.rewarded?member.award||100:0,rewardPending:!!member.award&&!member.rewarded,alias:member.alias,owner:member===r.owner,shareScores:!!member.shareScores,shareAnswers:!!member.share,decisionConsent:!!member.decisionConsent,allFinished:r.phase==='finished',classroomAnalysis:r.hosted&&r.classroomAnalysis?{summary:r.classroomAnalysis.summary,at:r.classroomAnalysis.at,feedback:r.classroomAnalysis.players.find(x=>x.id===member.alias)?.feedback??null}:null,classroomAnalyzing:!!r.classroomAnalyzing,analysis:member===r.owner?r.analysis??null:undefined};}
  function advance(r,adminNext=false){
-  if(r.phase!=='playing'||(r.hosted&&!adminNext))return;
+  if(r.phase!=='playing'||r.paused||(r.hosted&&!adminNext))return;
   const active=[...r.players.values()].filter(p=>!p.forfeited);
   if(!active.length){r.phase='abandoned';return;}
   if(!active.every(p=>p.pending?.turn===r.round+1))return;
@@ -36,9 +39,10 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
    r.phase='finished';
    const finishers=active.sort((a,b)=>b.score-a.score||a.alias.localeCompare(b.alias));
    for(let i=0;i<finishers.length;i++){const p=finishers[i];p.cityRank=finishers.findIndex(x=>x.score===p.score)+1;p.bonus=finishers.length>=2?({1:150,2:100,3:50}[p.cityRank]||0):0;p.award=100+p.bonus;}
+   if(r.teamMode&&r.teamBonusEnabled){const teams=teamResults(r);if(teams.length>=2)for(const p of finishers){if(teams.some(t=>t.team===p.team&&t.score===teams[0].score)){p.teamBonus=100;p.award+=100;}}}
   }
  }
- function expire(r){if(r.phase!=='playing'||r.hosted)return;for(const p of r.players.values())if(!p.forfeited&&Date.now()-p.last>=40000){p.forfeited=true;p.pending=null;}if(r.owner?.forfeited){r.owner=[...r.players.values()].find(p=>!p.forfeited)||r.owner;}advance(r);}
+ function expire(r){if(r.phase!=='playing'||r.hosted)return;for(const p of r.players.values())if(!p.forfeited&&Date.now()-p.last>=120000){p.forfeited=true;p.pending=null;}if(r.owner?.forfeited){r.owner=[...r.players.values()].find(p=>!p.forfeited)||r.owner;}advance(r);}
  async function settle(r){if(r.phase!=='finished')return;if(r.settlement)return r.settlement;
   r.settlement=(async()=>{if(r.ranked&&!r.hosted){await store.save(r);const finishers=[...r.players.values()].filter(p=>p.turn===20&&!p.forfeited);if(finishers.length>=2){for(const p of finishers){if(p.rankSettled)continue;try{await ranks.award(p.profileId,r.roundId,p.score,p.cityRank,finishers.length);p.rankSettled=true;}catch(e){console.warn('RP settlement retry required',e?.code||'db_error');}}}}for(const p of r.players.values()){if(!p.award||p.rewarded)continue;try{await cosmetics.reward(p.profileId,r.roundId,p.award);p.rewarded=true;}catch(e){console.warn('Room reward retry required',e?.code||'db_error');}}})();
   try{await r.settlement;}finally{r.settlement=null;}
@@ -79,12 +83,12 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
   if([...r.players.values()].some(p=>p.profileId===profile.id)){json(res,409,{error:'already_joined'});return true;}
   const style=publicStyle(await cosmetics.wallet(profile.id));const {rp}=await ranks.get(profile.id);
   if(r.phase!=='waiting'||r.players.size>=(r.hosted?30:10)||[...r.players.values()].some(p=>p.profileId===profile.id)){json(res,409,{error:'room_changed'});return true;}
-  const t=token(),p={alias:'U-'+(++r.counter),name:profile.name,profileId:profile.id,turn:0,score:50,last:Date.now(),shareScores:b.shareScores===true,share:b.shareScores===true&&b.shareAnswers===true,research:null,ready:false,style,rp,decisionConsent:b.decisionConsent===true,rewarded:false};if(r.teamMode){const counts=Array.from({length:6},(_,i)=>[i+1,[...r.players.values()].filter(x=>x.team===i+1).length]);p.team=counts.sort((a,b)=>a[1]-b[1]||a[0]-b[0])[0][0];}r.players.set(roomTokenKey(t),p);if(!r.hosted&&!r.owner)r.owner=p;r.last=Date.now();r.analysis=null;await reply(res,r,p,{token:t});return true;
+  const t=token(),p={alias:'U-'+(++r.counter),name:profile.name,profileId:profile.id,turn:0,score:50,last:Date.now(),shareScores:b.shareScores===true,share:b.shareScores===true&&b.shareAnswers===true,research:null,ready:false,style,rp,decisionConsent:b.decisionConsent===true,rewarded:false};if(r.teamMode){const counts=Array.from({length:r.teamCount||6},(_,i)=>[i+1,[...r.players.values()].filter(x=>x.team===i+1).length]);p.team=counts.sort((a,b)=>a[1]-b[1]||a[0]-b[0])[0][0];}r.players.set(roomTokenKey(t),p);if(!r.hosted&&!r.owner)r.owner=p;r.last=Date.now();r.analysis=null;await reply(res,r,p,{token:t});return true;
  }
  const r=rooms.get(String(b.code||'').toUpperCase()),p=r?.players.get(roomTokenKey(b.token));if(!r||!p||p.left){json(res,404,{error:'room_missing'});return true;}
  if(b.action==='leave'){if(['playing','finished'].includes(r.phase)){if(r.phase==='finished'){await settle(r);if(p.award&&!p.rewarded){json(res,503,{error:'reward_pending'});return true;}}else{p.forfeited=true;p.pending=null;}p.left=true;p.last=0;r.last=Date.now();if(!r.hosted&&r.owner===p)r.owner=[...r.players.values()].find(x=>!x.forfeited&&!x.left)||r.owner;advance(r);await store.save(r);await settle(r);await store.save(r);json(res,200,{ok:true});return true;}if(r.phase==='finished'){await settle(r);if(p.award&&!p.rewarded){json(res,503,{error:'reward_pending'});return true;}}r.players.delete(roomTokenKey(b.token));if(!r.players.size){if(r.phase!=='finished')r.phase='abandoned';await store.save(r);rooms.delete(r.code);}else{if(!r.hosted&&r.owner===p)r.owner=[...r.players.values()].find(x=>!x.forfeited)||r.players.values().next().value;advance(r);await settle(r);}r.analysis=null;await store.save(r);json(res,200,{ok:true});return true;}
  if(r.phase==='abandoned'){await store.save(r);json(res,409,{error:'room_forfeited'});return true;}
- expire(r);if(p.forfeited){await store.save(r);json(res,409,{error:'room_forfeited'});return true;}
+ p.last=r.last=Date.now();expire(r);if(p.forfeited){await store.save(r);json(res,409,{error:'room_forfeited'});return true;}
  if(b.action==='ready'){
   if(r.phase!=='waiting'){json(res,409,{error:'room_started'});return true;}
   p.ready=b.ready===true;p.last=r.last=Date.now();await reply(res,r,p);return true;
@@ -95,6 +99,11 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
   const members=[...r.players.values()];
   if(members.length<2||members.some(x=>!x.ready||Date.now()-x.last>=35000)){json(res,409,{error:'players_not_ready'});return true;}
   r.phase='playing';r.startedAt=Date.now();r.last=r.startedAt;r.roundDeadline=r.seconds?r.startedAt+r.seconds*1000:null;await reply(res,r,p);return true;
+ }
+ if(b.action==='team-message'){
+  if(!r.teamMode||!p.team||!['waiting','playing'].includes(r.phase)||!TEAM_MESSAGES.includes(b.message)){json(res,400,{error:'invalid_message'});return true;}
+  if(!allow('team-message:'+p.profileId,8,10000)){json(res,429,{error:'rate_limit'});return true;}
+  (r.teamMessages||=[]).push({team:p.team,alias:p.alias,name:p.name,message:b.message,at:Date.now()});r.teamMessages=r.teamMessages.slice(-120);await reply(res,r,p);return true;
  }
  if(b.action==='style'){
   p.style=publicStyle(await cosmetics.wallet(p.profileId));p.last=r.last=Date.now();await reply(res,r,p);return true;
@@ -118,7 +127,7 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
  if(b.action!=='sync'){json(res,400,{error:'invalid_action'});return true;}
  p.last=r.last=Date.now();
  // An authenticated member can submit exactly one decision for the current shared round.
- if(b.submit===true&&r.phase==='playing'&&!p.pending&&b.turn===r.round+1&&p.turn===r.round&&keys.every(k=>Number.isInteger(b.scores?.[k])&&b.scores[k]>=0&&b.scores[k]<=100)){
+ if(b.submit===true&&r.phase==='playing'&&!r.paused&&!p.pending&&b.turn===r.round+1&&p.turn===r.round&&keys.every(k=>Number.isInteger(b.scores?.[k])&&b.scores[k]>=0&&b.scores[k]<=100)){
   const a=keys.map(k=>b.scores[k]),mean=a.reduce((x,y)=>x+y,0)/6,min=Math.min(...a),gap=Math.max(...a)-min;
   p.pending={turn:b.turn,values:a,decision:p.decisionConsent&&typeof b.decision==='string'&&/^[a-zA-Z0-9_.:-]{1,80}$/.test(b.decision)?b.decision:null,score:Math.round(Math.max(0,Math.min(100,.65*mean+.35*min-.15*gap)))};
   advance(r);
@@ -129,7 +138,7 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
  p.last=r.last=Date.now();await reply(res,r,p);return true;
  };
  // Called exclusively from the authenticated /api/admin route, never from a player request.
- function hostedView(r){if(!r)return null;const v=view(r,{});return {code:v.code,scenario:v.scenario,difficulty:v.difficulty,phase:v.phase,round:v.round,capacity:v.capacity,teamMode:v.teamMode,teamNames:v.teamNames,teams:v.teams,seconds:v.seconds,deadline:v.deadline,serverNow:v.serverNow,schedule:v.schedule,players:v.players.map(p=>({alias:p.alias,name:p.name,turn:p.turn,score:p.score,online:p.online,ready:p.ready,submitted:p.submitted,forfeited:p.forfeited,cityRank:p.cityRank,bonus:p.bonus,style:p.style,team:p.team,teamName:p.teamName,values:[...r.players.values()].find(x=>x.alias===p.alias)?.history?.at(-1)?.values||[50,50,50,50,50,50]})),classroomAnalyzing:!!r.classroomAnalyzing,classroomAnalysis:r.classroomAnalysis?{summary:r.classroomAnalysis.summary,at:r.classroomAnalysis.at,players:r.classroomAnalysis.players.map(x=>({...x,name:[...r.players.values()].find(p=>p.alias===x.id)?.name||x.id}))}:null,rewardPending:[...r.players.values()].filter(p=>p.award&&!p.rewarded).length};}
+ function hostedView(r){if(!r)return null;const v=view(r,{});return {code:v.code,scenario:v.scenario,difficulty:v.difficulty,phase:v.phase,round:v.round,capacity:v.capacity,teamMode:v.teamMode,teamNames:v.teamNames,teamCount:v.teamCount,teamColors:v.teamColors,teamIcons:v.teamIcons,paused:v.paused,pausedRemaining:v.pausedRemaining,announcement:v.announcement,tournament:v.tournament,teams:v.teams,seconds:v.seconds,deadline:v.deadline,serverNow:v.serverNow,schedule:v.schedule,players:v.players.map(p=>({alias:p.alias,name:p.name,turn:p.turn,score:p.score,online:p.online,ready:p.ready,submitted:p.submitted,forfeited:p.forfeited,cityRank:p.cityRank,bonus:p.bonus,style:p.style,team:p.team,teamName:p.teamName,captain:p.captain,teamColor:p.teamColor,teamIcon:p.teamIcon,teamBonus:p.teamBonus,rp:p.rp,values:[...r.players.values()].find(x=>x.alias===p.alias)?.history?.at(-1)?.values||[50,50,50,50,50,50]})),classroomAnalyzing:!!r.classroomAnalyzing,classroomAnalysis:r.classroomAnalysis?{summary:r.classroomAnalysis.summary,at:r.classroomAnalysis.at,players:r.classroomAnalysis.players.map(x=>({...x,name:[...r.players.values()].find(p=>p.alias===x.id)?.name||x.id}))}:null,rewardPending:[...r.players.values()].filter(p=>p.award&&!p.rewarded).length};}
  handler.adminLive=async(b)=>{
   clean();let r=rooms.get(hostedCode);
   if(b.action==='archives')return {archives:await store.archives()};
@@ -139,14 +148,38 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
    if(r?.classroomAnalyzing||r&&['waiting','playing'].includes(r.phase))return {status:409,error:'live_already_active'};
    if(r?.phase==='finished'){await settle(r);await store.save(r);if([...r.players.values()].some(p=>p.award&&!p.rewarded))return {status:409,error:'reward_pending'};}
    if(!scenarios.includes(b.scenario)||!levels.includes(b.difficulty)||rooms.size>=100)return {status:400,error:'invalid_room'};
-   const teamNames=b.teamMode===true?validateTeamNames(b.teamNames):null;if(b.teamMode===true&&!teamNames)return {status:400,error:'invalid_team_names'};
-   let c;do{c=roomCode();}while(rooms.has(c));r={code:c,scenario:b.scenario,difficulty:b.difficulty,last:Date.now(),players:new Map(),counter:0,phase:'waiting',round:0,roundId:token(),hosted:true,schedule:sharedSchedule(),teamMode:b.teamMode===true,teamNames,seconds:[30,60,90].includes(b.seconds)?b.seconds:0};rooms.set(c,r);hostedCode=c;await store.save(r);return {room:hostedView(r)};
+   const teamCount=b.teamMode===true?(b.teamCount??6):0;if(b.teamMode===true&&(!Number.isInteger(teamCount)||teamCount<2||teamCount>6))return {status:400,error:'invalid_team_count'};const teamNames=b.teamMode===true?validateTeamNames(b.teamNames,teamCount):null;if(b.teamMode===true&&!teamNames)return {status:400,error:'invalid_team_names'};const tournament=typeof b.tournament==='string'?b.tournament.trim().slice(0,60):'';
+   let c;do{c=roomCode();}while(rooms.has(c));r={code:c,scenario:b.scenario,difficulty:b.difficulty,last:Date.now(),players:new Map(),counter:0,phase:'waiting',round:0,roundId:token(),hosted:true,schedule:sharedSchedule(),teamMode:b.teamMode===true,teamNames,teamCount,teamColors:TEAM_COLORS.slice(0,teamCount),teamIcons:TEAM_ICONS.slice(0,teamCount),captains:{},teamBonusEnabled:b.teamMode===true,tournament,seconds:[30,60,90].includes(b.seconds)?b.seconds:0};rooms.set(c,r);hostedCode=c;await store.save(r);return {room:hostedView(r)};
   }
   if(!r||b.code!==r.code)return {status:409,error:'room_changed'};
   if(b.action==='team-names'){
    if(!r.teamMode||r.phase!=='waiting')return {status:409,error:'room_started'};
-   const names=validateTeamNames(b.teamNames);if(!names)return {status:400,error:'invalid_team_names'};
+   const names=validateTeamNames(b.teamNames,r.teamCount||6);if(!names)return {status:400,error:'invalid_team_names'};
    r.teamNames=names;r.last=Date.now();await store.save(r);return {room:hostedView(r)};
+  }
+  if(b.action==='team-style'||b.action==='team-move'||b.action==='team-captain'){
+   if(!r.teamMode||r.phase!=='waiting')return {status:409,error:'room_started'};
+   const team=b.team;if(!Number.isInteger(team)||team<1||team>(r.teamCount||6))return {status:400,error:'invalid_team'};
+   if(b.action==='team-style'){
+    if(!TEAM_COLORS.includes(b.color)||!TEAM_ICONS.includes(b.icon))return {status:400,error:'invalid_style'};
+    (r.teamColors||=TEAM_COLORS.slice())[team-1]=b.color;(r.teamIcons||=TEAM_ICONS.slice())[team-1]=b.icon;
+   }else{
+    const p=[...r.players.values()].find(p=>p.alias===b.alias&&!p.forfeited);if(!p)return {status:404,error:'player_missing'};
+    r.captains||={};if(b.action==='team-move'){if([...r.players.values()].filter(x=>x.team===team&&x!==p).length>=Math.ceil(30/(r.teamCount||6)))return {status:409,error:'team_full'};if(r.captains[p.team]===p.alias)delete r.captains[p.team];p.team=team;p.ready=false;}else{if(p.team!==team)return {status:400,error:'invalid_team'};r.captains[team]=p.alias;}
+   }
+   r.last=Date.now();await store.save(r);return {room:hostedView(r)};
+  }
+  if(b.action==='announce'){
+   if(!['waiting','playing'].includes(r.phase)||typeof b.message!=='string'||!b.message.trim()||b.message.length>180)return {status:400,error:'invalid_message'};
+   r.announcement={text:b.message.trim(),at:Date.now()};r.last=Date.now();await store.save(r);return {room:hostedView(r)};
+  }
+  if(['pause','resume','extra-time'].includes(b.action)){
+   if(r.phase!=='playing')return {status:409,error:'round_changed'};
+   const now=Date.now();
+   if(b.action==='pause'){if(!r.paused){r.pausedRemaining=r.roundDeadline?Math.max(0,r.roundDeadline-now):null;r.paused=true;r.roundDeadline=null;}}
+   else if(b.action==='resume'){if(r.paused){r.roundDeadline=r.pausedRemaining==null?null:now+r.pausedRemaining;r.pausedRemaining=null;r.paused=false;}}
+   else{if(![15,30,60,90,120].includes(b.seconds))return {status:400,error:'invalid_time'};if(r.paused)r.pausedRemaining=Math.min(600000,(r.pausedRemaining||0)+b.seconds*1000);else r.roundDeadline=Math.min(now+600000,Math.max(now,r.roundDeadline||now)+b.seconds*1000);}
+   r.last=now;await store.save(r);return {room:hostedView(r)};
   }
   if(b.action==='analyze'){
    if(r.phase!=='finished')return {status:409,error:'room_not_finished'};
@@ -168,14 +201,14 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
    r.phase='playing';r.startedAt=r.last=Date.now();r.roundDeadline=r.seconds?r.startedAt+r.seconds*1000:null;await store.save(r);return {room:hostedView(r)};
   }
   if(b.action==='next'){
-   if(r.phase!=='playing'||b.round!==r.round)return {status:409,error:'round_changed'};
+   if(r.phase!=='playing'||r.paused||b.round!==r.round)return {status:409,error:'round_changed'};
    let active=[...r.players.values()].filter(p=>!p.forfeited);if(b.closeLate===true&&r.roundDeadline&&Date.now()>=r.roundDeadline&&active.some(p=>p.pending)){for(const p of active)if(!p.pending){p.forfeited=true;}active=active.filter(p=>!p.forfeited);}if(!active.length||active.some(p=>p.pending?.turn!==r.round+1))return {status:409,error:'decisions_pending'};
    advance(r,true);r.last=Date.now();await store.save(r);await settle(r);await store.save(r);return {room:hostedView(r)};
   }
   if(b.action==='remove'){
    if(!['waiting','playing'].includes(r.phase))return {status:409,error:'room_finished'};
    const entry=[...r.players.entries()].find(([,p])=>p.alias===b.alias&&!p.forfeited);if(!entry)return {status:404,error:'player_missing'};
-   const [t,p]=entry;if(r.phase==='waiting')r.players.delete(t);else{p.forfeited=true;p.pending=null;}r.last=Date.now();await store.save(r);return {room:hostedView(r)};
+   const [t,p]=entry;if(r.phase==='waiting'){if(r.captains?.[p.team]===p.alias)delete r.captains[p.team];r.players.delete(t);}else{p.forfeited=true;p.pending=null;}r.last=Date.now();await store.save(r);return {room:hostedView(r)};
   }
   if(b.action==='cancel'){
    if(!['waiting','playing'].includes(r.phase))return {status:409,error:'room_finished'};
