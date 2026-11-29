@@ -548,6 +548,7 @@ function v27TeamPanel(host,r){
  if(me.teamColor)panel.style.borderColor=me.teamColor;
  if(r.phase==='finished'){const winners=(r.teams||[]).filter(t=>t.score===r.teams?.[0]?.score);if(winners.some(t=>t.team===me.team)){const title=v18El('h3',v18Text('🏆 Kazanan takım!','🏆 Winning team!'));title.style.animation='v27Win 1s ease-out';panel.append(title);}if(me.teamBonus)panel.append(v18El('strong','+'+me.teamBonus+' KDY'));host.append(panel);return;}
  if(!['waiting','playing'].includes(r.phase))return;
+ if(r.phase==='playing'){panel.append(v18El('h4',v18Text('Takım yatırım önceliği oylaması','Team investment priority vote')),v18El('p',v18Text('Her tur bir oy; ortak öneri olarak gösterilir, bireysel kararın değişmez.','One vote per round; advisory only, your individual decision remains yours.'),'caption'));const votes=v18El('div',undefined,'v21-controls');for(const [key,words] of Object.entries(V27_TEAM_MSG).slice(0,6)){const b=v18Button((r.myTeamVote===key?'✓ ':'')+v18Text(...words)+' · '+(r.teamVotes?.[key]||0),()=>v21RoomAction('team-vote',{key,round:r.round}));b.disabled=!!r.paused;votes.append(b);}panel.append(votes);}
  const messages=v18El('div');for(const m of r.teamMessages||[])messages.append(v18El('p',m.name+': '+v18Text(...(V27_TEAM_MSG[m.message]||['',''])),'caption'));panel.append(messages);
  const controls=v18El('div',undefined,'v21-controls');for(const [code,words] of Object.entries(V27_TEAM_MSG))controls.append(v18Button(v18Text(...words),()=>v21RoomAction('team-message',{message:code})));panel.append(controls);host.append(panel);
 }
