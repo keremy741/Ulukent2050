@@ -1,7 +1,8 @@
 import {randomBytes} from 'node:crypto';
 export const QUIZ_KEYS={pre:[1,2,0,1,2,0,2,1,0,1],post:[2,0,1,2,1,0,1,2,1,0]};
 export async function makeLiving(db,allow,body,json){
- await db.exec("CREATE TABLE IF NOT EXISTS research(id TEXT PRIMARY KEY,created_at INTEGER NOT NULL,scenario TEXT NOT NULL,difficulty TEXT NOT NULL,pre INTEGER NOT NULL,post INTEGER NOT NULL,pre_answers TEXT NOT NULL,post_answers TEXT NOT NULL)");
+ await db.exec("CREATE TABLE IF NOT EXISTS research(id TEXT PRIMARY KEY,created_at INTEGER NOT NULL,scenario TEXT NOT NULL,difficulty TEXT NOT NULL,pre INTEGER NOT NULL,post INTEGER,pre_answers TEXT NOT NULL,post_answers TEXT)");
+ if(db.mode==='postgres')await db.exec('ALTER TABLE research ALTER COLUMN post DROP NOT NULL, ALTER COLUMN post_answers DROP NOT NULL');
  const rooms=new Map(),keys=['water','power','farm','nature','access','housing'],scenarios=['balanced','dry','growth'],levels=['easy','normal','hard'];
  const clean=()=>{const now=Date.now();for(const [code,r] of rooms){if(now-r.last>7200000)rooms.delete(code);}};
  setInterval(clean,60000).unref();
@@ -15,11 +16,18 @@ export async function makeLiving(db,allow,body,json){
  const b=await body(req);
  if(path==='/api/research'){
   const valid=a=>Array.isArray(a)&&a.length===10&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=2);
-  if(b.consent!==true||typeof b.id!=='string'||!/^[a-f0-9-]{36}$/i.test(b.id)||!valid(b.pre)||!valid(b.post)||!scenarios.includes(b.scenario)||!levels.includes(b.difficulty)){json(res,400,{error:'invalid_research'});return true;}
+  const hasPost=b.post!==undefined&&b.post!==null;
+  if(b.consent!==true||typeof b.id!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(b.id)||!valid(b.pre)||(hasPost&&!valid(b.post))||!scenarios.includes(b.scenario)||!levels.includes(b.difficulty)){json(res,400,{error:'invalid_research'});return true;}
   if(!allow('research:'+ip,30,3600000)){json(res,429,{error:'rate_limit'});return true;}
-  const score=(a,k)=>a.reduce((n,x,i)=>n+Number(x===k[i]),0);
-  (await db.prepare('INSERT OR IGNORE INTO research VALUES(?,?,?,?,?,?,?,?)').run(b.id,Date.now(),b.scenario,b.difficulty,score(b.pre,QUIZ_KEYS.pre),score(b.post,QUIZ_KEYS.post),JSON.stringify(b.pre),JSON.stringify(b.post)));
-  json(res,200,{ok:true});return true;
+  const score=(a,k)=>a.reduce((n,x,i)=>n+Number(x===k[i]),0),pre=JSON.stringify(b.pre),post=hasPost?JSON.stringify(b.post):null;
+  if(hasPost){
+   await db.prepare('INSERT INTO research(id,created_at,scenario,difficulty,pre,post,pre_answers,post_answers) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET post=excluded.post,post_answers=excluded.post_answers,scenario=excluded.scenario,difficulty=excluded.difficulty WHERE research.post IS NULL AND research.pre_answers=excluded.pre_answers').run(b.id,Date.now(),b.scenario,b.difficulty,score(b.pre,QUIZ_KEYS.pre),score(b.post,QUIZ_KEYS.post),pre,post);
+  }else{
+   await db.prepare('INSERT INTO research(id,created_at,scenario,difficulty,pre,post,pre_answers,post_answers) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING').run(b.id,Date.now(),b.scenario,b.difficulty,score(b.pre,QUIZ_KEYS.pre),null,pre,null);
+  }
+  const row=await db.prepare('SELECT pre,post,pre_answers,post_answers FROM research WHERE id=?').get(b.id);
+  if(!row||row.pre_answers!==pre||(hasPost&&row.post_answers!==post)){json(res,409,{error:'research_conflict'});return true;}
+  json(res,200,{ok:true,pre:row.pre,post:row.post,complete:row.post!==null});return true;
  }
  clean();
  if(b.action==='create'||b.action==='join'){
