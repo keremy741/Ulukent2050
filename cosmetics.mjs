@@ -31,12 +31,14 @@ const defaults={avatar:'avatar_planner',title:'title_citizen',frame:'frame_basic
 export function publicStyle(row){return Object.fromEntries(Object.entries(defaults).map(([k,v])=>[k,byId[row?.[k]]?.type===k?row[k]:v]));}
 export async function makeCosmetics(db,competition,allow,body,json){
  await db.exec("CREATE TABLE IF NOT EXISTS player_wallets(profile_id TEXT PRIMARY KEY REFERENCES player_profiles(id),balance INTEGER NOT NULL DEFAULT 0 CHECK(balance>=0),owned JSONB NOT NULL DEFAULT '[]'::jsonb,avatar TEXT NOT NULL DEFAULT 'avatar_planner',title TEXT NOT NULL DEFAULT 'title_citizen',frame TEXT NOT NULL DEFAULT 'frame_basic'); CREATE TABLE IF NOT EXISTS cosmetic_rewards(round_id TEXT NOT NULL,profile_id TEXT NOT NULL REFERENCES player_profiles(id),amount INTEGER NOT NULL,created_at BIGINT NOT NULL,PRIMARY KEY(round_id,profile_id));");
+ await db.exec('CREATE TABLE IF NOT EXISTS daily_mission_rewards(profile_id TEXT NOT NULL REFERENCES player_profiles(id),day INTEGER NOT NULL,PRIMARY KEY(profile_id,day))');
  async function ensure(id){await db.prepare('INSERT INTO player_wallets(profile_id) VALUES(?) ON CONFLICT DO NOTHING').run(id);}
  async function wallet(id){await ensure(id);const row=await db.prepare('SELECT balance,owned,avatar,title,frame FROM player_wallets WHERE profile_id=?').get(id);const rank=await db.prepare('SELECT rp FROM player_ranks WHERE profile_id=?').get(id);return {rp:rank?.rp||0,balance:row.balance,owned:[...new Set([...Object.values(defaults),...row.owned])],...publicStyle(row)};}
  async function reward(id,roundId,amount=100){if(!Number.isInteger(amount)||amount<1||amount>1000)throw Error('invalid_reward');await ensure(id);
  // A unique ledger entry and wallet credit happen within one SQL statement.
  const r=await db.prepare('WITH awarded AS (INSERT INTO cosmetic_rewards(round_id,profile_id,amount,created_at) VALUES(?,?,?,?) ON CONFLICT DO NOTHING RETURNING profile_id,amount) UPDATE player_wallets w SET balance=w.balance+a.amount FROM awarded a WHERE w.profile_id=a.profile_id').run(roundId,id,amount,Date.now());return r.changes>0;
  }
+ async function daily(id,day){await ensure(id);await db.prepare('WITH granted AS (INSERT INTO daily_mission_rewards(profile_id,day) VALUES(?,?) ON CONFLICT DO NOTHING RETURNING profile_id) UPDATE player_wallets w SET balance=w.balance+50 FROM granted g WHERE w.profile_id=g.profile_id').run(id,day);}
  async function handler(req,res,path,ip){
  if(path!=='/api/cosmetics')return false;
  if(req.method!=='POST'){json(res,405,{error:'method'});return true;}
@@ -57,5 +59,5 @@ export async function makeCosmetics(db,competition,allow,body,json){
  }else{json(res,400,{error:'invalid_action'});return true;}
  json(res,200,{...await wallet(p.id),catalog:CATALOG});return true;
  }
- return {handler,wallet,reward};
+ return {handler,wallet,reward,daily};
 }
