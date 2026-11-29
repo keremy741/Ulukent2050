@@ -25,7 +25,7 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
    for(let i=0;i<finishers.length;i++){const p=finishers[i];p.cityRank=finishers.findIndex(x=>x.score===p.score)+1;p.bonus=finishers.length>=2?({1:150,2:100,3:50}[p.cityRank]||0):0;p.award=100+p.bonus;}
   }
  }
- function expire(r){if(r.phase!=='playing')return;for(const p of r.players.values())if(!p.forfeited&&Date.now()-p.last>=120000){p.forfeited=true;p.pending=null;}if(r.owner?.forfeited){r.owner=[...r.players.values()].find(p=>!p.forfeited)||r.owner;}advance(r);}
+ function expire(r){if(r.phase!=='playing')return;for(const p of r.players.values())if(!p.forfeited&&Date.now()-p.last>=40000){p.forfeited=true;p.pending=null;}if(r.owner?.forfeited){r.owner=[...r.players.values()].find(p=>!p.forfeited)||r.owner;}advance(r);}
  async function settle(r){if(r.phase!=='finished')return;if(r.settlement)return r.settlement;
   r.settlement=(async()=>{for(const p of r.players.values()){if(!p.award||p.rewarded)continue;try{await cosmetics.reward(p.profileId,r.roundId,p.award);p.rewarded=true;}catch(e){console.warn('Room reward retry required',e?.code||'db_error');}}})();
   try{await r.settlement;}finally{r.settlement=null;}
