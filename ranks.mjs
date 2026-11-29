@@ -8,6 +8,7 @@ export function placementRP(score,place,count,rp){
 }
 export async function makeRanks(db,competition,allow,body,json){
  await db.exec("CREATE TABLE IF NOT EXISTS player_ranks(profile_id TEXT PRIMARY KEY REFERENCES player_profiles(id),rp INTEGER NOT NULL DEFAULT 0 CHECK(rp>=0 AND rp<=1000000),listed BOOLEAN NOT NULL DEFAULT false); CREATE TABLE IF NOT EXISTS rank_match_rewards(round_id TEXT NOT NULL,profile_id TEXT NOT NULL REFERENCES player_profiles(id),score INTEGER NOT NULL,place INTEGER NOT NULL,finishers INTEGER NOT NULL,created_at BIGINT NOT NULL,PRIMARY KEY(round_id,profile_id)); CREATE TABLE IF NOT EXISTS admin_rank_changes(id TEXT PRIMARY KEY,profile_id TEXT NOT NULL REFERENCES player_profiles(id),previous_rp INTEGER NOT NULL,new_rp INTEGER NOT NULL,reason TEXT NOT NULL,created_at BIGINT NOT NULL);");
+ await db.exec('ALTER TABLE rank_match_rewards ADD COLUMN IF NOT EXISTS rp_delta INTEGER');
  async function ensure(id){await db.prepare('INSERT INTO player_ranks(profile_id) VALUES(?) ON CONFLICT DO NOTHING').run(id);}
  async function get(id){return await db.prepare('SELECT rp,listed FROM player_ranks WHERE profile_id=?').get(id)||{rp:0,listed:false};}
  async function award(id,roundId,score,place,count){
@@ -15,7 +16,7 @@ export async function makeRanks(db,competition,allow,body,json){
   await ensure(id);
   // Ledger and credit/debit are atomic; retries never grant RP twice.
   const low=placementRP(score,place,count,0),high=placementRP(score,place,count,2000);
-  await db.prepare('WITH awarded AS (INSERT INTO rank_match_rewards(round_id,profile_id,score,place,finishers,created_at) VALUES(?,?,?,?,?,?) ON CONFLICT DO NOTHING RETURNING profile_id) UPDATE player_ranks r SET rp=GREATEST(0,LEAST(1000000,r.rp+CASE WHEN r.rp>=2000 THEN ? ELSE ? END)) FROM awarded a WHERE r.profile_id=a.profile_id').run(roundId,id,score,place,count,Date.now(),high,low);
+  await db.prepare('WITH prior AS MATERIALIZED (SELECT profile_id,rp FROM player_ranks WHERE profile_id=? FOR UPDATE), awarded AS (INSERT INTO rank_match_rewards(round_id,profile_id,score,place,finishers,created_at,rp_delta) SELECT ?,profile_id,?,?,?,?,GREATEST(0,LEAST(1000000,rp+CASE WHEN rp>=2000 THEN ? ELSE ? END))-rp FROM prior ON CONFLICT DO NOTHING RETURNING profile_id,rp_delta) UPDATE player_ranks r SET rp=r.rp+a.rp_delta FROM awarded a WHERE r.profile_id=a.profile_id').run(id,roundId,score,place,count,Date.now(),high,low);
  }
  async function refresh(players){const all=[...players];if(!all.length)return;const rows=await db.prepare('SELECT profile_id,rp FROM player_ranks WHERE profile_id=ANY(?::text[])').all(all.map(p=>p.profileId));const by=new Map(rows.map(r=>[r.profile_id,r.rp]));for(const p of all)p.rp=by.get(p.profileId)||0;}
  async function handler(req,res,path,ip){
@@ -27,7 +28,11 @@ export async function makeRanks(db,competition,allow,body,json){
   if(b.action==='visibility'&&typeof b.listed==='boolean'){await ensure(p.id);await db.prepare('UPDATE player_ranks SET listed=? WHERE profile_id=?').run(b.listed,p.id);}
   else if(b.action!=='get'){json(res,400,{error:'invalid_action'});return true;}
   const rows=await db.prepare('SELECT p.name,r.rp FROM player_ranks r JOIN player_profiles p ON p.id=r.profile_id WHERE r.listed=true ORDER BY r.rp DESC,p.name,p.id LIMIT 100').all();
-  json(res,200,{...await get(p.id),rows});return true;
+  const date=new Date(),quarter=Math.floor(date.getUTCMonth()/3),since=Date.UTC(date.getUTCFullYear(),quarter*3,1),season=date.getUTCFullYear()+' Q'+(quarter+1);
+  const seasonRows=await db.prepare('SELECT p.name,GREATEST(0,SUM(m.rp_delta)) AS rp FROM rank_match_rewards m JOIN player_profiles p ON p.id=m.profile_id JOIN player_ranks r ON r.profile_id=p.id WHERE r.listed=true AND m.created_at>=? AND m.rp_delta IS NOT NULL GROUP BY p.id,p.name ORDER BY rp DESC,p.name LIMIT 100').all(since);
+  const ownSeason=await db.prepare('SELECT GREATEST(0,COALESCE(SUM(rp_delta),0)) AS rp FROM rank_match_rewards WHERE profile_id=? AND created_at>=?').get(p.id,since);
+  const history=await db.prepare('SELECT m.score,m.place,m.finishers,m.rp_delta,m.created_at,COALESCE(w.amount,0) AS kdy FROM rank_match_rewards m LEFT JOIN cosmetic_rewards w ON w.profile_id=m.profile_id AND w.round_id=m.round_id WHERE m.profile_id=? ORDER BY m.created_at DESC LIMIT 30').all(p.id);
+  json(res,200,{...await get(p.id),rows,season,seasonRows,seasonRP:ownSeason.rp,history});return true;
  }
  return {get,award,refresh,handler};
 }

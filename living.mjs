@@ -1,7 +1,7 @@
 import {randomBytes} from 'node:crypto';
 import {makeCompetition,competitionScore,roomAnalysisData} from './competition.mjs';
 import {makeCosmetics,publicStyle} from './cosmetics.mjs';
-import {makeRanks} from './ranks.mjs';
+import {makeRanks,RANK_MIN} from './ranks.mjs';
 import {classroomPayload,CLASSROOM_PROMPT,parseClassroomAnalysis} from './classroom-ai.mjs';
 import {makeRoomStore,roomTokenKey,sharedSchedule,teamResults} from './room-store.mjs';
 const TEAM_COLORS=['#66c6ff','#72d89a','#ffd477','#c69cff','#ffad73','#ff9696'];
@@ -73,10 +73,11 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
   json(res,200,{ok:true,pre:row.pre,post:row.post,complete:row.post!==null});return true;
  }
  clean();
- if(b.action==='create'||b.action==='join'){
+ if(b.action==='create'||b.action==='join'||b.action==='match'){
   if(!allow('room-join:'+ip,100,60000)){json(res,429,{error:'rate_limit'});return true;}
   const profile=await competition.profile(b);if(!profile){json(res,401,{error:'profile_required'});return true;}
-  let r;if(b.action==='create'){if(rooms.size>=100||!scenarios.includes(b.scenario)||!levels.includes(b.difficulty)){json(res,400,{error:'room_limit'});return true;}let c;do{c=roomCode();}while(rooms.has(c));r={code:c,scenario:b.scenario,difficulty:b.difficulty,last:Date.now(),players:new Map(),counter:0,phase:'waiting',round:0,roundId:token(),ranked:true,schedule:sharedSchedule()};rooms.set(c,r);}
+  if(b.action==='match'){const {rp}=await ranks.get(profile.id),tier=n=>RANK_MIN.filter(x=>n>=x).length;const room=[...rooms.values()].find(r=>r.matchmaking&&r.phase==='waiting'&&r.scenario===b.scenario&&r.difficulty===b.difficulty&&r.players.size<10&&r.players.size>0&&[...r.players.values()].every(p=>p.profileId!==profile.id&&tier(p.rp||0)===tier(rp)));if(room){b.action='join';b.code=room.code;}else{b.action='create';b.matchmaking=true;}}
+  let r;if(b.action==='create'){if(rooms.size>=100||!scenarios.includes(b.scenario)||!levels.includes(b.difficulty)){json(res,400,{error:'room_limit'});return true;}let c;do{c=roomCode();}while(rooms.has(c));r={code:c,scenario:b.scenario,difficulty:b.difficulty,last:Date.now(),players:new Map(),counter:0,phase:'waiting',round:0,roundId:token(),ranked:true,matchmaking:b.matchmaking===true,schedule:sharedSchedule()};rooms.set(c,r);}
   else{r=rooms.get(String(b.code||'').toUpperCase());if(!r){json(res,404,{error:'room_missing'});return true;}}
   if(r.phase!=='waiting'){json(res,409,{error:'room_started'});return true;}
   if(r.players.size>=(r.hosted?30:10)){json(res,409,{error:'room_full'});return true;}
@@ -88,7 +89,7 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
  const r=rooms.get(String(b.code||'').toUpperCase()),p=r?.players.get(roomTokenKey(b.token));if(!r||!p||p.left){json(res,404,{error:'room_missing'});return true;}
  if(b.action==='leave'){if(['playing','finished'].includes(r.phase)){if(r.phase==='finished'){await settle(r);if(p.award&&!p.rewarded){json(res,503,{error:'reward_pending'});return true;}}else{p.forfeited=true;p.pending=null;}p.left=true;p.last=0;r.last=Date.now();if(!r.hosted&&r.owner===p)r.owner=[...r.players.values()].find(x=>!x.forfeited&&!x.left)||r.owner;advance(r);await store.save(r);await settle(r);await store.save(r);json(res,200,{ok:true});return true;}if(r.phase==='finished'){await settle(r);if(p.award&&!p.rewarded){json(res,503,{error:'reward_pending'});return true;}}r.players.delete(roomTokenKey(b.token));if(!r.players.size){if(r.phase!=='finished')r.phase='abandoned';await store.save(r);rooms.delete(r.code);}else{if(!r.hosted&&r.owner===p)r.owner=[...r.players.values()].find(x=>!x.forfeited)||r.players.values().next().value;advance(r);await settle(r);}r.analysis=null;await store.save(r);json(res,200,{ok:true});return true;}
  if(r.phase==='abandoned'){await store.save(r);json(res,409,{error:'room_forfeited'});return true;}
- p.last=r.last=Date.now();expire(r);if(p.forfeited){await store.save(r);json(res,409,{error:'room_forfeited'});return true;}
+ if(r.hosted||Date.now()-p.last<120000||r.phase!=='playing')p.last=r.last=Date.now();expire(r);if(p.forfeited){await store.save(r);json(res,409,{error:'room_forfeited'});return true;}
  if(b.action==='ready'){
   if(r.phase!=='waiting'){json(res,409,{error:'room_started'});return true;}
   p.ready=b.ready===true;p.last=r.last=Date.now();await reply(res,r,p);return true;
@@ -126,6 +127,8 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
  }
  if(b.action!=='sync'){json(res,400,{error:'invalid_action'});return true;}
  p.last=r.last=Date.now();
+ // Invalid input is logged as a diagnostic, not proof of cheating.
+ if(b.submit===true&&r.phase==='playing'&&!r.paused&&!p.pending&&b.turn===r.round+1&&p.turn===r.round&&!keys.every(k=>Number.isInteger(b.scores?.[k])&&b.scores[k]>=0&&b.scores[k]<=100)){p.invalidSubmissions=Math.min(10000,(p.invalidSubmissions||0)+1);await store.save(r);json(res,400,{error:'invalid_scores'});return true;}
  // An authenticated member can submit exactly one decision for the current shared round.
  if(b.submit===true&&r.phase==='playing'&&!r.paused&&!p.pending&&b.turn===r.round+1&&p.turn===r.round&&keys.every(k=>Number.isInteger(b.scores?.[k])&&b.scores[k]>=0&&b.scores[k]<=100)){
   const a=keys.map(k=>b.scores[k]),mean=a.reduce((x,y)=>x+y,0)/6,min=Math.min(...a),gap=Math.max(...a)-min;
@@ -138,7 +141,7 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
  p.last=r.last=Date.now();await reply(res,r,p);return true;
  };
  // Called exclusively from the authenticated /api/admin route, never from a player request.
- function hostedView(r){if(!r)return null;const v=view(r,{});return {code:v.code,scenario:v.scenario,difficulty:v.difficulty,phase:v.phase,round:v.round,capacity:v.capacity,teamMode:v.teamMode,teamNames:v.teamNames,teamCount:v.teamCount,teamColors:v.teamColors,teamIcons:v.teamIcons,paused:v.paused,pausedRemaining:v.pausedRemaining,announcement:v.announcement,tournament:v.tournament,teams:v.teams,seconds:v.seconds,deadline:v.deadline,serverNow:v.serverNow,schedule:v.schedule,players:v.players.map(p=>({alias:p.alias,name:p.name,turn:p.turn,score:p.score,online:p.online,ready:p.ready,submitted:p.submitted,forfeited:p.forfeited,cityRank:p.cityRank,bonus:p.bonus,style:p.style,team:p.team,teamName:p.teamName,captain:p.captain,teamColor:p.teamColor,teamIcon:p.teamIcon,teamBonus:p.teamBonus,rp:p.rp,values:[...r.players.values()].find(x=>x.alias===p.alias)?.history?.at(-1)?.values||[50,50,50,50,50,50]})),classroomAnalyzing:!!r.classroomAnalyzing,classroomAnalysis:r.classroomAnalysis?{summary:r.classroomAnalysis.summary,at:r.classroomAnalysis.at,players:r.classroomAnalysis.players.map(x=>({...x,name:[...r.players.values()].find(p=>p.alias===x.id)?.name||x.id}))}:null,rewardPending:[...r.players.values()].filter(p=>p.award&&!p.rewarded).length};}
+ function hostedView(r){if(!r)return null;const v=view(r,{});return {code:v.code,scenario:v.scenario,difficulty:v.difficulty,phase:v.phase,round:v.round,capacity:v.capacity,teamMode:v.teamMode,teamNames:v.teamNames,teamCount:v.teamCount,teamColors:v.teamColors,teamIcons:v.teamIcons,paused:v.paused,pausedRemaining:v.pausedRemaining,announcement:v.announcement,tournament:v.tournament,teams:v.teams,seconds:v.seconds,deadline:v.deadline,serverNow:v.serverNow,schedule:v.schedule,players:v.players.map(p=>({alias:p.alias,name:p.name,turn:p.turn,score:p.score,online:p.online,ready:p.ready,submitted:p.submitted,forfeited:p.forfeited,cityRank:p.cityRank,bonus:p.bonus,style:p.style,team:p.team,teamName:p.teamName,captain:p.captain,teamColor:p.teamColor,teamIcon:p.teamIcon,teamBonus:p.teamBonus,rp:p.rp,invalidSubmissions:[...r.players.values()].find(x=>x.alias===p.alias)?.invalidSubmissions||0,values:[...r.players.values()].find(x=>x.alias===p.alias)?.history?.at(-1)?.values||[50,50,50,50,50,50]})),classroomAnalyzing:!!r.classroomAnalyzing,classroomAnalysis:r.classroomAnalysis?{summary:r.classroomAnalysis.summary,at:r.classroomAnalysis.at,players:r.classroomAnalysis.players.map(x=>({...x,name:[...r.players.values()].find(p=>p.alias===x.id)?.name||x.id}))}:null,rewardPending:[...r.players.values()].filter(p=>p.award&&!p.rewarded).length};}
  handler.adminLive=async(b)=>{
   clean();let r=rooms.get(hostedCode);
   if(b.action==='archives')return {archives:await store.archives()};
