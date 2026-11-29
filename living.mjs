@@ -164,7 +164,7 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
   if(b.action==='system-status')return {maintenance:!!moderation.settings.maintenance,announcement:moderation.settings.announcement||null,rooms:[...rooms.values()].filter(x=>['waiting','playing'].includes(x.phase)).map(x=>({code:x.code,phase:x.phase,mode:x.mode||'classic',hosted:!!x.hosted,players:x.players.size,round:x.round,chatClosed:x.chatClosed||{}})),history:await moderation.history()};
   if(b.action==='maintenance'||b.action==='site-announce'){
    if(b.action==='maintenance'){if(typeof b.enabled!=='boolean')return {status:400,error:'invalid_setting'};await moderation.set('maintenance',b.enabled);await moderation.log(b.action,null,String(b.enabled));}
-   else{if(typeof b.message!=='string'||b.message.length>180)return {status:400,error:'invalid_message'};await moderation.set('announcement',b.message.trim()?{text:b.message.trim(),at:Date.now()}:null);await moderation.log(b.action,null,b.message);}
+   else{if(typeof b.message!=='string'||b.message.length>180)return {status:400,error:'invalid_message'};const announcement=b.message.trim()?{text:b.message.trim(),at:Date.now()}:null;await moderation.set('announcement',announcement);try{await moderation.log(b.action,null,b.message);}catch(e){console.warn('Announcement audit log failed',e?.code||'db_error');}return {ok:true,announcement};}
    return {ok:true};
   }
   if(['mute','ban','chat-toggle','special-reward'].includes(b.action)){
