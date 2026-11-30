@@ -1,7 +1,7 @@
 import {randomBytes,scryptSync,timingSafeEqual,createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {summarizeResearch,RESEARCH_INSTRUCTIONS} from './research-ai.mjs';
-export async function makeAdmin(db,root,allow,body,json,aiStatus,ai,adminLive){
+export async function makeAdmin(db,root,allow,body,json,aiStatus,ai,adminLive,aiUsage){
  await db.exec("CREATE TABLE IF NOT EXISTS results(id TEXT PRIMARY KEY,created_at INTEGER NOT NULL,scenario TEXT NOT NULL,score INTEGER NOT NULL,water INTEGER NOT NULL,power INTEGER NOT NULL,farm INTEGER NOT NULL,nature INTEGER NOT NULL,access INTEGER NOT NULL,housing INTEGER NOT NULL)");
  await db.exec('CREATE TABLE IF NOT EXISTS admin_kdy_grants(id TEXT PRIMARY KEY,profile_id TEXT NOT NULL REFERENCES player_profiles(id),amount INTEGER NOT NULL CHECK(amount>0),reason TEXT NOT NULL,created_at BIGINT NOT NULL)');
  const hash=process.env.ADMIN_PASSWORD_HASH||'',sessions=new Map(),page=readFileSync(new URL('./public/admin.html',import.meta.url));
@@ -53,6 +53,7 @@ export async function makeAdmin(db,root,allow,body,json,aiStatus,ai,adminLive){
    if(!g||g.profile_id!==profile.id||g.amount!==b.amount||g.reason!==reason){json(res,409,{error:'grant_conflict'});return true;}
    const w=await db.prepare('SELECT balance FROM player_wallets WHERE profile_id=?').get(profile.id);json(res,200,{ok:true,name:profile.name,balance:w.balance,amount:g.amount});return true;
   }
+  if(a==='ai-usage'&&req.method==='GET'){json(res,200,await aiUsage.list());return true;}
   if(a==='ratings'&&req.method==='GET'){const rows=await db.prepare('SELECT vote_id AS id,score,created_at,updated_at FROM game_ratings ORDER BY updated_at DESC LIMIT 1000').all();json(res,200,{rows});return true;}
   if(a==='rating-delete'&&req.method==='POST'){const b=await body(req);if(typeof b.id!=='string'||!/^[a-f0-9-]{36}$/i.test(b.id)){json(res,400,{error:'invalid_rating'});return true;}const r=await db.prepare('DELETE FROM game_ratings WHERE vote_id=?').run(b.id);json(res,r.changes?200:404,r.changes?{ok:true}:{error:'rating_missing'});return true;}
   if(a==='player-analytics'&&req.method==='GET'){
