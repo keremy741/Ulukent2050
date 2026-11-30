@@ -1,13 +1,14 @@
 {
   "name": "ulukent-2050-v11",
-  "version": "19.0.0",
+  "version": "49.0.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22.13.0 <23"
   },
   "scripts": {
-    "start": "node server.mjs"
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "pg": "8.16.3"
