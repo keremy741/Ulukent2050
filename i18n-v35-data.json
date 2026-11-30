@@ -2230,5 +2230,965 @@
     "Terminer le post-test",
     "أكمل الاختبار البعدي",
     "Пройти итоговый тест"
+  ],
+  "If you join the anonymous list, your approximate current session duration is visible only to the admin.": [
+    "Anonim siyahıya qoşulsan, təxmini cari sessiya müddətini yalnız idarəçi görəcək.",
+    "Si te unes a la lista anónima, solo el administrador verá la duración aproximada de tu sesión actual.",
+    "Wenn du der anonymen Liste beitrittst, sieht nur der Admin deine ungefähre aktuelle Sitzungsdauer.",
+    "Si tu rejoins la liste anonyme, seul l’administrateur verra la durée approximative de ta session actuelle.",
+    "إذا انضممت إلى القائمة المجهولة، سيرى المشرف وحده مدة جلستك الحالية التقريبية.",
+    "Если присоединишься к анонимному списку, примерную длительность текущего сеанса увидит только администратор."
+  ],
+  "Optional and anonymous. Your rating contributes to the admin summary. You can change your rating in this browser.": [
+    "Könüllü və anonimdir. Balın idarəçinin ümumi qiymətləndirməsinə daxil edilir. Bu brauzerdə balını dəyişə bilərsən.",
+    "Opcional y anónimo. Tu nota contribuye al resumen del administrador. Puedes cambiarla en este navegador.",
+    "Freiwillig und anonym. Deine Bewertung fließt in die Admin-Übersicht ein. Du kannst sie in diesem Browser ändern.",
+    "Facultatif et anonyme. Ta note contribue au bilan de l’administrateur. Tu peux la modifier dans ce navigateur.",
+    "اختياري ومجهول. يساهم تقييمك في الملخص الإداري. يمكنك تغييره في هذا المتصفح.",
+    "Добровольно и анонимно. Твоя оценка учитывается в сводке администратора. Её можно изменить в этом браузере."
+  ],
+  "Share feedback. Optionally disclose your display name to the administrator only.": [
+    "Rəyini paylaş. İstəsən görünən adını yalnız idarəçiyə göstər.",
+    "Comparte tu opinión. Si quieres, muestra tu alias solo al administrador.",
+    "Teile dein Feedback. Optional kannst du deinen Anzeigenamen nur dem Admin zeigen.",
+    "Partage ton avis. Tu peux révéler ton pseudo uniquement à l’administrateur.",
+    "شارك رأيك. يمكنك إظهار اسمك للمشرف فقط إن أردت.",
+    "Поделись отзывом. При желании покажи имя только администратору."
+  ],
+  "Do not include personal details. Public comments remain anonymous; feedback is not sent to AI.": [
+    "Şəxsi məlumat yazma. Açıq rəylər anonimdir; rəylər Sİ-yə göndərilmir.",
+    "No incluyas datos personales. Los comentarios públicos son anónimos y no se envían a la IA.",
+    "Keine persönlichen Daten angeben. Öffentliche Kommentare bleiben anonym und werden nicht an KI gesendet.",
+    "N’indique pas de données personnelles. Les commentaires publics restent anonymes et ne sont pas transmis à l’IA.",
+    "لا تذكر بيانات شخصية. تبقى التعليقات العامة مجهولة ولا تُرسل إلى الذكاء الاصطناعي.",
+    "Не указывай личные данные. Публичные отзывы остаются анонимными и не отправляются ИИ."
+  ],
+  "Share my registered display name with the admin only (optional)": [
+    "Qeydiyyatlı adımı yalnız idarəçi ilə paylaş (könüllü)",
+    "Compartir mi alias registrado solo con el administrador (opcional)",
+    "Registrierten Anzeigenamen nur dem Admin zeigen (freiwillig)",
+    "Partager mon pseudo enregistré uniquement avec l’administrateur (facultatif)",
+    "مشاركة اسمي المسجل مع المشرف فقط (اختياري)",
+    "Показать зарегистрированное имя только администратору (необязательно)"
+  ],
+  "🛠 Maintenance: new online rooms are closed.": [
+    "🛠 Texniki xidmət: yeni onlayn otaqlar bağlıdır.",
+    "🛠 Mantenimiento: no se abren salas nuevas.",
+    "🛠 Wartung: neue Online-Räume gesperrt.",
+    "🛠 Maintenance : nouveaux salons fermés.",
+    "🛠 صيانة: الغرف الجديدة مغلقة.",
+    "🛠 Обслуживание: создание онлайн-комнат закрыто."
+  ],
+  "📢 ADMIN ANNOUNCEMENT": [
+    "📢 İDARƏÇİ ELANI",
+    "📢 ANUNCIO DEL ADMINISTRADOR",
+    "📢 ADMIN-ANKÜNDIGUNG",
+    "📢 ANNONCE ADMINISTRATEUR",
+    "📢 إعلان المشرف",
+    "📢 ОБЪЯВЛЕНИЕ АДМИНИСТРАТОРА"
+  ],
+  "Choose only a display name or nickname. No real full name, phone or email is needed. This profile stays on this device; there is no cross-device recovery.": [
+    "Yalnız görünən ad və ya ləqəb seç. Həqiqi ad, telefon və e-poçt lazım deyil. Profil bu cihazda qalır; başqa cihazdan giriş və bərpa yoxdur.",
+    "Elige solo un alias. No se necesita nombre real, teléfono ni correo. El perfil queda en este dispositivo, sin acceso desde otro ni recuperación.",
+    "Wähle nur einen Anzeigenamen. Echter Name, Telefon und E-Mail sind nicht nötig. Das Profil bleibt auf diesem Gerät; kein geräteübergreifender Zugang oder Wiederherstellung.",
+    "Choisis seulement un pseudo. Aucun vrai nom, téléphone ou e-mail nécessaire. Le profil reste sur cet appareil, sans accès depuis un autre ni récupération.",
+    "اختر اسمًا ظاهرًا أو مستعارًا فقط. لا يلزم اسم حقيقي أو هاتف أو بريد. يبقى الملف على هذا الجهاز دون دخول من جهاز آخر أو استرداد.",
+    "Выбери только псевдоним. Настоящее имя, телефон и почта не нужны. Профиль остаётся на этом устройстве без входа с другого устройства или восстановления."
+  ],
+  "I agree to save my display name for the research team and show it to members of private rooms I join.": [
+    "Görünən adımın tədqiqat qrupu üçün saxlanmasına və qoşulduğum otaq üzvlərinə göstərilməsinə razıyam.",
+    "Acepto guardar mi alias para el equipo de investigación y mostrarlo a los miembros de las salas a las que me una.",
+    "Ich stimme zu, meinen Anzeigenamen für das Forschungsteam zu speichern und Mitgliedern meiner privaten Räume zu zeigen.",
+    "J’accepte que mon pseudo soit enregistré pour l’équipe de recherche et visible aux membres des salons que je rejoins.",
+    "أوافق على حفظ اسمي الظاهر لفريق البحث وإظهاره لأعضاء الغرف التي أنضم إليها.",
+    "Согласен сохранить псевдоним для исследовательской группы и показывать его участникам комнат, в которые я вступаю."
+  ],
+  "Show my display name in the global standings (optional)": [
+    "Görünən adımı qlobal sıralamada göstər (könüllü)",
+    "Mostrar mi alias en la clasificación mundial (opcional)",
+    "Anzeigenamen in der globalen Rangliste zeigen (freiwillig)",
+    "Afficher mon pseudo au classement mondial (facultatif)",
+    "إظهار اسمي في الترتيب العالمي (اختياري)",
+    "Показывать имя в мировом рейтинге (необязательно)"
+  ],
+  "RP comes only from competitive matches completed by at least two players. Diamond and higher may lose RP for low placements. KDY and optional quizzes are independent.": [
+    "RP ən azı iki oyunçunun bitirdiyi rəqabətli oyunlardan qazanılır. Almaz və yuxarı rütbələrdə aşağı yer RP itkisinə səbəb ola bilər. KDY və könüllü testlər ayrıdır.",
+    "Los RP solo se obtienen en partidas competitivas terminadas por al menos dos jugadores. Desde Diamante se pueden perder RP por puestos bajos. KDY y pruebas voluntarias son independientes.",
+    "RP gibt es nur für Wettbewerbsspiele, die mindestens zwei Spieler abschließen. Ab Diamant sind bei niedriger Platzierung RP-Verluste möglich. KDY und freiwillige Tests sind unabhängig.",
+    "Les RP viennent uniquement des parties compétitives terminées par au moins deux joueurs. Dès Diamant, un mauvais classement peut faire perdre des RP. KDY et tests facultatifs sont indépendants.",
+    "تُكتسب RP فقط من المباريات التنافسية التي يكملها لاعبان على الأقل. قد تخسر RP عند المراتب المنخفضة من الماس فما فوق. KDY والاختبارات الاختيارية مستقلة.",
+    "RP начисляются только за соревновательные матчи, завершённые минимум двумя игроками. Начиная с Алмаза возможна потеря RP за низкое место. KDY и добровольные тесты независимы."
+  ],
+  "Match history is deleted after 24 hours. Lifetime rank and KDY remain.": [
+    "Oyun tarixçəsi 24 saat sonra silinir. Ümumi rütbə və KDY qalır.",
+    "El historial se borra tras 24 horas. El rango y KDY se conservan.",
+    "Spielverlauf wird nach 24 Stunden gelöscht. Gesamtrang und KDY bleiben.",
+    "L’historique est supprimé après 24 h. Rang et KDY sont conservés.",
+    "يُحذف سجل المباريات بعد 24 ساعة. تبقى الرتبة وKDY.",
+    "История матчей удаляется через 24 часа. Ранг и KDY сохраняются."
+  ],
+  "KDY – Urban Resilience Investment. 100 KDY per eligible completed online game; no real-money value. No quiz or data sharing required. Cosmetics only.": [
+    "KDY – Şəhər Dayanıqlılığı İnvestisiyası. Hər uyğun tamamlanmış onlayn oyun üçün 100 KDY; real pul dəyəri yoxdur. Test və məlumat paylaşımı tələb olunmur. Yalnız kosmetikdir.",
+    "KDY – inversión en resiliencia urbana. 100 KDY por partida en línea válida completada; sin valor monetario real. No se requieren pruebas ni datos. Solo cosméticos.",
+    "KDY – Investition in urbane Resilienz. 100 KDY pro abgeschlossenem berechtigtem Online-Spiel; kein Echtgeldwert. Keine Tests oder Datenfreigabe nötig. Nur Kosmetik.",
+    "KDY – investissement en résilience urbaine. 100 KDY par partie en ligne éligible terminée ; aucune valeur monétaire réelle. Aucun test ou partage requis. Cosmétique uniquement.",
+    "KDY – استثمار في مرونة المدن. 100 KDY لكل مباراة مؤهلة مكتملة؛ بلا قيمة نقدية حقيقية. لا يلزم اختبار أو مشاركة بيانات. عناصر تجميلية فقط.",
+    "KDY — инвестиции в устойчивость города. 100 KDY за подходящий завершённый онлайн-матч; реальной денежной ценности нет. Тесты и передача данных не обязательны. Только оформление."
+  ],
+  "After time expires the admin may wait or close the round.": [
+    "Vaxt bitdikdən sonra idarəçi gözləyə və ya turu bağlaya bilər.",
+    "Al agotarse el tiempo, el administrador puede esperar o cerrar la ronda.",
+    "Nach Zeitablauf kann der Admin warten oder die Runde schließen.",
+    "Après le délai, l’administrateur peut attendre ou clôturer le tour.",
+    "بعد انتهاء الوقت يمكن للمشرف الانتظار أو إغلاق الجولة.",
+    "По истечении времени администратор может подождать или закрыть раунд."
+  ],
+  "Only the admin removes players in this classroom.": [
+    "Bu sinifdə oyunçuları yalnız idarəçi çıxara bilər.",
+    "Solo el administrador puede expulsar jugadores de esta clase.",
+    "Nur der Admin kann Spieler aus dieser Klasse entfernen.",
+    "Seul l’administrateur peut retirer des joueurs de cette classe.",
+    "المشرف وحده يستطيع إزالة اللاعبين من هذا الصف.",
+    "Только администратор может удалить игроков из этого класса."
+  ],
+  "Players disconnected for 120 seconds forfeit.": [
+    "120 saniyə bağlantısı kəsilən oyunçular oyundan çıxır.",
+    "Los jugadores desconectados durante 120 segundos pierden la partida.",
+    "Spieler mit 120 Sekunden Verbindungsabbruch scheiden aus.",
+    "Les joueurs déconnectés 120 secondes abandonnent la partie.",
+    "يُستبعد اللاعبون المنقطعون لمدة 120 ثانية.",
+    "Игроки без связи 120 секунд выбывают."
+  ],
+  "Your comparison session is pending. Starting a game abandons that comparison pre-test. Play anyway?": [
+    "Müqayisə sessiyan davam edir. Oyuna başlamaq həmin ilkin testi yarımçıq qoyacaq. Yenə də oynamaq istəyirsən?",
+    "Tu sesión de comparación está pendiente. Empezar una partida abandona esa prueba inicial. ¿Jugar de todos modos?",
+    "Deine Vergleichssitzung läuft noch. Ein Spielstart bricht diesen Vortest ab. Trotzdem spielen?",
+    "Ta session de comparaison est en cours. Lancer une partie abandonne ce prétest. Jouer quand même ?",
+    "جلسة المقارنة معلقة. بدء اللعبة يلغي ذلك الاختبار القبلي. هل تلعب رغم ذلك؟",
+    "Сеанс сравнения не завершён. Начало игры прервёт этот предварительный тест. Всё равно играть?"
+  ],
+  "Players in this channel and the admin can read messages. The admin can delete them. Do not share personal information. Messages are retained for 24 hours.": [
+    "Bu kanaldakı oyunçular və idarəçi mesajları oxuya bilər. İdarəçi silə bilər. Şəxsi məlumat paylaşma. Mesajlar 24 saat saxlanılır.",
+    "Los jugadores de este canal y el administrador pueden leer los mensajes. El administrador puede borrarlos. No compartas datos personales. Se conservan 24 horas.",
+    "Spieler dieses Kanals und der Admin können Nachrichten lesen. Der Admin kann sie löschen. Keine persönlichen Daten teilen. Aufbewahrung: 24 Stunden.",
+    "Les joueurs du canal et l’administrateur peuvent lire les messages. L’administrateur peut les supprimer. Ne partage pas de données personnelles. Conservation : 24 h.",
+    "يمكن للاعبي القناة والمشرف قراءة الرسائل. يمكن للمشرف حذفها. لا تشارك بيانات شخصية. تُحفظ 24 ساعة.",
+    "Игроки канала и администратор могут читать сообщения. Администратор может удалять их. Не сообщай личные данные. Хранение — 24 часа."
+  ],
+  "This browser does not support microphone recording.": [
+    "Bu brauzer mikrofon yazısını dəstəkləmir.",
+    "Este navegador no permite grabar el micrófono.",
+    "Dieser Browser unterstützt keine Mikrofonaufnahme.",
+    "Ce navigateur ne permet pas l’enregistrement du micro.",
+    "هذا المتصفح لا يدعم تسجيل الميكروفون.",
+    "Этот браузер не поддерживает запись с микрофона."
+  ],
+  "No supported audio format.": [
+    "Dəstəklənən səs formatı yoxdur.",
+    "No hay formato de audio compatible.",
+    "Kein unterstütztes Audioformat.",
+    "Aucun format audio compatible.",
+    "لا توجد صيغة صوت مدعومة.",
+    "Нет поддерживаемого аудиоформата."
+  ],
+  "Audio packet too large or empty.": [
+    "Səs paketi çox böyük və ya boşdur.",
+    "El paquete de audio es demasiado grande o está vacío.",
+    "Audiopaket zu groß oder leer.",
+    "Paquet audio trop volumineux ou vide.",
+    "حزمة الصوت كبيرة جدًا أو فارغة.",
+    "Аудиопакет слишком большой или пустой."
+  ],
+  "Voice sent · mic off": [
+    "Səs göndərildi · mikrofon bağlıdır",
+    "Audio enviado · micro apagado",
+    "Audio gesendet · Mikrofon aus",
+    "Audio envoyé · micro coupé",
+    "أُرسل الصوت · الميكروفون مغلق",
+    "Звук отправлен · микрофон выключен"
+  ],
+  "Channel busy, try again shortly.": [
+    "Kanal məşğuldur, bir az sonra cəhd et.",
+    "Canal ocupado, inténtalo en breve.",
+    "Kanal belegt, versuche es gleich erneut.",
+    "Canal occupé, réessaie bientôt.",
+    "القناة مشغولة، حاول بعد قليل.",
+    "Канал занят, попробуй чуть позже."
+  ],
+  "Voice channel left · mic off": [
+    "Səs kanalından çıxıldı · mikrofon bağlıdır",
+    "Canal de voz abandonado · micro apagado",
+    "Sprachkanal verlassen · Mikrofon aus",
+    "Canal vocal quitté · micro coupé",
+    "غادرت القناة الصوتية · الميكروفون مغلق",
+    "Голосовой канал покинут · микрофон выключен"
+  ],
+  "The host can start when at least two players are ready. Pre-tests and sharing are voluntary and do not affect KDY rewards.": [
+    "Ən azı iki oyunçu hazır olduqda ev sahibi oyunu başlada bilər. İlkin testlər və paylaşım könüllüdür, KDY mükafatına təsir etmir.",
+    "El anfitrión puede iniciar con al menos dos jugadores listos. Las pruebas iniciales y el uso compartido son voluntarios y no afectan a KDY.",
+    "Der Gastgeber kann starten, wenn mindestens zwei Spieler bereit sind. Vortests und Freigaben sind freiwillig und beeinflussen KDY nicht.",
+    "L’hôte peut lancer la partie dès que deux joueurs sont prêts. Prétests et partage sont facultatifs, sans effet sur les KDY.",
+    "يمكن للمضيف البدء عند جاهزية لاعبين على الأقل. الاختبارات القبلية والمشاركة اختيارية ولا تؤثر على مكافآت KDY.",
+    "Хозяин может начать, когда готовы минимум два игрока. Предварительные тесты и передача данных добровольны и не влияют на KDY."
+  ],
+  "Correct, water is the weakest indicator.": [
+    "Düzdür, su ən zəif göstəricidir.",
+    "Correcto, el agua es el indicador más débil.",
+    "Richtig, Wasser ist der schwächste Indikator.",
+    "Exact, l’eau est l’indicateur le plus faible.",
+    "صحيح، المياه هي المؤشر الأضعف.",
+    "Верно, вода — самый слабый показатель."
+  ],
+  "Farming is stronger; consider water first.": [
+    "Tarım daha güclüdür; əvvəl suyu düşün.",
+    "La agricultura está mejor; considera primero el agua.",
+    "Landwirtschaft ist stärker; denke zuerst an Wasser.",
+    "L’agriculture est plus forte ; pense d’abord à l’eau.",
+    "الزراعة أقوى؛ فكّر أولًا في المياه.",
+    "Сельское хозяйство сильнее; сначала подумай о воде."
+  ],
+  "Voluntary quiz. Your answers are saved with your display name for the research team.": [
+    "Könüllü test. Cavabların görünən adınla tədqiqat qrupu üçün saxlanılır.",
+    "Prueba voluntaria. Tus respuestas se guardan con tu alias para el equipo de investigación.",
+    "Freiwilliger Test. Deine Antworten werden mit deinem Anzeigenamen für das Forschungsteam gespeichert.",
+    "Test facultatif. Tes réponses sont enregistrées avec ton pseudo pour l’équipe de recherche.",
+    "اختبار اختياري. تُحفظ إجاباتك مع اسمك الظاهر لفريق البحث.",
+    "Добровольный тест. Ответы сохраняются с псевдонимом для исследовательской группы."
+  ],
+  "Voluntary and anonymous; no name or personal details.": [
+    "Könüllü və anonim; ad və şəxsi məlumat tələb edilmir.",
+    "Voluntario y anónimo; sin nombre ni datos personales.",
+    "Freiwillig und anonym; kein Name oder persönliche Daten.",
+    "Facultatif et anonyme ; aucun nom ni donnée personnelle.",
+    "اختياري ومجهول؛ لا اسم أو بيانات شخصية.",
+    "Добровольно и анонимно; без имени и личных данных."
+  ],
+  "I consent to saving my answers with my display name, scenario and difficulty for the research team and AI analysis of de-identified scores/topics. Room sharing needs separate consent.": [
+    "Cavablarımın görünən adım, ssenari və çətinliklə tədqiqat qrupu üçün saxlanmasına, kimliksiz bal və mövzu analizinin Sİ ilə aparılmasına razıyam. Otaq paylaşımı ayrı icazə tələb edir.",
+    "Acepto guardar mis respuestas con alias, escenario y dificultad para el equipo de investigación y analizar puntuaciones y temas desidentificados con IA. Compartir en la sala requiere otro permiso.",
+    "Ich stimme zu, Antworten mit Anzeigename, Szenario und Schwierigkeit für das Forschungsteam zu speichern und anonymisierte Punkte/Themen mit KI zu analysieren. Raumfreigabe braucht eigene Zustimmung.",
+    "J’accepte l’enregistrement de mes réponses avec pseudo, scénario et difficulté pour l’équipe de recherche, et l’analyse IA des scores et thèmes désidentifiés. Le partage en salon nécessite un accord distinct.",
+    "أوافق على حفظ إجاباتي مع اسمي الظاهر والسيناريو والصعوبة لفريق البحث، وتحليل الدرجات والموضوعات منزوعة الهوية بالذكاء الاصطناعي. تتطلب المشاركة في الغرفة إذنًا منفصلًا.",
+    "Согласен сохранить ответы с псевдонимом, сценарием и сложностью для исследователей и анализировать обезличенные баллы и темы с помощью ИИ. Передача в комнату требует отдельного согласия."
+  ],
+  "I consent to anonymous submission of my paired quiz answers, scenario and difficulty to the research team.": [
+    "Cüt test cavablarımın ssenari və çətinliklə anonim olaraq tədqiqat qrupuna göndərilməsinə razıyam.",
+    "Acepto enviar de forma anónima mis respuestas de ambas pruebas, escenario y dificultad al equipo de investigación.",
+    "Ich stimme der anonymen Übermittlung meiner gepaarten Testantworten, Szenario und Schwierigkeit an das Forschungsteam zu.",
+    "J’accepte l’envoi anonyme de mes réponses aux deux tests, du scénario et de la difficulté à l’équipe de recherche.",
+    "أوافق على إرسال إجاباتي المزدوجة والسيناريو والصعوبة بشكل مجهول إلى فريق البحث.",
+    "Согласен анонимно передать ответы обоих тестов, сценарий и сложность исследовательской группе."
+  ],
+  "Only for consenting participants assigned to the comparison group. Do not play the game during the specified interval.": [
+    "Yalnız müqayisə qrupuna təyin edilmiş könüllülər üçündür. Müəyyən edilmiş müddətdə oyunu oynama.",
+    "Solo para participantes que consienten y pertenecen al grupo de comparación. No juegues durante el intervalo indicado.",
+    "Nur für freiwillige Teilnehmer der Vergleichsgruppe. Spiele im vorgegebenen Zeitraum nicht.",
+    "Réservé aux volontaires du groupe de comparaison. Ne joue pas durant l’intervalle prévu.",
+    "للمشاركين الموافقين المعينين في مجموعة المقارنة فقط. لا تلعب خلال الفترة المحددة.",
+    "Только для согласившихся участников группы сравнения. Не играй в течение указанного интервала."
+  ],
+  "The existing pre-test is not a comparison session.": [
+    "Mövcud ilkin test müqayisə sessiyası deyil.",
+    "La prueba inicial existente no es una sesión de comparación.",
+    "Der bestehende Vortest ist keine Vergleichssitzung.",
+    "Le prétest existant n’est pas une session de comparaison.",
+    "الاختبار القبلي الحالي ليس جلسة مقارنة.",
+    "Текущий предварительный тест не относится к группе сравнения."
+  ],
+  "Minimum minutes before post-test: ": [
+    "Son testə qədər minimum dəqiqə: ",
+    "Minutos mínimos antes de la prueba final: ",
+    "Mindestminuten bis zum Nachtest: ",
+    "Minutes minimales avant le post-test : ",
+    "الحد الأدنى للدقائق قبل الاختبار البعدي: ",
+    "Минимум минут до итогового теста: "
+  ],
+  "Do you confirm you have not played Ulukent 2050 since the pre-test?": [
+    "İlkin testdən sonra Ulukent 2050 oynamadığını təsdiqləyirsən?",
+    "¿Confirmas que no has jugado a Ulukent 2050 desde la prueba inicial?",
+    "Bestätigst du, dass du seit dem Vortest kein Ulukent 2050 gespielt hast?",
+    "Confirmes-tu ne pas avoir joué à Ulukent 2050 depuis le prétest ?",
+    "هل تؤكد أنك لم تلعب Ulukent 2050 منذ الاختبار القبلي؟",
+    "Подтверждаешь, что не играл в Ulukent 2050 после предварительного теста?"
+  ],
+  "Comparison post-test saved: ": [
+    "Müqayisə son testi saxlanıldı: ",
+    "Prueba final de comparación guardada: ",
+    "Vergleichs-Nachtest gespeichert: ",
+    "Post-test de comparaison enregistré : ",
+    "تم حفظ اختبار المقارنة البعدي: ",
+    "Итоговый тест сравнения сохранён: "
+  ],
+  "You are assigned to the comparison group. Use the comparison test button.": [
+    "Müqayisə qrupuna təyin edilmisən. Müqayisə testi düyməsini istifadə et.",
+    "Estás asignado al grupo de comparación. Usa su botón de prueba.",
+    "Du bist der Vergleichsgruppe zugeteilt. Nutze die entsprechende Testschaltfläche.",
+    "Tu es affecté au groupe de comparaison. Utilise le bouton du test correspondant.",
+    "أنت معين في مجموعة المقارنة. استخدم زر اختبار المقارنة.",
+    "Ты назначен в группу сравнения. Используй кнопку теста группы сравнения."
+  ],
+  "An admin assignment is required for the comparison test.": [
+    "Müqayisə testi üçün idarəçi təyinatı tələb olunur.",
+    "La prueba de comparación requiere asignación del administrador.",
+    "Der Vergleichstest erfordert eine Admin-Zuteilung.",
+    "Le test de comparaison nécessite une affectation par l’administrateur.",
+    "يتطلب اختبار المقارنة تعيينًا من المشرف.",
+    "Для теста сравнения требуется назначение администратором."
+  ],
+  "Based on city scores of players completing 20 rounds. Equal scores share a place; at most three players are shown.": [
+    "20 turu tamamlayanların şəhər ballarına əsaslanır. Bərabər ballar eyni yer tutur; ən çox üç oyunçu göstərilir.",
+    "Según la puntuación urbana de quienes completan 20 rondas. Los empates comparten puesto; se muestran hasta tres jugadores.",
+    "Nach Stadtpunkten der Spieler, die 20 Runden abschließen. Gleiche Punkte teilen den Platz; maximal drei Spieler werden angezeigt.",
+    "Selon les scores urbains des joueurs ayant terminé 20 tours. Les ex æquo partagent une place ; trois joueurs maximum sont affichés.",
+    "بناءً على درجات المدن للاعبين الذين أكملوا 20 جولة. تتشارك الدرجات المتساوية المركز؛ يظهر ثلاثة لاعبين كحد أقصى.",
+    "По баллам городов игроков, завершивших 20 раундов. При равенстве место общее; показаны максимум три игрока."
+  ],
+  "City 70% + post-test 30%. Pre-test and gain are shown separately. Game scores are client-reported.": [
+    "Şəhər 70% + son test 30%. İlkin test və fərq ayrıca göstərilir. Oyun balları müştəri tərəfindən bildirilir.",
+    "Ciudad 70% + prueba final 30%. La inicial y la mejora se muestran por separado. Las puntuaciones son declaradas por el cliente.",
+    "Stadt 70 % + Nachtest 30 %. Vortest und Differenz separat. Spielpunkte werden vom Client gemeldet.",
+    "Ville 70 % + post-test 30 %. Prétest et progression séparés. Scores de jeu déclarés par le client.",
+    "المدينة 70% + الاختبار البعدي 30%. يظهر الاختبار القبلي والفرق منفصلين. درجات اللعبة يرسلها العميل.",
+    "Город 70% + итоговый тест 30%. Предварительный тест и прирост показаны отдельно. Игровые баллы передаются клиентом."
+  ],
+  "✦ AI evaluation of consenting players": [
+    "✦ Razılıq verən oyunçuların Sİ analizi",
+    "✦ Evaluación IA de jugadores que consienten",
+    "✦ KI-Auswertung zustimmender Spieler",
+    "✦ Évaluation IA des joueurs consentants",
+    "✦ تقييم بالذكاء الاصطناعي للاعبين الموافقين",
+    "✦ Оценка ИИ согласившихся игроков"
+  ],
+  "Only the host can analyze completed players who consent to answer analysis. Uses one API request.": [
+    "Yalnız ev sahibi cavab analizinə razılıq verib oyunu tamamlayanları analiz edə bilər. Bir API sorğusu istifadə olunur.",
+    "Solo el anfitrión puede analizar a jugadores que terminaron y dieron permiso. Usa una solicitud de API.",
+    "Nur der Gastgeber kann abgeschlossene Spieler mit Einwilligung analysieren. Eine API-Anfrage.",
+    "Seul l’hôte peut analyser les joueurs ayant terminé et consenti. Une requête API.",
+    "المضيف وحده يستطيع تحليل اللاعبين الذين أكملوا ووافقوا. يستخدم طلب API واحدًا.",
+    "Только хозяин может анализировать завершивших игру и согласившихся участников. Один запрос API."
+  ],
+  "Calculated winner among consenting players: ": [
+    "Razılıq verənlər arasında hesablanmış qalib: ",
+    "Ganador calculado entre quienes consintieron: ",
+    "Berechneter Sieger unter zustimmenden Spielern: ",
+    "Vainqueur calculé parmi les joueurs consentants : ",
+    "الفائز المحسوب بين اللاعبين الموافقين: ",
+    "Рассчитанный победитель среди согласившихся игроков: "
+  ],
+  "Share quiz scores with room members": [
+    "Test ballarımı otaq üzvləri ilə paylaş",
+    "Compartir notas de pruebas con los miembros",
+    "Testergebnisse mit Raummitgliedern teilen",
+    "Partager les scores des tests avec les membres",
+    "شارك درجات الاختبار مع أعضاء الغرفة",
+    "Поделиться баллами тестов с участниками комнаты"
+  ],
+  "Allow host to use AI to analyze my topic-level answers": [
+    "Ev sahibinə mövzu üzrə cavablarımı Sİ ilə analiz etməyə icazə ver",
+    "Permitir al anfitrión analizar mis respuestas por temas con IA",
+    "Gastgeber darf meine Antworten nach Themen mit KI analysieren",
+    "Autoriser l’hôte à analyser mes réponses par thème avec l’IA",
+    "السماح للمضيف بتحليل إجاباتي حسب الموضوع بالذكاء الاصطناعي",
+    "Разрешить хозяину анализировать мои ответы по темам с помощью ИИ"
+  ],
+  "Decision statistics consent (uncheck to withdraw)": [
+    "Qərar statistikası razılığı (ləğv etmək üçün işarəni götür)",
+    "Consentimiento para estadísticas de decisiones (desmarca para retirar)",
+    "Einwilligung zur Entscheidungsstatistik (Häkchen entfernen zum Widerruf)",
+    "Consentement aux statistiques de décisions (décocher pour retirer)",
+    "الموافقة على إحصاءات القرارات (أزل التحديد للسحب)",
+    "Согласие на статистику решений (сними отметку для отзыва)"
+  ],
+  "Online room ended or disconnected. You may continue solo; no new KDY will be awarded.": [
+    "Onlayn otaq bitdi və ya bağlantı kəsildi. Tək davam edə bilərsən; yeni KDY verilməyəcək.",
+    "La sala terminó o se desconectó. Puedes seguir en solitario; no se concederán nuevos KDY.",
+    "Online-Raum beendet oder Verbindung getrennt. Du kannst allein weiterspielen; keine neuen KDY.",
+    "Salon terminé ou déconnecté. Tu peux continuer seul ; aucun nouveau KDY.",
+    "انتهت الغرفة أو انقطع الاتصال. يمكنك المتابعة فرديًا دون KDY جديدة.",
+    "Онлайн-комната закрыта или связь потеряна. Можно продолжить одному; новые KDY не начисляются."
+  ],
+  "Recommended: finish the pre-test before joining a competitive room. Quizzes are voluntary; city-only play is allowed.": [
+    "Tövsiyə: rəqabət otağına qoşulmadan ilkin testi tamamla. Testlər könüllüdür; yalnız şəhər balı ilə oynamaq olar.",
+    "Recomendación: completa la prueba inicial antes de unirte a una sala competitiva. Las pruebas son voluntarias; puedes jugar solo con la puntuación urbana.",
+    "Empfehlung: Vortest vor einem Wettbewerbsraum abschließen. Tests sind freiwillig; Spielen nur mit Stadtpunkten ist möglich.",
+    "Conseil : termine le prétest avant un salon compétitif. Les tests sont facultatifs ; tu peux jouer avec le score urbain seul.",
+    "التوصية: أكمل الاختبار القبلي قبل دخول غرفة تنافسية. الاختبارات اختيارية ويمكن اللعب بدرجة المدينة فقط.",
+    "Рекомендация: пройди предварительный тест перед соревновательной комнатой. Тесты добровольны; можно играть только с баллами города."
+  ],
+  "Share my test scores with room members (combined leaderboard)": [
+    "Test ballarımı otaq üzvləri ilə paylaş (birləşmiş sıralama)",
+    "Compartir mis notas con la sala (clasificación combinada)",
+    "Meine Testpunkte im Raum teilen (kombinierte Rangliste)",
+    "Partager mes scores de tests avec le salon (classement combiné)",
+    "مشاركة درجات اختباراتي مع الغرفة (الترتيب المشترك)",
+    "Поделиться баллами тестов с комнатой (общий рейтинг)"
+  ],
+  "Allow the host to request AI analysis of my topic-level answers": [
+    "Ev sahibinə mövzu üzrə cavablarımın Sİ analizini istəməyə icazə ver",
+    "Permitir al anfitrión solicitar análisis IA de mis respuestas por temas",
+    "Gastgeber darf KI-Analyse meiner Themenantworten anfordern",
+    "Autoriser l’hôte à demander une analyse IA de mes réponses par thème",
+    "السماح للمضيف بطلب تحليل إجاباتي حسب الموضوع بالذكاء الاصطناعي",
+    "Разрешить хозяину запрашивать анализ ответов по темам с помощью ИИ"
+  ],
+  "I consent to using my decision codes in de-identified aggregate research statistics (optional).": [
+    "Qərar kodlarımın kimliksiz toplu tədqiqat statistikasında istifadəsinə razıyam (könüllü).",
+    "Acepto que mis códigos de decisión se usen en estadísticas de investigación agregadas y desidentificadas (opcional).",
+    "Ich stimme der Nutzung meiner Entscheidungscodes in anonymisierten aggregierten Forschungsstatistiken zu (freiwillig).",
+    "J’accepte l’utilisation de mes codes de décision dans des statistiques de recherche agrégées et désidentifiées (facultatif).",
+    "أوافق على استخدام رموز قراراتي في إحصاءات بحثية مجمعة منزوعة الهوية (اختياري).",
+    "Согласен на использование кодов решений в обезличенной сводной исследовательской статистике (необязательно)."
+  ],
+  "Online room state, display name, city indicators and final reports are stored to resume and manage games. Research decision codes require separate consent.": [
+    "Otaq vəziyyəti, görünən ad, şəhər göstəriciləri və final hesabatları oyunun davamı və idarəsi üçün saxlanılır. Tədqiqat qərar kodları ayrıca razılıq tələb edir.",
+    "El estado de la sala, alias, indicadores urbanos e informes finales se guardan para continuar y gestionar partidas. Los códigos de investigación requieren consentimiento separado.",
+    "Raumstatus, Anzeigename, Stadtindikatoren und Abschlussberichte werden zur Fortsetzung und Verwaltung gespeichert. Forschungsentscheidungscodes brauchen separate Einwilligung.",
+    "État du salon, pseudo, indicateurs et rapports finaux sont conservés pour reprendre et gérer les parties. Les codes de recherche exigent un accord distinct.",
+    "تُحفظ حالة الغرفة والاسم الظاهر ومؤشرات المدينة والتقارير النهائية لاستئناف المباريات وإدارتها. تتطلب رموز البحث موافقة منفصلة.",
+    "Состояние комнаты, псевдоним, показатели города и итоговые отчёты хранятся для продолжения и управления играми. Коды решений для исследования требуют отдельного согласия."
+  ],
+  "Tax level (high tax reduces satisfaction)": [
+    "Vergi səviyyəsi (yüksək vergi məmnunluğu azaldır)",
+    "Nivel de impuestos (los altos reducen la satisfacción)",
+    "Steuerhöhe (hohe Steuern senken Zufriedenheit)",
+    "Niveau d’imposition (un taux élevé réduit la satisfaction)",
+    "مستوى الضريبة (الضريبة المرتفعة تقلل الرضا)",
+    "Уровень налогов (высокие налоги снижают удовлетворённость)"
+  ],
+  "Population/jobs are illustrative indices; budget uses fixed model currency scales, not real money or live FX.": [
+    "Əhali və məşğulluq temsili indekslərdir; büdcə sabit model məzənnəsindən istifadə edir, real pul və canlı valyuta kursu deyil.",
+    "Población y empleo son índices ilustrativos; el presupuesto usa escalas fijas del modelo, no dinero real ni cambio en directo.",
+    "Bevölkerung und Beschäftigung sind Modellindizes; das Budget nutzt feste Modellskalen, kein Echtgeld oder Live-Wechselkurs.",
+    "Population et emploi sont des indices illustratifs ; budget à échelles fixes du modèle, pas d’argent réel ni de change en direct.",
+    "السكان والوظائف مؤشرات توضيحية؛ تستخدم الميزانية مقاييس ثابتة للنموذج، لا أموالًا حقيقية أو سعر صرف مباشر.",
+    "Население и занятость — условные индексы; бюджет использует фиксированные модельные шкалы, не реальные деньги или валютный курс."
+  ],
+  "Easy": [
+    "Asan",
+    "Fácil",
+    "Einfach",
+    "Facile",
+    "سهل",
+    "Легко"
+  ],
+  "Normal": [
+    "Normal",
+    "Normal",
+    "Normal",
+    "Normal",
+    "عادي",
+    "Обычно"
+  ],
+  "Realistic (model)": [
+    "Realist (model)",
+    "Realista (modelo)",
+    "Realistisch (Modell)",
+    "Réaliste (modèle)",
+    "واقعي (نموذج)",
+    "Реалистичный (модель)"
+  ],
+  "Classic · 20 rounds": [
+    "Klassik · 20 tur",
+    "Clásico · 20 rondas",
+    "Klassisch · 20 Runden",
+    "Classique · 20 tours",
+    "كلاسيكي · 20 جولة",
+    "Классика · 20 раундов"
+  ],
+  "1v1 duel": [
+    "1-ə 1 duel",
+    "Duelo 1 contra 1",
+    "1-gegen-1-Duell",
+    "Duel 1 contre 1",
+    "مبارزة 1 ضد 1",
+    "Дуэль 1 на 1"
+  ],
+  "Survival · frequent hazards": [
+    "Sağ qalma · tez-tez fəlakət",
+    "Supervivencia · riesgos frecuentes",
+    "Überleben · häufige Gefahren",
+    "Survie · risques fréquents",
+    "البقاء · أخطار متكررة",
+    "Выживание · частые угрозы"
+  ],
+  "Co-op · shared city": [
+    "Əməkdaşlıq · ortaq şəhər",
+    "Cooperativo · ciudad compartida",
+    "Koop · gemeinsame Stadt",
+    "Coopération · ville partagée",
+    "تعاون · مدينة مشتركة",
+    "Кооператив · общий город"
+  ],
+  "✨ New arrivals": [
+    "✨ Yeni gələnlər",
+    "✨ Novedades",
+    "✨ Neuheiten",
+    "✨ Nouveautés",
+    "✨ وصل حديثًا",
+    "✨ Новинки"
+  ],
+  "Avatars": [
+    "Avatarlar",
+    "Avatares",
+    "Avatare",
+    "Avatars",
+    "الصور الرمزية",
+    "Аватары"
+  ],
+  "Titles": [
+    "Titullar",
+    "Títulos",
+    "Titel",
+    "Titres",
+    "الألقاب",
+    "Титулы"
+  ],
+  "Frames": [
+    "Çərçivələr",
+    "Marcos",
+    "Rahmen",
+    "Cadres",
+    "الإطارات",
+    "Рамки"
+  ],
+  "Metro architect": [
+    "Metro memarı",
+    "Arquitecto del metro",
+    "Metro-Architekt",
+    "Architecte du métro",
+    "مهندس المترو",
+    "Архитектор метро"
+  ],
+  "Health ambassador": [
+    "Sağlamlıq elçisi",
+    "Embajador de salud",
+    "Gesundheitsbotschafter",
+    "Ambassadeur de santé",
+    "سفير الصحة",
+    "Посол здоровья"
+  ],
+  "Education pioneer": [
+    "Təhsil qabaqcılı",
+    "Pionero educativo",
+    "Bildungspionier",
+    "Pionnier de l’éducation",
+    "رائد التعليم",
+    "Пионер образования"
+  ],
+  "Future architect": [
+    "Gələcəyin memarı",
+    "Arquitecto del futuro",
+    "Architekt der Zukunft",
+    "Architecte de l’avenir",
+    "مهندس المستقبل",
+    "Архитектор будущего"
+  ],
+  "Resilience master": [
+    "Dayanıqlılıq ustası",
+    "Maestro de resiliencia",
+    "Resilienzmeister",
+    "Maître de la résilience",
+    "خبير المرونة",
+    "Мастер устойчивости"
+  ],
+  "Emerald": [
+    "Zümrüd",
+    "Esmeralda",
+    "Smaragd",
+    "Émeraude",
+    "زمرد",
+    "Изумруд"
+  ],
+  "Ruby": [
+    "Yaqut",
+    "Rubí",
+    "Rubin",
+    "Rubis",
+    "ياقوت",
+    "Рубин"
+  ],
+  "Urban planner": [
+    "Şəhər planlaşdırıcısı",
+    "Urbanista",
+    "Stadtplaner",
+    "Urbaniste",
+    "مخطط حضري",
+    "Градостроитель"
+  ],
+  "Forest guardian": [
+    "Meşə qoruyucusu",
+    "Guardián del bosque",
+    "Waldhüter",
+    "Gardien de la forêt",
+    "حارس الغابة",
+    "Хранитель леса"
+  ],
+  "Water specialist": [
+    "Su mütəxəssisi",
+    "Especialista en agua",
+    "Wasserexperte",
+    "Spécialiste de l’eau",
+    "خبير المياه",
+    "Специалист по воде"
+  ],
+  "Farmland defender": [
+    "Tarım torpağının müdafiəçisi",
+    "Defensor agrícola",
+    "Beschützer von Ackerland",
+    "Défenseur des terres agricoles",
+    "حامي الأراضي الزراعية",
+    "Защитник сельхозземель"
+  ],
+  "Geomorphologist": [
+    "Geomorfoloq",
+    "Geomorfólogo",
+    "Geomorphologe",
+    "Géomorphologue",
+    "خبير أشكال الأرض",
+    "Геоморфолог"
+  ],
+  "Energy architect": [
+    "Enerji memarı",
+    "Arquitecto energético",
+    "Energiearchitekt",
+    "Architecte énergétique",
+    "مهندس الطاقة",
+    "Архитектор энергетики"
+  ],
+  "Geography ambassador": [
+    "Coğrafiya elçisi",
+    "Embajador de geografía",
+    "Geographiebotschafter",
+    "Ambassadeur de géographie",
+    "سفير الجغرافيا",
+    "Посол географии"
+  ],
+  "City resident": [
+    "Şəhər sakini",
+    "Habitante de la ciudad",
+    "Stadtbewohner",
+    "Habitant de la ville",
+    "ساكن المدينة",
+    "Житель города"
+  ],
+  "Green city pioneer": [
+    "Yaşıl şəhər qabaqcılı",
+    "Pionero de ciudad verde",
+    "Pionier der grünen Stadt",
+    "Pionnier de la ville verte",
+    "رائد المدينة الخضراء",
+    "Пионер зелёного города"
+  ],
+  "Crisis manager": [
+    "Böhran idarəçisi",
+    "Gestor de crisis",
+    "Krisenmanager",
+    "Gestionnaire de crise",
+    "مدير الأزمات",
+    "Кризис-менеджер"
+  ],
+  "Master of balance": [
+    "Tarazlıq ustası",
+    "Maestro del equilibrio",
+    "Meister des Gleichgewichts",
+    "Maître de l’équilibre",
+    "خبير التوازن",
+    "Мастер равновесия"
+  ],
+  "Ulukent legend": [
+    "Ulukent əfsanəsi",
+    "Leyenda de Ulukent",
+    "Ulukent-Legende",
+    "Légende d’Ulukent",
+    "أسطورة أولوكنت",
+    "Легенда Улукента"
+  ],
+  "Classic": [
+    "Klassik",
+    "Clásico",
+    "Klassisch",
+    "Classique",
+    "كلاسيكي",
+    "Классика"
+  ],
+  "Forest": [
+    "Meşə",
+    "Bosque",
+    "Wald",
+    "Forêt",
+    "غابة",
+    "Лес"
+  ],
+  "Ocean": [
+    "Okean",
+    "Océano",
+    "Ozean",
+    "Océan",
+    "محيط",
+    "Океан"
+  ],
+  "Sunset": [
+    "Gün batımı",
+    "Atardecer",
+    "Sonnenuntergang",
+    "Coucher de soleil",
+    "غروب الشمس",
+    "Закат"
+  ],
+  "Gold": [
+    "Qızıl",
+    "Oro",
+    "Gold",
+    "Or",
+    "ذهب",
+    "Золото"
+  ],
+  "Aurora": [
+    "Qütb parıltısı",
+    "Aurora",
+    "Polarlicht",
+    "Aurore",
+    "شفق",
+    "Сияние"
+  ],
+  "🟤 Bronze": [
+    "🟤 Bürünc",
+    "🟤 Bronce",
+    "🟤 Bronze",
+    "🟤 Bronze",
+    "🟤 برونزي",
+    "🟤 Бронза"
+  ],
+  "⚪ Silver": [
+    "⚪ Gümüş",
+    "⚪ Plata",
+    "⚪ Silber",
+    "⚪ Argent",
+    "⚪ فضي",
+    "⚪ Серебро"
+  ],
+  "🟡 Gold": [
+    "🟡 Qızıl",
+    "🟡 Oro",
+    "🟡 Gold",
+    "🟡 Or",
+    "🟡 ذهبي",
+    "🟡 Золото"
+  ],
+  "🔵 Platinum": [
+    "🔵 Platin",
+    "🔵 Platino",
+    "🔵 Platin",
+    "🔵 Platine",
+    "🔵 بلاتيني",
+    "🔵 Платина"
+  ],
+  "💎 Diamond": [
+    "💎 Almaz",
+    "💎 Diamante",
+    "💎 Diamant",
+    "💎 Diamant",
+    "💎 ماسي",
+    "💎 Алмаз"
+  ],
+  "🟣 Master": [
+    "🟣 Usta",
+    "🟣 Maestro",
+    "🟣 Meister",
+    "🟣 Maître",
+    "🟣 خبير",
+    "🟣 Мастер"
+  ],
+  "🔴 Grandmaster": [
+    "🔴 Böyük usta",
+    "🔴 Gran maestro",
+    "🔴 Großmeister",
+    "🔴 Grand maître",
+    "🔴 خبير كبير",
+    "🔴 Гроссмейстер"
+  ],
+  "👑 Ulukent Legend": [
+    "👑 Ulukent əfsanəsi",
+    "👑 Leyenda de Ulukent",
+    "👑 Ulukent-Legende",
+    "👑 Légende d’Ulukent",
+    "👑 أسطورة أولوكنت",
+    "👑 Легенда Улукента"
+  ],
+  "Invest in water": [
+    "Suya investisiya et",
+    "Invertir en agua",
+    "In Wasser investieren",
+    "Investir dans l’eau",
+    "استثمر في المياه",
+    "Инвестировать в воду"
+  ],
+  "Improve power": [
+    "Enerjini gücləndir",
+    "Mejorar la energía",
+    "Energie verbessern",
+    "Améliorer l’électricité",
+    "حسّن الكهرباء",
+    "Улучшить энергетику"
+  ],
+  "Protect farmland": [
+    "Tarım torpağını qoru",
+    "Proteger tierras agrícolas",
+    "Ackerland schützen",
+    "Protéger les terres agricoles",
+    "احمِ الأراضي الزراعية",
+    "Защитить сельхозземли"
+  ],
+  "Protect nature": [
+    "Təbiəti qoru",
+    "Proteger la naturaleza",
+    "Natur schützen",
+    "Protéger la nature",
+    "احمِ الطبيعة",
+    "Защитить природу"
+  ],
+  "Improve transport": [
+    "Nəqliyyatı yaxşılaşdır",
+    "Mejorar el transporte",
+    "Verkehr verbessern",
+    "Améliorer le transport",
+    "حسّن النقل",
+    "Улучшить транспорт"
+  ],
+  "Improve housing": [
+    "Mənzilləri yaxşılaşdır",
+    "Mejorar la vivienda",
+    "Wohnraum verbessern",
+    "Améliorer le logement",
+    "حسّن الإسكان",
+    "Улучшить жильё"
+  ],
+  "Low": [
+    "Aşağı",
+    "Bajo",
+    "Niedrig",
+    "Faible",
+    "منخفض",
+    "Низкий"
+  ],
+  "High": [
+    "Yüksək",
+    "Alto",
+    "Hoch",
+    "Élevé",
+    "مرتفع",
+    "Высокий"
+  ],
+  "Hospital": [
+    "Xəstəxana",
+    "Hospital",
+    "Krankenhaus",
+    "Hôpital",
+    "مستشفى",
+    "Больница"
+  ],
+  "School": [
+    "Məktəb",
+    "Escuela",
+    "Schule",
+    "École",
+    "مدرسة",
+    "Школа"
+  ],
+  "Park": [
+    "Park",
+    "Parque",
+    "Park",
+    "Parc",
+    "حديقة",
+    "Парк"
+  ],
+  "Metro": [
+    "Metro",
+    "Metro",
+    "U-Bahn",
+    "Métro",
+    "مترو",
+    "Метро"
+  ],
+  "City engineer": [
+    "Şəhər mühəndisi",
+    "Ingeniero urbano",
+    "Stadtingenieur",
+    "Ingénieur urbain",
+    "مهندس المدينة",
+    "Городской инженер"
+  ],
+  "Farmer representative": [
+    "Fermer nümayəndəsi",
+    "Representante agrícola",
+    "Bauernvertreter",
+    "Représentant agricole",
+    "ممثل المزارعين",
+    "Представитель фермеров"
+  ],
+  "Economic adviser": [
+    "İqtisadi məsləhətçi",
+    "Asesor económico",
+    "Wirtschaftsberater",
+    "Conseiller économique",
+    "مستشار اقتصادي",
+    "Экономический советник"
+  ],
+  "Environment adviser": [
+    "Ətraf mühit məsləhətçisi",
+    "Asesor ambiental",
+    "Umweltberater",
+    "Conseiller environnemental",
+    "مستشار بيئي",
+    "Советник по экологии"
+  ],
+  "Room not found": [
+    "Otaq tapılmadı",
+    "Sala no encontrada",
+    "Raum nicht gefunden",
+    "Salon introuvable",
+    "الغرفة غير موجودة",
+    "Комната не найдена"
+  ],
+  "Room full": [
+    "Otaq doludur",
+    "Sala llena",
+    "Raum voll",
+    "Salon complet",
+    "الغرفة ممتلئة",
+    "Комната заполнена"
+  ],
+  "Room limit": [
+    "Otaq limiti",
+    "Límite de salas",
+    "Raumlimit",
+    "Limite de salons",
+    "حد الغرف",
+    "Лимит комнат"
+  ],
+  "Rate limit": [
+    "Sorğu limiti",
+    "Límite de solicitudes",
+    "Anfragelimit",
+    "Limite de requêtes",
+    "حد الطلبات",
+    "Лимит запросов"
+  ],
+  "Connection error. Try again.": [
+    "Bağlantı xətası. Yenidən cəhd et.",
+    "Error de conexión. Reintenta.",
+    "Verbindungsfehler. Erneut versuchen.",
+    "Erreur de connexion. Réessaie.",
+    "خطأ في الاتصال. حاول مجددًا.",
+    "Ошибка соединения. Попробуй снова."
+  ],
+  "Translation temporarily unavailable. Some text may appear in English.": [
+    "Tərcümə müvəqqəti əlçatan deyil. Bəzi mətnlər ingiliscə görünə bilər.",
+    "Traducción temporalmente no disponible. Algunos textos pueden aparecer en inglés.",
+    "Übersetzung vorübergehend nicht verfügbar. Manche Texte können auf Englisch erscheinen.",
+    "Traduction temporairement indisponible. Certains textes peuvent apparaître en anglais.",
+    "الترجمة غير متاحة مؤقتًا. قد تظهر بعض النصوص بالإنجليزية.",
+    "Перевод временно недоступен. Некоторые тексты могут быть на английском."
   ]
 }
