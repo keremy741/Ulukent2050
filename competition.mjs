@@ -25,7 +25,7 @@ export async function makeCompetition(db,allow,body,json){
   const b=await body(req);
   if(path==='/api/profile'){
    if(b.action==='get'){const p=await profile(b);const a=p?await assignment(p.id):null;json(res,p?200:401,p?{id:p.id,name:p.name,studyGroup:a.study_group,minMinutes:a.min_minutes}:{error:'profile_required'});return true;}
-   if(!allow('profile-create:'+ip,80,3600000)){json(res,429,{error:'rate_limit'});return true;}
+   if(!allow('profile-create:'+ip,25,3600000)){json(res,429,{error:'rate_limit'});return true;}
    const name=typeof b.name==='string'?b.name.normalize('NFKC').trim().replace(/\s+/gu,' '):'';
    if(b.action!=='register'||b.consent!==true||name.length<2||name.length>24||!(/^[\p{L}\p{M}\p{N} _.-]+$/u.test(name))||/\d{6,}/.test(name)){json(res,400,{error:'invalid_name'});return true;}
    const token=randomBytes(32).toString('hex'),id=randomBytes(16).toString('hex');

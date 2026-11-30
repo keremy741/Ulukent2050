@@ -9,7 +9,7 @@ export function stepShared(city,votes,scenario,hazard,captainVote){
  const cost=city.budget>=8?8:0,values=city.values.map(v=>v-1),weak=values.map((v,i)=>i).filter(i=>i!==chosen).sort((a,b)=>values[a]-values[b]||a-b)[0];
  values[chosen]+=cost?14:5;values[weak]+=cost?5:2;
  if(scenario==='dry')values[0]-=2;if(scenario==='growth'){values[2]-=2;values[4]-=1;}
- for(const i of ({flood:[0,3],power:[1],slope:[5,4],leak:[0]}[hazard]||[]))values[i]-=i===chosen?3:8;
+ for(const i of ({flood:[0,3],power:[1],slope:[5,4],leak:[0],drought:[0,2],heat:[0,1,3],traffic:[4,3],pollution:[3,2],recession:[5,4]}[hazard]||[]))values[i]-=i===chosen?3:8;
  return {values:values.map(v=>Math.max(0,Math.min(100,v))),budget:Math.max(0,city.budget-cost+5),lastDecision:CITY_KEYS[chosen],hazard:hazard||null};
 }
 export function initShared(r){if(sharedMode(r))r.sharedCities=Object.fromEntries([...new Set([...r.players.values()].map(p=>p.team))].filter(Boolean).map(t=>[t,initialCity()]));}
