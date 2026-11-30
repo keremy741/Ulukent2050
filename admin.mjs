@@ -1,9 +1,10 @@
 import {randomBytes,scryptSync,timingSafeEqual,createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
-import {summarizeResearch,RESEARCH_INSTRUCTIONS} from './research-ai.mjs';
+import {summarizeResearch,studySummary,RESEARCH_INSTRUCTIONS} from './research-ai.mjs';
 export async function makeAdmin(db,root,allow,body,json,aiStatus,ai,adminLive,aiUsage){
  await db.exec("CREATE TABLE IF NOT EXISTS results(id TEXT PRIMARY KEY,created_at INTEGER NOT NULL,scenario TEXT NOT NULL,score INTEGER NOT NULL,water INTEGER NOT NULL,power INTEGER NOT NULL,farm INTEGER NOT NULL,nature INTEGER NOT NULL,access INTEGER NOT NULL,housing INTEGER NOT NULL)");
  await db.exec('CREATE TABLE IF NOT EXISTS admin_kdy_grants(id TEXT PRIMARY KEY,profile_id TEXT NOT NULL REFERENCES player_profiles(id),amount INTEGER NOT NULL CHECK(amount>0),reason TEXT NOT NULL,created_at BIGINT NOT NULL)');
+ await db.exec("ALTER TABLE research ADD COLUMN IF NOT EXISTS protocol_version TEXT; ALTER TABLE research ALTER COLUMN protocol_version SET DEFAULT 'research-v40'");
  const hash=process.env.ADMIN_PASSWORD_HASH||'',sessions=new Map(),page=readFileSync(new URL('./public/admin.html',import.meta.url));
  const digest=t=>createHash('sha256').update(t).digest('hex');
  function verify(p){if(typeof p!=='string'||p.length>200)return false;try{const [salt,h]=hash.split(':');if(!/^[a-f0-9]{32}$/.test(salt)||!/^[a-f0-9]{128}$/.test(h))return false;return timingSafeEqual(scryptSync(p,Buffer.from(salt,'hex'),64),Buffer.from(h,'hex'));}catch{return false;}}
@@ -75,6 +76,9 @@ export async function makeAdmin(db,root,allow,body,json,aiStatus,ai,adminLive,ai
    const p=await db.prepare('SELECT id FROM player_profiles WHERE id=?').get(b.profileId);if(!p){json(res,404,{error:'profile_missing'});return true;}
    await db.prepare('INSERT INTO study_assignments(profile_id,study_group,min_minutes) VALUES(?,?,?) ON CONFLICT(profile_id) DO UPDATE SET study_group=excluded.study_group,min_minutes=excluded.min_minutes').run(p.id,b.group,b.minutes);json(res,200,{ok:true});return true;
   }
+  async function protocolStats(){const rows=await db.prepare("SELECT r.id,r.created_at,r.pre,r.post,r.protocol_version,i.profile_id,i.study_group FROM research r LEFT JOIN research_identity i ON i.research_id=r.id ORDER BY r.created_at,r.id LIMIT 10001").all();return rows.length>10000?null:studySummary(rows);}
+  if(a==='protocol-stats'&&req.method==='GET'){const stats=await protocolStats();json(res,stats?200:422,stats||{error:'research_too_large'});return true;}
+  if(a==='protocol-stats.csv'&&req.method==='GET'){const stats=await protocolStats();if(!stats){json(res,422,{error:'research_too_large'});return true;}const rows=Object.entries(stats.groups).filter(([_,v])=>v.enrolled>=5&&v.paired>=5).map(([group,v])=>({protocol:stats.protocol,group,...v}));csv(res,'ulukent-protocol-stats.csv',['protocol','group','enrolled','paired','missing','completion','preMean','postMean','meanChange','changeSD'],rows);return true;}
   if(a==='research-stats'&&req.method==='GET'){
    const rows=await db.prepare('SELECT pre_answers,post,post_answers FROM research ORDER BY created_at LIMIT 10001').all();
    if(rows.length>10000){json(res,422,{error:'research_too_large'});return true;}
@@ -144,7 +148,7 @@ export async function makeAdmin(db,root,allow,body,json,aiStatus,ai,adminLive,ai
   if(a==='feedback.csv'&&req.method==='GET'){csv(res,'ulukent-feedback.csv',['id','visibility','message','created_at','player_name'],(await db.prepare('SELECT f.id,f.visibility,f.message,f.created_at,CASE WHEN p.disabled=false THEN p.name ELSE NULL END AS player_name FROM feedback f LEFT JOIN player_profiles p ON f.profile_id=p.id ORDER BY f.created_at DESC').all()).map(x=>({...x,created_at:new Date(x.created_at).toISOString()})));return true;}
   if(a==='results.csv'&&req.method==='GET'){csv(res,'ulukent-results.csv',['id','created_at','scenario','score','water','power','farm','nature','access','housing'],(await db.prepare('SELECT * FROM results ORDER BY created_at DESC').all()).map(x=>({...x,created_at:new Date(x.created_at).toISOString()})));return true;}
   if(a==='research-aggregate.csv'&&req.method==='GET'){const rows=await db.prepare('SELECT r.scenario,r.difficulty,count(*) AS paired_count,avg(r.pre) AS pre_mean,avg(r.post) AS post_mean,avg(r.post-r.pre) AS mean_change FROM research r WHERE r.post IS NOT NULL GROUP BY r.scenario,r.difficulty HAVING count(*)>=5 ORDER BY r.scenario,r.difficulty').all();csv(res,'ulukent-research-aggregate.csv',['scenario','difficulty','paired_count','pre_mean','post_mean','mean_change'],rows);return true;}
-  if(a==='research.csv'&&req.method==='GET'){csv(res,'ulukent-research.csv',['id','created_at','scenario','difficulty','pre','post','pre_answers','post_answers','player_name','pre_raw','post_raw','study_group'],(await db.prepare('SELECT r.*,p.name AS player_name,i.pre_raw,i.post_raw,i.study_group FROM research r LEFT JOIN research_identity i ON i.research_id=r.id LEFT JOIN player_profiles p ON p.id=i.profile_id ORDER BY r.created_at DESC').all()).map(x=>({...x,created_at:new Date(x.created_at).toISOString()})));return true;}
+  if(a==='research.csv'&&req.method==='GET'){csv(res,'ulukent-research.csv',['id','created_at','scenario','difficulty','pre','post','pre_answers','post_answers','player_name','pre_raw','post_raw','study_group','protocol_version'],(await db.prepare('SELECT r.*,p.name AS player_name,i.pre_raw,i.post_raw,i.study_group FROM research r LEFT JOIN research_identity i ON i.research_id=r.id LEFT JOIN player_profiles p ON p.id=i.profile_id ORDER BY r.created_at DESC').all()).map(x=>({...x,created_at:new Date(x.created_at).toISOString()})));return true;}
   if(a==='usage.csv'&&req.method==='GET'){csv(res,'ulukent-ai-usage.csv',['day','calls'],(await db.prepare('SELECT day,calls FROM daily ORDER BY day DESC').all()));return true;}
   json(res,404,{error:'not_found'});return true;
  };

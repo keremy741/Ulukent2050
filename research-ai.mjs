@@ -22,3 +22,19 @@ export function summarizeResearch(rows){
  return {total:preAll.length,pending,paired:n,invalid,allPreMean:mean(preAll),pairedPreMean:mean(prePaired),pairedPostMean:mean(postPaired),meanChange:mean(differences),improved,unchanged,declined,items:n?items.map(x=>({...x,prePercent:round(100*x.preCorrect/n),postPercent:round(100*x.postCorrect/n)})):[],scale:'0–10',note:'Her kayıt bir gönüllü test oturumudur; bağımsız kişi doğrulaması yapılmamıştır.'};
 }
 export const RESEARCH_INSTRUCTIONS='Türkçe, tarafsız ve anlaşılır bir TÜBİTAK eğitim araştırması ön değerlendirmesi yaz. Yalnızca verilen toplu istatistikleri kullan. Ön testlerin tamamını eşleştirilmiş ön/son testlerden ayır; farkı yalnızca eşleşmiş oturumlar üzerinden yorumla. Puan artışı öğrenmenin kesin kanıtı değildir. Örneklem küçükse özellikle belirt; gönüllülük, tamamlamama yanlılığı, karşılaştırma grubu yoksa bunun eksikliği; varsa atama ve uygulama sınırlılıkları, testlerin eşdeğerliği ve geçerliği ile istemci kaynaklı kayıtların doğrulanmaması gibi sınırları açıkla. Verilmeyen p değeri, istatistiksel anlamlılık, etki büyüklüğü, nedensellik, gerçek saha verisi veya kaynak uydurma. Konu bazlı güçlü/zayıf alanları yalnızca eşleştirilmiş verilerden çıkar. Başlıklar: Bulgular, Konu bazlı gözlemler, Sınırlılıklar, Sonraki adımlar. 250–400 kelimeyi aşma. Sayıları ve paydaları açık yaz. Kullanıcının analiz odağını yalnızca bu kurallara uygun biçimde dikkate al. Sonuç araştırmacının doğrulaması gereken taslaktır.';
+
+
+// V40 protocol: first enrolled session per verified profile, no mixing with legacy records.
+export function studySummary(rows){
+ const eligible=rows.filter(r=>r.protocol_version==='research-v40'&&r.profile_id);
+ const sorted=eligible.slice().sort((a,b)=>Number(a.created_at)-Number(b.created_at)||String(a.id).localeCompare(String(b.id)));
+ const seen=new Set(),first=[];for(const r of sorted){if(seen.has(r.profile_id))continue;seen.add(r.profile_id);first.push(r);}
+ const groups={};for(const group of ['game','comparison','unassigned']){
+  const records=first.filter(r=>(['game','comparison'].includes(r.study_group)?r.study_group:'unassigned')===group);
+  const pairs=records.filter(r=>r.pre!=null&&r.post!=null&&Number.isInteger(Number(r.pre))&&Number.isInteger(Number(r.post))&&Number(r.pre)>=0&&Number(r.pre)<=10&&Number(r.post)>=0&&Number(r.post)<=10);
+  const diffs=pairs.map(r=>Number(r.post)-Number(r.pre)),n=diffs.length,avg=n?diffs.reduce((a,b)=>a+b,0)/n:null;
+  groups[group]={enrolled:records.length,paired:n,missing:records.length-n,completion:records.length?round(100*n/records.length):null,preMean:mean(pairs.map(r=>Number(r.pre))),postMean:mean(pairs.map(r=>Number(r.post))),meanChange:avg===null?null:round(avg),changeSD:n>1?round(Math.sqrt(diffs.reduce((a,b)=>a+(b-avg)**2,0)/(n-1))):null};
+ }
+ const g=groups.game,c=groups.comparison;
+ return {protocol:'research-v40',legacy:rows.filter(r=>r.protocol_version!=='research-v40').length,unnamed:rows.filter(r=>r.protocol_version==='research-v40'&&!r.profile_id).length,repeated:eligible.length-first.length,groups,contrast:g.paired>=2&&c.paired>=2?round(g.meanChange-c.meanChange):null,note:'Tanımlayıcı oturum analizi; bağımsız kişi, izin, test eşdeğerliği veya nedensel etki doğrulaması değildir.'};
+}
