@@ -3190,5 +3190,477 @@
     "Traduction temporairement indisponible. Certains textes peuvent apparaître en anglais.",
     "الترجمة غير متاحة مؤقتًا. قد تظهر بعض النصوص بالإنجليزية.",
     "Перевод временно недоступен. Некоторые тексты могут быть на английском."
+  ],
+  "Balance housing": [
+    "Mənzil tarazlığını qoru",
+    "Equilibrar vivienda",
+    "Wohnraum ausbalancieren",
+    "Équilibrer le logement",
+    "وازن الإسكان",
+    "Сбалансировать жильё"
+  ],
+  "Keep a balance": [
+    "Tarazlığı qoru",
+    "Mantener el equilibrio",
+    "Gleichgewicht halten",
+    "Garder l’équilibre",
+    "حافظ على التوازن",
+    "Сохранять баланс"
+  ],
+  "I agree": [
+    "Razıyam",
+    "De acuerdo",
+    "Einverstanden",
+    "D’accord",
+    "أوافق",
+    "Согласен"
+  ],
+  "Review again": [
+    "Yenidən nəzərdən keçir",
+    "Revisar de nuevo",
+    "Erneut prüfen",
+    "Réexaminer",
+    "راجع مجددًا",
+    "Пересмотреть"
+  ],
+  "Municipal election": [
+    "Bələdiyyə seçkisi",
+    "Elecciones municipales",
+    "Kommunalwahl",
+    "Élections municipales",
+    "انتخابات بلدية",
+    "Муниципальные выборы"
+  ],
+  "A new local administration sets its investment agenda.": [
+    "Yeni yerli idarə investisiya planını müəyyən edir.",
+    "La nueva administración local define su programa de inversión.",
+    "Eine neue Kommunalverwaltung legt ihr Investitionsprogramm fest.",
+    "Une nouvelle administration locale fixe son programme d’investissement.",
+    "تضع الإدارة المحلية الجديدة برنامجها الاستثماري.",
+    "Новая местная администрация определяет программу инвестиций."
+  ],
+  "Infrastructure-focused administration": [
+    "İnfrastruktur yönümlü idarə",
+    "Administración centrada en infraestructura",
+    "Infrastrukturorientierte Verwaltung",
+    "Administration axée sur les infrastructures",
+    "إدارة تركز على البنية التحتية",
+    "Администрация с упором на инфраструктуру"
+  ],
+  "Social and environmental priorities": [
+    "Sosial və ekoloji prioritetlər",
+    "Prioridades sociales y ambientales",
+    "Soziale und ökologische Prioritäten",
+    "Priorités sociales et environnementales",
+    "أولويات اجتماعية وبيئية",
+    "Социальные и экологические приоритеты"
+  ],
+  "Winter storm": [
+    "Qış fırtınası",
+    "Tormenta invernal",
+    "Wintersturm",
+    "Tempête hivernale",
+    "عاصفة شتوية",
+    "Зимняя буря"
+  ],
+  "Power and transport are under stress.": [
+    "Elektrik və nəqliyyat təzyiq altındadır.",
+    "La electricidad y el transporte están bajo presión.",
+    "Strom und Verkehr stehen unter Druck.",
+    "L’électricité et les transports sont sous pression.",
+    "الكهرباء والنقل تحت الضغط.",
+    "Энергетика и транспорт под нагрузкой."
+  ],
+  "Emergency maintenance": [
+    "Təcili təmir",
+    "Mantenimiento de emergencia",
+    "Notfallwartung",
+    "Entretien d’urgence",
+    "صيانة طارئة",
+    "Аварийное обслуживание"
+  ],
+  "Temporary relief": [
+    "Müvəqqəti tədbir",
+    "Alivio temporal",
+    "Vorübergehende Entlastung",
+    "Soulagement temporaire",
+    "تخفيف مؤقت",
+    "Временное облегчение"
+  ],
+  "Spring downpour": [
+    "Yaz leysanı",
+    "Aguacero primaveral",
+    "Frühlingsstarkregen",
+    "Averse printanière",
+    "أمطار ربيعية غزيرة",
+    "Весенний ливень"
+  ],
+  "Rain strains drainage.": [
+    "Yağış drenajı yükləyir.",
+    "La lluvia sobrecarga el drenaje.",
+    "Regen belastet die Entwässerung.",
+    "La pluie surcharge le drainage.",
+    "تضغط الأمطار على الصرف.",
+    "Дождь перегружает водоотведение."
+  ],
+  "Rain gardens": [
+    "Yağış bağları",
+    "Jardines de lluvia",
+    "Regengärten",
+    "Jardins de pluie",
+    "حدائق المطر",
+    "Дождевые сады"
+  ],
+  "Temporary pumps": [
+    "Müvəqqəti nasoslar",
+    "Bombas temporales",
+    "Temporäre Pumpen",
+    "Pompes temporaires",
+    "مضخات مؤقتة",
+    "Временные насосы"
+  ],
+  "Municipal referendum": [
+    "Bələdiyyə referendumu",
+    "Referéndum municipal",
+    "Kommunalreferendum",
+    "Référendum municipal",
+    "استفتاء بلدي",
+    "Муниципальный референдум"
+  ],
+  "Residents choose an investment priority.": [
+    "Sakinlər investisiya prioritetini seçir.",
+    "Los residentes eligen una prioridad de inversión.",
+    "Bewohner wählen eine Investitionspriorität.",
+    "Les habitants choisissent une priorité d’investissement.",
+    "يختار السكان أولوية الاستثمار.",
+    "Жители выбирают приоритет инвестиций."
+  ],
+  "Green infrastructure": [
+    "Yaşıl infrastruktur",
+    "Infraestructura verde",
+    "Grüne Infrastruktur",
+    "Infrastructure verte",
+    "بنية تحتية خضراء",
+    "Зелёная инфраструктура"
+  ],
+  "Public transport": [
+    "İctimai nəqliyyat",
+    "Transporte público",
+    "Öffentlicher Verkehr",
+    "Transports publics",
+    "النقل العام",
+    "Общественный транспорт"
+  ],
+  "Investor offer": [
+    "İnvestor təklifi",
+    "Oferta de inversión",
+    "Investorenangebot",
+    "Offre d’investissement",
+    "عرض مستثمر",
+    "Предложение инвестора"
+  ],
+  "A new plant creates jobs but increases land and energy demand.": [
+    "Yeni zavod iş yerləri yaradır, amma torpaq və enerji tələbini artırır.",
+    "Una nueva planta crea empleo, pero aumenta la demanda de suelo y energía.",
+    "Ein neues Werk schafft Jobs, erhöht aber Flächen- und Energiebedarf.",
+    "Une nouvelle usine crée des emplois mais augmente les besoins en terrain et énergie.",
+    "ينشئ مصنع جديد وظائف لكنه يزيد الطلب على الأرض والطاقة.",
+    "Новый завод создаёт рабочие места, но повышает спрос на землю и энергию."
+  ],
+  "Conditional investment": [
+    "Şərtli investisiya",
+    "Inversión condicionada",
+    "Bedingte Investition",
+    "Investissement conditionnel",
+    "استثمار مشروط",
+    "Условная инвестиция"
+  ],
+  "Smaller clean facility": [
+    "Daha kiçik təmiz müəssisə",
+    "Instalación limpia más pequeña",
+    "Kleinere saubere Anlage",
+    "Installation propre plus petite",
+    "منشأة نظيفة أصغر",
+    "Меньший чистый объект"
+  ],
+  "Community protest": [
+    "Məhəllə etirazı",
+    "Protesta vecinal",
+    "Anwohnerprotest",
+    "Protestation des habitants",
+    "احتجاج السكان",
+    "Протест жителей"
+  ],
+  "Residents object to unplanned growth.": [
+    "Sakinlər plansız böyüməyə etiraz edir.",
+    "Los residentes protestan contra el crecimiento no planificado.",
+    "Bewohner protestieren gegen ungeplantes Wachstum.",
+    "Les habitants s’opposent à la croissance non planifiée.",
+    "يعترض السكان على النمو غير المخطط.",
+    "Жители возражают против незапланированного роста."
+  ],
+  "Participatory planning": [
+    "İştiraklı planlaşdırma",
+    "Planificación participativa",
+    "Partizipative Planung",
+    "Planification participative",
+    "التخطيط التشاركي",
+    "Совместное планирование"
+  ],
+  "Keep current plan": [
+    "Cari planı saxla",
+    "Mantener plan actual",
+    "Aktuellen Plan beibehalten",
+    "Maintenir le plan actuel",
+    "أبقِ الخطة الحالية",
+    "Сохранить текущий план"
+  ],
+  "Heat wave": [
+    "İsti hava dalğası",
+    "Ola de calor",
+    "Hitzewelle",
+    "Vague de chaleur",
+    "موجة حر",
+    "Волна жары"
+  ],
+  "Water and electricity demand rise.": [
+    "Su və elektrik tələbi artır.",
+    "Aumenta la demanda de agua y electricidad.",
+    "Wasser- und Strombedarf steigen.",
+    "La demande en eau et électricité augmente.",
+    "يزداد الطلب على المياه والكهرباء.",
+    "Растёт спрос на воду и электричество."
+  ],
+  "Conservation and cooling plan": [
+    "Qənaət və sərinləmə planı",
+    "Plan de ahorro y refrigeración",
+    "Spar- und Kühlplan",
+    "Plan d’économie et de rafraîchissement",
+    "خطة الترشيد والتبريد",
+    "План экономии и охлаждения"
+  ],
+  "Meet extra demand": [
+    "Əlavə tələbi qarşıla",
+    "Cubrir demanda adicional",
+    "Zusatzbedarf decken",
+    "Répondre à la demande supplémentaire",
+    "لبِّ الطلب الإضافي",
+    "Покрыть дополнительный спрос"
+  ],
+  "Sustainability grant": [
+    "Dayanıqlılıq qrantı",
+    "Subvención de sostenibilidad",
+    "Nachhaltigkeitsförderung",
+    "Subvention de durabilité",
+    "منحة الاستدامة",
+    "Грант на устойчивость"
+  ],
+  "Illustrative funding opportunity for green infrastructure.": [
+    "Yaşıl infrastruktur üçün temsili maliyyə imkanı.",
+    "Oportunidad ilustrativa de financiación verde.",
+    "Beispielhafte Finanzierungschance für grüne Infrastruktur.",
+    "Possibilité de financement illustrative pour les infrastructures vertes.",
+    "فرصة تمويل توضيحية للبنية التحتية الخضراء.",
+    "Условная возможность финансирования зелёной инфраструктуры."
+  ],
+  "Green infrastructure support": [
+    "Yaşıl infrastruktur dəstəyi",
+    "Apoyo a infraestructura verde",
+    "Förderung grüner Infrastruktur",
+    "Soutien aux infrastructures vertes",
+    "دعم البنية التحتية الخضراء",
+    "Поддержка зелёной инфраструктуры"
+  ],
+  "General budget": [
+    "Ümumi büdcə",
+    "Presupuesto general",
+    "Allgemeiner Haushalt",
+    "Budget général",
+    "الميزانية العامة",
+    "Общий бюджет"
+  ],
+  "Migration and housing demand": [
+    "Miqrasiya və mənzil tələbi",
+    "Migración y demanda de vivienda",
+    "Migration und Wohnraumbedarf",
+    "Migration et demande de logement",
+    "الهجرة والطلب على الإسكان",
+    "Миграция и спрос на жильё"
+  ],
+  "New residents need housing and services.": [
+    "Yeni sakinlər mənzil və xidmətlərə ehtiyac duyur.",
+    "Los nuevos residentes necesitan vivienda y servicios.",
+    "Neue Bewohner benötigen Wohnraum und Dienstleistungen.",
+    "Les nouveaux habitants ont besoin de logements et de services.",
+    "يحتاج السكان الجدد إلى السكن والخدمات.",
+    "Новым жителям нужны жильё и услуги."
+  ],
+  "Compact settlement": [
+    "Kompakt məskunlaşma",
+    "Asentamiento compacto",
+    "Kompakte Siedlung",
+    "Habitat compact",
+    "استيطان مدمج",
+    "Компактная застройка"
+  ],
+  "Rapid construction": [
+    "Sürətli tikinti",
+    "Construcción rápida",
+    "Schnelles Bauen",
+    "Construction rapide",
+    "بناء سريع",
+    "Быстрое строительство"
+  ],
+  "Green metropolis": [
+    "Yaşıl metropol",
+    "Metrópolis verde",
+    "Grüne Metropole",
+    "Métropole verte",
+    "مدينة خضراء كبرى",
+    "Зелёный мегаполис"
+  ],
+  "Urban collapse": [
+    "Şəhər çöküşü",
+    "Colapso urbano",
+    "Urbaner Zusammenbruch",
+    "Effondrement urbain",
+    "انهيار حضري",
+    "Городской коллапс"
+  ],
+  "Concrete empire": [
+    "Beton imperiyası",
+    "Imperio de hormigón",
+    "Betonimperium",
+    "Empire de béton",
+    "إمبراطورية خرسانية",
+    "Бетонная империя"
+  ],
+  "Agricultural haven": [
+    "Tarım cənnəti",
+    "Paraíso agrícola",
+    "Landwirtschaftsparadies",
+    "Paradis agricole",
+    "ملاذ زراعي",
+    "Аграрный рай"
+  ],
+  "Economic hub": [
+    "İqtisadi mərkəz",
+    "Centro económico",
+    "Wirtschaftszentrum",
+    "Pôle économique",
+    "مركز اقتصادي",
+    "Экономический центр"
+  ],
+  "City in transition": [
+    "Dəyişən şəhər",
+    "Ciudad en transición",
+    "Stadt im Wandel",
+    "Ville en transition",
+    "مدينة في تحول",
+    "Город в переходе"
+  ],
+  "Balanced city": [
+    "Balanslı şəhər",
+    "Ciudad equilibrada",
+    "Ausgewogene Stadt",
+    "Ville équilibrée",
+    "مدينة متوازنة",
+    "Сбалансированный город"
+  ],
+  "Farmland guardian": [
+    "Tarım qoruyucusu",
+    "Guardián agrícola",
+    "Ackerlandhüter",
+    "Gardien agricole",
+    "حامي الأراضي الزراعية",
+    "Хранитель сельхозземель"
+  ],
+  "Green leader": [
+    "Yaşıl lider",
+    "Líder verde",
+    "Grüner Vorreiter",
+    "Leader vert",
+    "رائد أخضر",
+    "Зелёный лидер"
+  ],
+  "Budget master": [
+    "Büdcə ustası",
+    "Maestro del presupuesto",
+    "Budgetmeister",
+    "Maître du budget",
+    "خبير الميزانية",
+    "Мастер бюджета"
+  ],
+  "20 rounds completed": [
+    "20 tur tamamlandı",
+    "20 rondas completadas",
+    "20 Runden abgeschlossen",
+    "20 tours terminés",
+    "اكتملت 20 جولة",
+    "20 раундов завершены"
+  ],
+  "Manage your budget": [
+    "Büdcəni idarə et",
+    "Gestiona tu presupuesto",
+    "Verwalte dein Budget",
+    "Gère ton budget",
+    "أدر ميزانيتك",
+    "Управляй бюджетом"
+  ],
+  "Growth, water stress and balanced development create different challenges.": [
+    "Böyümə, su təzyiqi və balanslı inkişaf fərqli çətinliklər yaradır.",
+    "El crecimiento, la presión hídrica y el desarrollo equilibrado crean retos distintos.",
+    "Wachstum, Wasserstress und ausgewogene Entwicklung schaffen verschiedene Herausforderungen.",
+    "Croissance, stress hydrique et développement équilibré créent différents défis.",
+    "يخلق النمو وضغط المياه والتنمية المتوازنة تحديات مختلفة.",
+    "Рост, дефицит воды и сбалансированное развитие создают разные задачи."
+  ],
+  "The highest gain is not always the best option.": [
+    "Ən böyük qazanc həmişə ən yaxşı seçim deyil.",
+    "La mayor ganancia no siempre es la mejor opción.",
+    "Der höchste Gewinn ist nicht immer die beste Option.",
+    "Le gain maximal n’est pas toujours le meilleur choix.",
+    "أعلى مكسب ليس دائمًا الخيار الأفضل.",
+    "Наибольшая выгода не всегда лучший вариант."
+  ],
+  "Try an investment": [
+    "İnvestisiyanı sına",
+    "Prueba una inversión",
+    "Probiere eine Investition",
+    "Essaie un investissement",
+    "جرّب استثمارًا",
+    "Попробуй инвестицию"
+  ],
+  "Water 35, farming 65. Which needs attention first?": [
+    "Su 35, tarım 65. Hansı daha təcilidir?",
+    "Agua 35, agricultura 65. ¿Qué necesita atención primero?",
+    "Wasser 35, Landwirtschaft 65. Was braucht zuerst Aufmerksamkeit?",
+    "Eau 35, agriculture 65. Quel secteur est prioritaire ?",
+    "المياه 35 والزراعة 65. أيهما يحتاج الاهتمام أولًا؟",
+    "Вода 35, сельское хозяйство 65. Что важнее сейчас?"
+  ],
+  "Team and finale": [
+    "Komanda və final",
+    "Equipo y final",
+    "Team und Finale",
+    "Équipe et finale",
+    "الفريق والنهاية",
+    "Команда и финал"
+  ],
+  "In online play, the next round opens after everyone submits. Quizzes are optional.": [
+    "Onlayn oyunda hamı qərar verdikdən sonra növbəti tur açılır. Testlər könüllüdür.",
+    "En línea, la siguiente ronda se abre tras todas las decisiones. Las pruebas son opcionales.",
+    "Online beginnt die nächste Runde nach allen Entscheidungen. Tests sind freiwillig.",
+    "En ligne, le tour suivant s’ouvre après toutes les décisions. Tests facultatifs.",
+    "تبدأ الجولة التالية عبر الإنترنت بعد قرارات الجميع. الاختبارات اختيارية.",
+    "В онлайн-игре следующий раунд открывается после всех решений. Тесты добровольные."
+  ],
+  "Translating quiz…": [
+    "Test tərcümə olunur…",
+    "Traduciendo prueba…",
+    "Test wird übersetzt…",
+    "Traduction du test…",
+    "جارٍ ترجمة الاختبار…",
+    "Перевод теста…"
   ]
 }
