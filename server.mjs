@@ -7,6 +7,7 @@ import { randomBytes,createHash } from 'node:crypto';
 import {makeAdmin} from './admin.mjs';
 import {makeLiving} from './living.mjs';
 import {makeAIUsage} from './ai-usage.mjs';
+import {makeSocial} from './social.mjs';
 const root=fileURLToPath(new URL('.',import.meta.url));
 const db=await openDatabase(root);
 if(db.mode!=='postgres')throw Error('V19 requires DATABASE_URL; refusing temporary storage');
@@ -28,12 +29,14 @@ const handleLiving=await makeLiving(db,allow,body,json,ai,()=>({configured:!!api
 await db.exec('ALTER TABLE feedback ADD COLUMN IF NOT EXISTS profile_id TEXT REFERENCES player_profiles(id); ALTER TABLE game_ratings ADD COLUMN IF NOT EXISTS profile_id TEXT REFERENCES player_profiles(id); CREATE UNIQUE INDEX IF NOT EXISTS game_ratings_named_profile ON game_ratings(profile_id) WHERE profile_id IS NOT NULL');
 aiUsage=await makeAIUsage(db);
 async function aiProfile(b){if(typeof b.profileToken!=='string'||!/^[a-f0-9]{64}$/.test(b.profileToken))throw Error('profile_required');const p=await db.prepare('SELECT id FROM player_profiles WHERE token_hash=? AND disabled=false').get(createHash('sha256').update(b.profileToken).digest('hex'));if(!p)throw Error('profile_required');return p;}
+const social=await makeSocial(db,aiProfile,allow,json);
 const localTranslations=JSON.parse(readFileSync(join(root,'i18n-v35-data.json'),'utf8'));
 const handleAdmin=await makeAdmin(db,root,allow,body,json,()=>({configured:!!apiKey,model,maxDaily,lastAIError}),ai,handleLiving.adminLive,aiUsage);
 const app=http.createServer(async(req,res)=>{try{
 const url=new URL(req.url,'http://localhost'),path=url.pathname,ip=req.socket.remoteAddress||'unknown';
 if(await handleAdmin(req,res,path,ip))return;
 if(await handleLiving(req,res,path,ip))return;
+if(req.method==='GET'&&Object.hasOwn({'/manifest.webmanifest':1,'/sw.js':1,'/ulukent-icon.svg':1,'/offline.html':1},path)){const mime={'/manifest.webmanifest':'application/manifest+json','/sw.js':'text/javascript','/ulukent-icon.svg':'image/svg+xml','/offline.html':'text/html'};res.writeHead(200,{'Content-Type':mime[path]+'; charset=utf-8','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'});return res.end(readFileSync(join(root,'public',path.slice(1))));}
 if(req.method==='GET'&&(path==='/'||path==='/index.html')){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store, max-age=0','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'});return res.end(html);}
 if(req.method==='GET'&&path==='/api/config')return json(res,200,{ai:!!apiKey,online:true,lastAIError,...handleLiving.publicConfig()});
 if(req.method==='GET'&&path==='/api/stats'){const now=Date.now(),offset=Math.max(0,Math.min(100000,parseInt(url.searchParams.get('offset')||'0',10)||0));const total=(await db.prepare('SELECT count(*) AS n FROM visitors').get()).n;const active=(await db.prepare('SELECT count(*) AS n FROM visitors WHERE last_seen>=?').get(now-90000)).n;const online=(await db.prepare('SELECT alias FROM visitors WHERE last_seen>=? ORDER BY last_seen DESC LIMIT 100').all(now-90000)).map(x=>x.alias);const all=(await db.prepare('SELECT alias FROM visitors ORDER BY first_seen DESC,alias LIMIT 50 OFFSET ?').all(offset)).map(x=>x.alias);return json(res,200,{total,active,online,all,offset,more:offset+all.length<total});}
@@ -42,6 +45,7 @@ if(req.method!=='POST')return json(res,404,{error:'not_found'});
 const origin=req.headers.origin;if(origin){try{if(new URL(origin).host!==req.headers.host)return json(res,403,{error:'origin'});}catch{return json(res,403,{error:'origin'});}}
 if(!allow('post:'+ip,180,60000))return json(res,429,{error:'rate_limit'});
 const b=await body(req);
+if(path==='/api/social')return social(req,res,b,ip);
 if(path==='/api/feedback'){if(!allow('feedback:'+ip,6,3600000))return json(res,429,{error:'rate_limit'});if(typeof b.message!=='string'||!['private','public'].includes(b.visibility)||b.consent!==true)return json(res,400,{error:'invalid_feedback'});const message=b.message.trim();if(message.length<10||message.length>800||/[\u0000-\u0008\u000b-\u001f\u007f]/.test(message))return json(res,400,{error:'invalid_feedback'});if(/https?:\/\/|www\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?\d[\s().-]*){9,}/i.test(message))return json(res,400,{error:'feedback_personal'});const id=randomBytes(12).toString('hex'),created=Date.now();let profile;try{profile=await aiProfile(b);}catch(e){if(e.message==='profile_required')return json(res,401,{error:'profile_required'});throw e;}if(b.nameConsent!==true)return json(res,400,{error:'invalid_feedback'});const profileId=profile.id;await db.prepare('INSERT INTO feedback(id,message,visibility,created_at,profile_id) VALUES(?,?,?,?,?)').run(id,message,b.visibility,created,profileId);console.info('ULUKENT_FEEDBACK_SAVED '+JSON.stringify({id,visibility:b.visibility,date:new Date(created).toISOString()}));return json(res,201,{ok:true,id,visibility:b.visibility});}
 
 if(path==='/api/presence'){if(typeof b.id!=='string'||!/^[a-f0-9-]{36}$/i.test(b.id))return json(res,400,{error:'invalid_id'});if(b.remove===true){(await db.prepare('DELETE FROM visitors WHERE id=?').run(b.id));return json(res,200,{ok:true});}const now=Date.now();const row=(await db.prepare('SELECT alias FROM visitors WHERE id=?').get(b.id));const alias=row?.alias||'U-'+randomBytes(5).toString('hex').toUpperCase();(await db.prepare('INSERT INTO visitors(id,alias,first_seen,last_seen,session_started) VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET session_started=CASE WHEN visitors.session_started IS NULL OR visitors.last_seen<excluded.last_seen-90000 THEN excluded.last_seen ELSE visitors.session_started END,last_seen=GREATEST(visitors.last_seen,excluded.last_seen)').run(b.id,alias,now,now,now));return json(res,200,{alias});}
