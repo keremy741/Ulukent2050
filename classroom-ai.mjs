@@ -2,7 +2,7 @@ const keys=['water','power','farm','nature','access','housing'];
 const mean=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10:null;
 export function classroomPayload(r){
  const players=[...r.players.values()].filter(p=>p.turn>0).sort((a,b)=>Number(a.alias.slice(2))-Number(b.alias.slice(2)));
- const data=players.map(p=>({id:p.alias,completed:p.turn===(r.hosted&&r.mode==='quick5'?5:20)&&!p.forfeited,rounds:p.turn,rank:p.cityRank??null,finalScore:p.score,history:(p.history||[]).map(x=>[x.turn,x.score,...x.values])}));
+ const data=players.map(p=>({id:p.alias,completed:p.turn===(r.hosted&&r.mode==='quick5'?5:r.hosted&&r.mode==='quick10'?10:20)&&!p.forfeited,rounds:p.turn,rank:p.cityRank??null,finalScore:p.score,history:(p.history||[]).map(x=>[x.turn,x.score,...x.values])}));
  const complete=data.filter(x=>x.completed);
  const series=Array.from({length:r.round},(_,i)=>{const rows=data.map(p=>p.history.find(x=>x[0]===i+1)).filter(Boolean);return [i+1,rows.length,...Array.from({length:7},(_,j)=>mean(rows.map(x=>x[j+1])))];});
  return {scenario:r.scenario,difficulty:r.difficulty,rounds:r.round,totalParticipants:r.players.size,completed:complete.length,unfinished:r.players.size-complete.length,meanFinalScore:mean(complete.map(p=>p.finalScore)),columns:['round','cityScore',...keys],aggregateColumns:['round','participants','cityScore',...keys],aggregate:series,players:data};

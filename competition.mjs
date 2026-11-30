@@ -12,9 +12,10 @@ export async function makeCompetition(db,allow,body,json){
  async function assignment(id){return await db.prepare('SELECT study_group,min_minutes FROM study_assignments WHERE profile_id=?').get(id)||{study_group:'unassigned',min_minutes:0};}
  // Reserve all historical names without modifying any existing profile or research result.
  await db.exec('CREATE TABLE IF NOT EXISTS player_name_claims(name_key TEXT PRIMARY KEY)');
- const existing=await db.prepare('SELECT name FROM player_profiles').all();
+ await db.exec('ALTER TABLE player_profiles ADD COLUMN IF NOT EXISTS disabled BOOLEAN NOT NULL DEFAULT false');
+ const existing=await db.prepare('SELECT name FROM player_profiles WHERE disabled=false').all();
  for(const name of new Set(existing.map(p=>normalizePlayerName(p.name))))await db.prepare('INSERT INTO player_name_claims(name_key) VALUES(?) ON CONFLICT DO NOTHING').run(name);
- async function profile(b){if(typeof b?.profileToken!=='string'||!/^[a-f0-9]{64}$/.test(b.profileToken))return null;return (await db.prepare('SELECT id,name FROM player_profiles WHERE token_hash=?').get(hash(b.profileToken)))||null;}
+ async function profile(b){if(typeof b?.profileToken!=='string'||!/^[a-f0-9]{64}$/.test(b.profileToken))return null;return (await db.prepare('SELECT id,name FROM player_profiles WHERE token_hash=? AND disabled=false').get(hash(b.profileToken)))||null;}
  async function researchFor(id,profileId){if(!uuid(id))return null;return (await db.prepare('SELECT r.id,r.created_at,r.pre,r.post,r.pre_answers,r.post_answers,r.scenario,r.difficulty,i.pre_raw,i.post_raw,i.study_group,i.min_minutes FROM research r JOIN research_identity i ON i.research_id=r.id WHERE r.id=? AND i.profile_id=?').get(id,profileId))||null;}
  async function handler(req,res,path,ip){
   if(!['/api/profile','/api/quiz','/api/research-v20'].includes(path))return false;
