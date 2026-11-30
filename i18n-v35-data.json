@@ -3662,5 +3662,1261 @@
     "Traduction du test…",
     "جارٍ ترجمة الاختبار…",
     "Перевод теста…"
+  ],
+  "What may happen to water networks with fast population growth?": [
+    "Əhali sürətlə artarsa su şəbəkəsində nə baş verə bilər?",
+    "¿Qué puede pasar en la red de agua si crece rápidamente la población?",
+    "Was kann bei schnellem Bevölkerungswachstum im Wassernetz passieren?",
+    "Que peut-il arriver au réseau d’eau si la population augmente rapidement ?",
+    "ماذا قد يحدث لشبكة المياه عند النمو السكاني السريع؟",
+    "Что может произойти с водопроводом при быстром росте населения?"
+  ],
+  "Demand falls": [
+    "Tələb azalır",
+    "Baja la demanda",
+    "Nachfrage sinkt",
+    "La demande diminue",
+    "ينخفض الطلب",
+    "Спрос снижается"
+  ],
+  "Capacity pressure rises": [
+    "Tutum təzyiqi artır",
+    "Aumenta la presión sobre la capacidad",
+    "Kapazitätsdruck steigt",
+    "La pression sur la capacité augmente",
+    "يزداد الضغط على السعة",
+    "Растёт нагрузка на мощности"
+  ],
+  "No effect": [
+    "Təsiri yoxdur",
+    "Sin efecto",
+    "Keine Auswirkung",
+    "Aucun effet",
+    "لا تأثير",
+    "Нет эффекта"
+  ],
+  "What risk rises when farmland is built over?": [
+    "Tarım torpağında tikinti hansı riski artırır?",
+    "¿Qué riesgo aumenta al construir sobre tierras agrícolas?",
+    "Welches Risiko steigt bei Bebauung von Ackerland?",
+    "Quel risque augmente quand on construit sur des terres agricoles ?",
+    "ما الخطر الذي يزداد عند البناء على الأراضي الزراعية؟",
+    "Какой риск растёт при застройке сельхозземель?"
+  ],
+  "More infiltration": [
+    "Daha çox sızma",
+    "Más infiltración",
+    "Mehr Versickerung",
+    "Plus d’infiltration",
+    "زيادة التسرب إلى التربة",
+    "Больше инфильтрации"
+  ],
+  "Less consumption": [
+    "Daha az istehlak",
+    "Menos consumo",
+    "Weniger Verbrauch",
+    "Moins de consommation",
+    "استهلاك أقل",
+    "Меньше потребления"
+  ],
+  "Loss of production": [
+    "İstehsal itkisi",
+    "Pérdida de producción",
+    "Produktionsverlust",
+    "Perte de production",
+    "فقدان الإنتاج",
+    "Потеря производства"
+  ],
+  "What does a rain garden support?": [
+    "Yağış bağı nəyi dəstəkləyir?",
+    "¿Qué favorece un jardín de lluvia?",
+    "Was fördert ein Regengarten?",
+    "Que favorise un jardin de pluie ?",
+    "ماذا تدعم حديقة المطر؟",
+    "Чему способствует дождевой сад?"
+  ],
+  "Infiltration": [
+    "Sızma",
+    "Infiltración",
+    "Versickerung",
+    "Infiltration",
+    "تسرب المياه إلى التربة",
+    "Инфильтрация"
+  ],
+  "Impermeability": [
+    "Su keçirməzlik",
+    "Impermeabilidad",
+    "Undurchlässigkeit",
+    "Imperméabilité",
+    "عدم النفاذية",
+    "Водонепроницаемость"
+  ],
+  "More traffic": [
+    "Daha çox trafik",
+    "Más tráfico",
+    "Mehr Verkehr",
+    "Plus de circulation",
+    "زيادة الازدحام",
+    "Больше трафика"
+  ],
+  "What is peak electricity load?": [
+    "Pik elektrik yükü nədir?",
+    "¿Qué es la demanda eléctrica máxima?",
+    "Was bedeutet elektrische Spitzenlast?",
+    "Qu’est-ce que la pointe de consommation électrique ?",
+    "ما المقصود بذروة الحمل الكهربائي؟",
+    "Что такое пиковая электрическая нагрузка?"
+  ],
+  "Annual rain": [
+    "İllik yağıntı",
+    "Lluvia anual",
+    "Jahresniederschlag",
+    "Pluie annuelle",
+    "الأمطار السنوية",
+    "Годовые осадки"
+  ],
+  "Highest instantaneous demand": [
+    "Ən yüksək ani tələb",
+    "Máxima demanda instantánea",
+    "Höchste momentane Nachfrage",
+    "Demande instantanée maximale",
+    "أعلى طلب لحظي",
+    "Максимальный мгновенный спрос"
+  ],
+  "Land size": [
+    "Torpaq sahəsi",
+    "Superficie del terreno",
+    "Flächengröße",
+    "Superficie du terrain",
+    "مساحة الأرض",
+    "Размер участка"
+  ],
+  "What can public transport reduce?": [
+    "İctimai nəqliyyat nəyi azalda bilər?",
+    "¿Qué puede reducir el transporte público?",
+    "Was kann öffentlicher Verkehr verringern?",
+    "Que peuvent réduire les transports publics ?",
+    "ما الذي يمكن للنقل العام تقليله؟",
+    "Что может уменьшить общественный транспорт?"
+  ],
+  "Crop yield": [
+    "Məhsul verimi",
+    "Rendimiento agrícola",
+    "Ernteertrag",
+    "Rendement agricole",
+    "غلة المحاصيل",
+    "Урожайность"
+  ],
+  "Water supply": [
+    "Su təchizatı",
+    "Suministro de agua",
+    "Wasserversorgung",
+    "Approvisionnement en eau",
+    "إمدادات المياه",
+    "Водоснабжение"
+  ],
+  "Private car dependency": [
+    "Şəxsi avtomobildən asılılıq",
+    "Dependencia del coche privado",
+    "Abhängigkeit vom Privatwagen",
+    "Dépendance à la voiture individuelle",
+    "الاعتماد على السيارات الخاصة",
+    "Зависимость от личных автомобилей"
+  ],
+  "How can balanced urban growth be supported?": [
+    "Balanslı şəhər böyüməsi necə dəstəklənə bilər?",
+    "¿Cómo favorecer un crecimiento urbano equilibrado?",
+    "Wie lässt sich ausgewogenes Stadtwachstum fördern?",
+    "Comment favoriser une croissance urbaine équilibrée ?",
+    "كيف يمكن دعم نمو حضري متوازن؟",
+    "Как поддержать сбалансированный рост города?"
+  ],
+  "Plan services together": [
+    "Xidmətləri birlikdə planla",
+    "Planificar los servicios conjuntamente",
+    "Dienste gemeinsam planen",
+    "Planifier les services ensemble",
+    "تخطيط الخدمات معًا",
+    "Планировать услуги совместно"
+  ],
+  "Build only homes": [
+    "Yalnız ev tik",
+    "Construir solo viviendas",
+    "Nur Wohnungen bauen",
+    "Construire uniquement des logements",
+    "بناء المساكن فقط",
+    "Строить только жильё"
+  ],
+  "Cancel maintenance": [
+    "Təmiri ləğv et",
+    "Cancelar mantenimiento",
+    "Wartung streichen",
+    "Annuler l’entretien",
+    "إلغاء الصيانة",
+    "Отменить обслуживание"
+  ],
+  "What information matters for landslide risk?": [
+    "Sürüşmə riski üçün hansı məlumat vacibdir?",
+    "¿Qué información importa para el riesgo de deslizamiento?",
+    "Welche Information ist für Erdrutschrisiken wichtig?",
+    "Quelle information compte pour le risque de glissement ?",
+    "ما المعلومات المهمة لتقييم خطر الانهيارات الأرضية؟",
+    "Какая информация важна для риска оползней?"
+  ],
+  "Building color": [
+    "Bina rəngi",
+    "Color del edificio",
+    "Gebäudefarbe",
+    "Couleur du bâtiment",
+    "لون المبنى",
+    "Цвет здания"
+  ],
+  "Street name": [
+    "Küçə adı",
+    "Nombre de la calle",
+    "Straßenname",
+    "Nom de la rue",
+    "اسم الشارع",
+    "Название улицы"
+  ],
+  "Slope and soil": [
+    "Meyil və torpaq",
+    "Pendiente y suelo",
+    "Hangneigung und Boden",
+    "Pente et sol",
+    "الانحدار والتربة",
+    "Уклон и грунт"
+  ],
+  "What does reducing water leakage support?": [
+    "Su sızmasını azaltmaq nəyi dəstəkləyir?",
+    "¿Qué favorece reducir las fugas de agua?",
+    "Was fördert die Verringerung von Wasserlecks?",
+    "Que favorise la réduction des fuites d’eau ?",
+    "ماذا يدعم الحد من تسرب المياه؟",
+    "Чему способствует сокращение утечек воды?"
+  ],
+  "More loss": [
+    "Daha çox itki",
+    "Más pérdidas",
+    "Mehr Verluste",
+    "Plus de pertes",
+    "زيادة الفاقد",
+    "Больше потерь"
+  ],
+  "Efficient resource use": [
+    "Resurslardan səmərəli istifadə",
+    "Uso eficiente de recursos",
+    "Effiziente Ressourcennutzung",
+    "Utilisation efficace des ressources",
+    "الاستخدام الكفء للموارد",
+    "Эффективное использование ресурсов"
+  ],
+  "More impermeability": [
+    "Daha çox su keçirməzlik",
+    "Más impermeabilidad",
+    "Mehr Undurchlässigkeit",
+    "Plus d’imperméabilité",
+    "زيادة عدم النفاذية",
+    "Больше непроницаемости"
+  ],
+  "What is a benefit of green space?": [
+    "Yaşıl sahənin faydası nədir?",
+    "¿Qué beneficio tiene un espacio verde?",
+    "Welchen Vorteil haben Grünflächen?",
+    "Quel avantage offre un espace vert ?",
+    "ما فائدة المساحات الخضراء؟",
+    "Какова польза зелёных зон?"
+  ],
+  "Can reduce heat island": [
+    "İstilik adasını azalda bilər",
+    "Puede reducir la isla de calor",
+    "Kann Wärmeinseln mindern",
+    "Peut atténuer l’îlot de chaleur",
+    "قد يخفف الجزيرة الحرارية",
+    "Может уменьшить эффект острова тепла"
+  ],
+  "Eliminates demand": [
+    "Tələbi tam yox edir",
+    "Elimina la demanda",
+    "Beseitigt die Nachfrage",
+    "Supprime la demande",
+    "يلغي الطلب",
+    "Устраняет спрос"
+  ],
+  "Prevents all disasters": [
+    "Bütün fəlakətləri önləyir",
+    "Evita todos los desastres",
+    "Verhindert alle Katastrophen",
+    "Prévient toutes les catastrophes",
+    "يمنع جميع الكوارث",
+    "Предотвращает все бедствия"
+  ],
+  "What do game scores represent?": [
+    "Oyun balları nəyi ifadə edir?",
+    "¿Qué representan las puntuaciones del juego?",
+    "Was stellen Spielpunkte dar?",
+    "Que représentent les scores du jeu ?",
+    "ماذا تمثل درجات اللعبة؟",
+    "Что представляют игровые баллы?"
+  ],
+  "Real measurements": [
+    "Real ölçmələr",
+    "Mediciones reales",
+    "Reale Messungen",
+    "Mesures réelles",
+    "قياسات حقيقية",
+    "Реальные измерения"
+  ],
+  "Educational model assumptions": [
+    "Təhsil modelinin fərziyyələri",
+    "Supuestos del modelo educativo",
+    "Annahmen des Bildungsmodells",
+    "Hypothèses du modèle éducatif",
+    "افتراضات النموذج التعليمي",
+    "Допущения учебной модели"
+  ],
+  "Certain future": [
+    "Qəti gələcək",
+    "Futuro seguro",
+    "Sichere Zukunft",
+    "Avenir certain",
+    "مستقبل مؤكد",
+    "Определённое будущее"
+  ],
+  "What should be checked if water use rises in a new district?": [
+    "Yeni məhəllədə su istifadəsi artırsa nə yoxlanmalıdır?",
+    "¿Qué revisar si aumenta el uso de agua en un barrio nuevo?",
+    "Was prüfen, wenn der Wasserverbrauch in einem neuen Viertel steigt?",
+    "Que vérifier si la consommation d’eau augmente dans un nouveau quartier ?",
+    "ما الذي يجب فحصه إذا زاد استهلاك المياه في حي جديد؟",
+    "Что проверить при росте водопотребления в новом районе?"
+  ],
+  "Building color only": [
+    "Yalnız bina rəngi",
+    "Solo el color del edificio",
+    "Nur Gebäudefarbe",
+    "Seulement la couleur du bâtiment",
+    "لون المبنى فقط",
+    "Только цвет здания"
+  ],
+  "Street names": [
+    "Küçə adları",
+    "Nombres de calles",
+    "Straßennamen",
+    "Noms des rues",
+    "أسماء الشوارع",
+    "Названия улиц"
+  ],
+  "Supply and network capacity": [
+    "Təchizat və şəbəkə tutumu",
+    "Suministro y capacidad de la red",
+    "Versorgung und Netzkapazität",
+    "Offre et capacité du réseau",
+    "الإمداد وسعة الشبكة",
+    "Снабжение и пропускная способность сети"
+  ],
+  "What may happen if fertile land is built over?": [
+    "Münbit torpaqda tikinti aparılsa nə ola bilər?",
+    "¿Qué puede pasar si se construye sobre suelo fértil?",
+    "Was kann bei Bebauung fruchtbaren Bodens passieren?",
+    "Que peut-il arriver si on construit sur des terres fertiles ?",
+    "ماذا قد يحدث عند البناء على أرض خصبة؟",
+    "Что может произойти при застройке плодородных земель?"
+  ],
+  "Farmland declines": [
+    "Tarım sahəsi azalır",
+    "Disminuyen las tierras agrícolas",
+    "Ackerland nimmt ab",
+    "Les terres agricoles diminuent",
+    "تتقلص الأراضي الزراعية",
+    "Сельхозугодья сокращаются"
+  ],
+  "Farming always increases": [
+    "Tarım həmişə artır",
+    "La agricultura siempre aumenta",
+    "Landwirtschaft wächst immer",
+    "L’agriculture augmente toujours",
+    "تزداد الزراعة دائمًا",
+    "Сельское хозяйство всегда растёт"
+  ],
+  "What may permeable pavement do during rain?": [
+    "Keçirici səki yağışda nə edə bilər?",
+    "¿Qué puede hacer un pavimento permeable cuando llueve?",
+    "Was kann durchlässiger Belag bei Regen bewirken?",
+    "Que peut faire un revêtement perméable sous la pluie ?",
+    "ماذا يمكن أن يفعل الرصف النفاذ أثناء المطر؟",
+    "Что может делать водопроницаемое покрытие во время дождя?"
+  ],
+  "Always increases runoff": [
+    "Axını həmişə artırır",
+    "Siempre aumenta la escorrentía",
+    "Erhöht immer den Abfluss",
+    "Augmente toujours le ruissellement",
+    "يزيد الجريان السطحي دائمًا",
+    "Всегда увеличивает сток"
+  ],
+  "Supports infiltration": [
+    "Sızmanı dəstəkləyir",
+    "Favorece la infiltración",
+    "Fördert Versickerung",
+    "Favorise l’infiltration",
+    "يدعم تسرب الماء إلى التربة",
+    "Способствует инфильтрации"
+  ],
+  "Generates power": [
+    "Elektrik istehsal edir",
+    "Genera electricidad",
+    "Erzeugt Strom",
+    "Produit de l’électricité",
+    "يولد الكهرباء",
+    "Вырабатывает электричество"
+  ],
+  "What may happen with more AC use on hot days?": [
+    "İsti günlərdə kondisioner istifadəsi artarsa nə ola bilər?",
+    "¿Qué puede pasar si se usa más aire acondicionado en días calurosos?",
+    "Was kann bei mehr Klimaanlagennutzung an heißen Tagen passieren?",
+    "Que peut-il arriver si la climatisation augmente les jours chauds ?",
+    "ماذا قد يحدث مع زيادة استخدام المكيفات في الأيام الحارة؟",
+    "Что может произойти при росте использования кондиционеров в жару?"
+  ],
+  "Water definitely increases": [
+    "Su mütləq artır",
+    "El agua aumenta seguro",
+    "Wasser nimmt sicher zu",
+    "L’eau augmente certainement",
+    "تزداد المياه حتمًا",
+    "Вода обязательно увеличивается"
+  ],
+  "Demand disappears": [
+    "Tələb yox olur",
+    "Desaparece la demanda",
+    "Nachfrage verschwindet",
+    "La demande disparaît",
+    "يختفي الطلب",
+    "Спрос исчезает"
+  ],
+  "Peak power load may rise": [
+    "Pik elektrik yükü arta bilər",
+    "Puede subir la demanda eléctrica máxima",
+    "Spitzenlast kann steigen",
+    "La pointe électrique peut augmenter",
+    "قد يرتفع حمل الكهرباء الأقصى",
+    "Пиковая нагрузка может вырасти"
+  ],
+  "What goal can a bus line support?": [
+    "Avtobus xətti hansı məqsədi dəstəkləyə bilər?",
+    "¿Qué objetivo puede favorecer una línea de autobús?",
+    "Welches Ziel kann eine Buslinie fördern?",
+    "Quel objectif peut favoriser une ligne de bus ?",
+    "ما الهدف الذي قد يدعمه خط حافلات؟",
+    "Какую цель может поддержать автобусный маршрут?"
+  ],
+  "More car dependency": [
+    "Daha çox avtomobil asılılığı",
+    "Más dependencia del coche",
+    "Mehr Autoabhängigkeit",
+    "Plus de dépendance à la voiture",
+    "زيادة الاعتماد على السيارات",
+    "Больше зависимости от машин"
+  ],
+  "Accessibility": [
+    "Əlçatanlıq",
+    "Accesibilidad",
+    "Erreichbarkeit",
+    "Accessibilité",
+    "إمكانية الوصول",
+    "Доступность"
+  ],
+  "Mandatory farmland loss": [
+    "Məcburi tarım torpağı itkisi",
+    "Pérdida obligatoria de suelo agrícola",
+    "Zwingender Ackerlandverlust",
+    "Perte obligatoire de terres agricoles",
+    "فقدان إلزامي للأراضي الزراعية",
+    "Обязательная потеря сельхозземель"
+  ],
+  "What should accompany planned housing growth?": [
+    "Planlı mənzil artımı ilə yanaşı nə edilməlidir?",
+    "¿Qué debe acompañar el crecimiento planificado de viviendas?",
+    "Was sollte geplanten Wohnungsbau begleiten?",
+    "Qu’est-ce qui doit accompagner la croissance planifiée des logements ?",
+    "ما الذي ينبغي أن يصاحب نمو الإسكان المخطط؟",
+    "Что должно сопровождать плановый рост жилья?"
+  ],
+  "Consider infrastructure and environment together": [
+    "İnfrastruktur və ətraf mühiti birlikdə qiymətləndir",
+    "Considerar conjuntamente infraestructura y medio ambiente",
+    "Infrastruktur und Umwelt gemeinsam betrachten",
+    "Considérer ensemble infrastructures et environnement",
+    "دراسة البنية التحتية والبيئة معًا",
+    "Оценивать инфраструктуру и среду вместе"
+  ],
+  "Count buildings only": [
+    "Yalnız binaları say",
+    "Contar solo edificios",
+    "Nur Gebäude zählen",
+    "Compter uniquement les bâtiments",
+    "عد المباني فقط",
+    "Считать только здания"
+  ],
+  "Remove maintenance": [
+    "Təmiri dayandır",
+    "Eliminar mantenimiento",
+    "Wartung einstellen",
+    "Supprimer l’entretien",
+    "إلغاء الصيانة",
+    "Прекратить обслуживание"
+  ],
+  "What is needed for safe construction on slopes?": [
+    "Meyilli ərazidə təhlükəsiz tikinti üçün nə lazımdır?",
+    "¿Qué se necesita para construir con seguridad en pendientes?",
+    "Was ist für sicheres Bauen am Hang nötig?",
+    "Que faut-il pour construire en sécurité sur une pente ?",
+    "ما المطلوب للبناء الآمن على المنحدرات؟",
+    "Что нужно для безопасного строительства на склонах?"
+  ],
+  "Advertising only": [
+    "Yalnız reklam",
+    "Solo publicidad",
+    "Nur Werbung",
+    "Publicité uniquement",
+    "الإعلان فقط",
+    "Только реклама"
+  ],
+  "Geotechnical and drainage assessment": [
+    "Geotexniki və drenaj qiymətləndirməsi",
+    "Evaluación geotécnica y de drenaje",
+    "Geotechnische und Entwässerungsprüfung",
+    "Étude géotechnique et du drainage",
+    "تقييم جيوتقني وتقييم الصرف",
+    "Геотехническая оценка и дренаж"
+  ],
+  "Asphalt color only": [
+    "Yalnız asfalt rəngi",
+    "Solo el color del asfalto",
+    "Nur Asphaltfarbe",
+    "Seulement la couleur de l’asphalte",
+    "لون الأسفلت فقط",
+    "Только цвет асфальта"
+  ],
+  "What is a possible benefit of repairing a leaking pipe?": [
+    "Sızan borunu təmir etməyin mümkün faydası nədir?",
+    "¿Qué beneficio puede tener reparar una tubería con fugas?",
+    "Welchen möglichen Vorteil hat die Reparatur eines undichten Rohrs?",
+    "Quel bénéfice peut apporter la réparation d’une conduite qui fuit ?",
+    "ما الفائدة المحتملة لإصلاح أنبوب يتسرب منه الماء؟",
+    "Какова возможная польза ремонта протекающей трубы?"
+  ],
+  "Increases losses": [
+    "İtkiləri artırır",
+    "Aumenta las pérdidas",
+    "Erhöht Verluste",
+    "Augmente les pertes",
+    "يزيد الفاقد",
+    "Увеличивает потери"
+  ],
+  "Removes all water": [
+    "Bütün suyu yox edir",
+    "Elimina toda el agua",
+    "Entfernt alles Wasser",
+    "Supprime toute l’eau",
+    "يزيل كل المياه",
+    "Удаляет всю воду"
+  ],
+  "Reduces water loss": [
+    "Su itkisini azaldır",
+    "Reduce las pérdidas de agua",
+    "Verringert Wasserverlust",
+    "Réduit les pertes d’eau",
+    "يقلل فاقد المياه",
+    "Сокращает потери воды"
+  ],
+  "What may parks provide on hot days?": [
+    "Parklar isti günlərdə nə verə bilər?",
+    "¿Qué pueden aportar los parques en días calurosos?",
+    "Was können Parks an heißen Tagen bieten?",
+    "Que peuvent offrir les parcs par temps chaud ?",
+    "ماذا قد توفر الحدائق في الأيام الحارة؟",
+    "Что могут дать парки в жаркие дни?"
+  ],
+  "Guaranteed disaster prevention": [
+    "Fəlakətlərin qəti qarşısının alınması",
+    "Prevención garantizada de desastres",
+    "Garantierte Katastrophenvermeidung",
+    "Prévention garantie des catastrophes",
+    "منع الكوارث بشكل مضمون",
+    "Гарантированное предотвращение бедствий"
+  ],
+  "Shade and cooling": [
+    "Kölgə və sərinlik",
+    "Sombra y frescor",
+    "Schatten und Kühlung",
+    "Ombre et fraîcheur",
+    "الظل والتبريد",
+    "Тень и прохлада"
+  ],
+  "More concrete": [
+    "Daha çox beton",
+    "Más hormigón",
+    "Mehr Beton",
+    "Plus de béton",
+    "مزيد من الخرسانة",
+    "Больше бетона"
+  ],
+  "How should simulation results be interpreted?": [
+    "Simulyasiya nəticələri necə şərh edilməlidir?",
+    "¿Cómo interpretar los resultados de simulación?",
+    "Wie sind Simulationsergebnisse zu interpretieren?",
+    "Comment interpréter les résultats de la simulation ?",
+    "كيف ينبغي تفسير نتائج المحاكاة؟",
+    "Как интерпретировать результаты симуляции?"
+  ],
+  "Model assumption; requires field validation": [
+    "Model fərziyyəsi; sahə məlumatı ilə yoxlanmalıdır",
+    "Supuesto del modelo; requiere validación de campo",
+    "Modellannahme; muss vor Ort validiert werden",
+    "Hypothèse du modèle ; validation sur le terrain nécessaire",
+    "افتراض نموذجي؛ يحتاج تحققًا ميدانيًا",
+    "Допущение модели; нужна проверка на местности"
+  ],
+  "Exact population forecast": [
+    "Dəqiq əhali proqnozu",
+    "Pronóstico exacto de población",
+    "Exakte Bevölkerungsprognose",
+    "Prévision démographique exacte",
+    "توقع سكاني دقيق",
+    "Точный прогноз населения"
+  ],
+  "Official measurement": [
+    "Rəsmi ölçmə",
+    "Medición oficial",
+    "Amtliche Messung",
+    "Mesure officielle",
+    "قياس رسمي",
+    "Официальное измерение"
+  ],
+  "When 500 new homes open, what is the first water-service step?": [
+    "500 yeni mənzil açıldıqda su xidməti üçün ilk addım nədir?",
+    "Al abrir 500 viviendas nuevas, ¿qué hacer primero con el agua?",
+    "Was ist bei 500 neuen Wohnungen der erste Schritt für die Wasserversorgung?",
+    "À l’ouverture de 500 nouveaux logements, quelle est la première étape pour l’eau ?",
+    "عند افتتاح 500 مسكن جديد، ما الخطوة الأولى لخدمة المياه؟",
+    "При вводе 500 новых домов каков первый шаг для водоснабжения?"
+  ],
+  "Assess demand and network": [
+    "Tələb və şəbəkəni qiymətləndir",
+    "Evaluar demanda y red",
+    "Bedarf und Netz prüfen",
+    "Évaluer la demande et le réseau",
+    "تقييم الطلب والشبكة",
+    "Оценить спрос и сеть"
+  ],
+  "Only install park signs": [
+    "Yalnız park lövhələri quraşdır",
+    "Solo instalar carteles de parque",
+    "Nur Parkschilder aufstellen",
+    "Installer uniquement des panneaux de parc",
+    "تركيب لافتات الحدائق فقط",
+    "Только установить парковые указатели"
+  ],
+  "Shrink pipes without planning": [
+    "Boruları plansız kiçilt",
+    "Reducir tuberías sin planificación",
+    "Rohre ohne Planung verkleinern",
+    "Réduire les conduites sans planification",
+    "تصغير الأنابيب بلا تخطيط",
+    "Уменьшить трубы без плана"
+  ],
+  "What urban function is supported by preserving farmland?": [
+    "Tarım torpağını qorumaq hansı şəhər funksiyasını dəstəkləyir?",
+    "¿Qué función urbana favorece conservar tierras agrícolas?",
+    "Welche Stadtfunktion fördert der Erhalt von Ackerland?",
+    "Quelle fonction urbaine est soutenue par la préservation des terres agricoles ?",
+    "ما الوظيفة الحضرية التي يدعمها الحفاظ على الأراضي الزراعية؟",
+    "Какую функцию города поддерживает сохранение сельхозземель?"
+  ],
+  "Mandatory construction growth": [
+    "Məcburi tikinti artımı",
+    "Crecimiento obligatorio de construcción",
+    "Zwingendes Bauwachstum",
+    "Croissance obligatoire des constructions",
+    "زيادة البناء بشكل إلزامي",
+    "Обязательный рост строительства"
+  ],
+  "Local food production": [
+    "Yerli qida istehsalı",
+    "Producción local de alimentos",
+    "Lokale Lebensmittelproduktion",
+    "Production alimentaire locale",
+    "إنتاج الغذاء المحلي",
+    "Местное производство продовольствия"
+  ],
+  "Rain definitely stops": [
+    "Yağış mütləq dayanır",
+    "La lluvia se detiene seguro",
+    "Regen hört sicher auf",
+    "La pluie cesse certainement",
+    "يتوقف المطر حتمًا",
+    "Дождь обязательно прекращается"
+  ],
+  "What may happen to rainwater when concrete surfaces expand?": [
+    "Beton səthlər artdıqda yağış suyuna nə ola bilər?",
+    "¿Qué puede pasar al agua de lluvia al aumentar las superficies de hormigón?",
+    "Was kann mit Regenwasser bei mehr Betonflächen passieren?",
+    "Que peut-il arriver à l’eau de pluie quand les surfaces bétonnées augmentent ?",
+    "ماذا قد يحدث لمياه الأمطار عند توسع الأسطح الخرسانية؟",
+    "Что может происходить с дождевой водой при увеличении бетонных поверхностей?"
+  ],
+  "Infiltration always increases": [
+    "Sızma həmişə artır",
+    "La infiltración siempre aumenta",
+    "Versickerung steigt immer",
+    "L’infiltration augmente toujours",
+    "يزداد التسرب إلى التربة دائمًا",
+    "Инфильтрация всегда растёт"
+  ],
+  "All water evaporates": [
+    "Bütün su buxarlanır",
+    "Toda el agua se evapora",
+    "Alles Wasser verdunstet",
+    "Toute l’eau s’évapore",
+    "يتبخر كل الماء",
+    "Вся вода испаряется"
+  ],
+  "Runoff may increase": [
+    "Səth axını arta bilər",
+    "Puede aumentar la escorrentía",
+    "Oberflächenabfluss kann steigen",
+    "Le ruissellement peut augmenter",
+    "قد يزداد الجريان السطحي",
+    "Поверхностный сток может вырасти"
+  ],
+  "What may be stressed if many devices operate at once?": [
+    "Çox cihaz eyni vaxtda işləsə nə yüklənə bilər?",
+    "¿Qué puede sufrir sobrecarga si funcionan muchos dispositivos a la vez?",
+    "Was kann belastet werden, wenn viele Geräte gleichzeitig laufen?",
+    "Qu’est-ce qui peut être surchargé si de nombreux appareils fonctionnent ensemble ?",
+    "ما الذي قد يتعرض للضغط إذا عملت أجهزة كثيرة في الوقت نفسه؟",
+    "Что может испытывать нагрузку при одновременной работе многих устройств?"
+  ],
+  "Power grid": [
+    "Elektrik şəbəkəsi",
+    "Red eléctrica",
+    "Stromnetz",
+    "Réseau électrique",
+    "شبكة الكهرباء",
+    "Электросеть"
+  ],
+  "Field boundary": [
+    "Tarla sərhədi",
+    "Límite del campo",
+    "Feldgrenze",
+    "Limite du champ",
+    "حدود الحقل",
+    "Граница поля"
+  ],
+  "Bus stop color": [
+    "Avtobus dayanacağının rəngi",
+    "Color de la parada de autobús",
+    "Farbe der Bushaltestelle",
+    "Couleur de l’arrêt de bus",
+    "لون موقف الحافلات",
+    "Цвет автобусной остановки"
+  ],
+  "What can a reliable bus link to a remote neighborhood improve?": [
+    "Uzaq məhəlləyə etibarlı avtobus xətti nəyi yaxşılaşdıra bilər?",
+    "¿Qué puede mejorar una línea fiable de autobús hacia un barrio lejano?",
+    "Was kann eine zuverlässige Busverbindung zu einem entfernten Viertel verbessern?",
+    "Que peut améliorer une liaison de bus fiable vers un quartier éloigné ?",
+    "ما الذي قد يحسنه خط حافلات موثوق إلى حي بعيد؟",
+    "Что может улучшить надёжный автобусный маршрут в отдалённый район?"
+  ],
+  "Definitely prevents landslides": [
+    "Sürüşməni mütləq önləyir",
+    "Evita seguro los deslizamientos",
+    "Verhindert Erdrutsche sicher",
+    "Prévient sûrement les glissements",
+    "يمنع الانهيارات الأرضية حتمًا",
+    "Гарантированно предотвращает оползни"
+  ],
+  "Access to services": [
+    "Xidmətlərə çıxış",
+    "Acceso a servicios",
+    "Zugang zu Diensten",
+    "Accès aux services",
+    "الوصول إلى الخدمات",
+    "Доступ к услугам"
+  ],
+  "Makes soil loss mandatory": [
+    "Torpaq itkisini məcburi edir",
+    "Obliga a perder suelo",
+    "Erzwingt Bodenverlust",
+    "Impose la perte de sol",
+    "يفرض فقدان التربة",
+    "Делает потерю почвы обязательной"
+  ],
+  "Which decision supports sustainable population growth?": [
+    "Hansı qərar dayanıqlı əhali artımını dəstəkləyir?",
+    "¿Qué decisión favorece un crecimiento demográfico sostenible?",
+    "Welche Entscheidung fördert nachhaltiges Bevölkerungswachstum?",
+    "Quelle décision favorise une croissance démographique durable ?",
+    "أي قرار يدعم نموًا سكانيًا مستدامًا؟",
+    "Какое решение поддерживает устойчивый рост населения?"
+  ],
+  "Plan for one sector only": [
+    "Yalnız bir sahəni planla",
+    "Planificar un solo sector",
+    "Nur einen Sektor planen",
+    "Planifier un seul secteur",
+    "تخطيط قطاع واحد فقط",
+    "Планировать только один сектор"
+  ],
+  "Stop infrastructure maintenance": [
+    "İnfrastruktur təmirini dayandır",
+    "Detener mantenimiento de infraestructura",
+    "Infrastrukturwartung einstellen",
+    "Arrêter l’entretien des infrastructures",
+    "إيقاف صيانة البنية التحتية",
+    "Прекратить обслуживание инфраструктуры"
+  ],
+  "Plan housing and services together": [
+    "Mənzil və xidmətləri birlikdə planla",
+    "Planificar vivienda y servicios juntos",
+    "Wohnraum und Dienste gemeinsam planen",
+    "Planifier logements et services ensemble",
+    "تخطيط الإسكان والخدمات معًا",
+    "Планировать жильё и услуги совместно"
+  ],
+  "What should be done if cracks appear on a slope after rain?": [
+    "Yağışdan sonra yamacda çatlar yaranarsa nə edilməlidir?",
+    "¿Qué hacer si aparecen grietas en una pendiente tras la lluvia?",
+    "Was tun, wenn nach Regen Risse am Hang auftreten?",
+    "Que faire si des fissures apparaissent sur une pente après la pluie ?",
+    "ماذا ينبغي فعله إذا ظهرت تشققات على منحدر بعد المطر؟",
+    "Что делать, если после дождя на склоне появились трещины?"
+  ],
+  "Request expert ground assessment": [
+    "Mütəxəssis torpaq qiymətləndirməsi istə",
+    "Solicitar una evaluación experta del terreno",
+    "Fachkundige Bodenprüfung anfordern",
+    "Demander une étude du sol par un expert",
+    "طلب تقييم التربة من خبير",
+    "Запросить экспертную оценку грунта"
+  ],
+  "Change colors": [
+    "Rəngləri dəyiş",
+    "Cambiar colores",
+    "Farben ändern",
+    "Changer les couleurs",
+    "تغيير الألوان",
+    "Изменить цвета"
+  ],
+  "Ignore the risk": [
+    "Riski gözardı et",
+    "Ignorar el riesgo",
+    "Risiko ignorieren",
+    "Ignorer le risque",
+    "تجاهل الخطر",
+    "Игнорировать риск"
+  ],
+  "What is appropriate if network pressure drops and pipes fail?": [
+    "Şəbəkə təzyiqi düşür və borular xarab olursa nə etmək uyğundur?",
+    "¿Qué hacer si baja la presión de la red y fallan las tuberías?",
+    "Was ist sinnvoll, wenn der Netzdruck sinkt und Rohre ausfallen?",
+    "Que faire si la pression du réseau baisse et que des conduites lâchent ?",
+    "ما الإجراء المناسب إذا انخفض ضغط الشبكة وتعطلت الأنابيب؟",
+    "Что делать при падении давления сети и повреждении труб?"
+  ],
+  "Increase leakage": [
+    "Sızmanı artır",
+    "Aumentar las fugas",
+    "Leckagen erhöhen",
+    "Augmenter les fuites",
+    "زيادة التسرب",
+    "Увеличить утечки"
+  ],
+  "Leak detection and maintenance": [
+    "Sızma aşkarlanması və təmir",
+    "Detección de fugas y mantenimiento",
+    "Lecksuche und Wartung",
+    "Détection des fuites et entretien",
+    "كشف التسرب والصيانة",
+    "Поиск утечек и обслуживание"
+  ],
+  "Only encourage consumption": [
+    "Yalnız istehlakı təşviq et",
+    "Fomentar solo el consumo",
+    "Nur Verbrauch fördern",
+    "Encourager uniquement la consommation",
+    "تشجيع الاستهلاك فقط",
+    "Поощрять только потребление"
+  ],
+  "What summer benefit can tree shade provide?": [
+    "Ağac kölgəsi yayda nə fayda verə bilər?",
+    "¿Qué beneficio puede aportar la sombra de árboles en verano?",
+    "Welchen Nutzen kann Baumschatten im Sommer bieten?",
+    "Quel bénéfice l’ombre des arbres peut-elle apporter en été ?",
+    "ما الفائدة التي قد يوفرها ظل الأشجار صيفًا؟",
+    "Какую пользу может приносить тень деревьев летом?"
+  ],
+  "Meets all power needs": [
+    "Bütün elektrik tələbatını qarşılayır",
+    "Cubre toda la demanda eléctrica",
+    "Deckt den gesamten Strombedarf",
+    "Couvre tous les besoins électriques",
+    "يلبي كل احتياجات الكهرباء",
+    "Покрывает всю потребность в электричестве"
+  ],
+  "Cooling in pedestrian areas": [
+    "Piyada sahələrində sərinlik",
+    "Frescor en zonas peatonales",
+    "Kühlung in Fußgängerbereichen",
+    "Rafraîchissement des zones piétonnes",
+    "تبريد مناطق المشاة",
+    "Охлаждение пешеходных зон"
+  ],
+  "If a game water score is 70, how should it be used?": [
+    "Oyunda su balı 70-dirsə bu rəqəm necə istifadə edilməlidir?",
+    "Si la puntuación de agua es 70, ¿cómo debe usarse?",
+    "Wie soll ein Wasserwert von 70 im Spiel genutzt werden?",
+    "Si le score d’eau du jeu est de 70, comment l’utiliser ?",
+    "إذا كانت درجة المياه في اللعبة 70، كيف ينبغي استخدامها؟",
+    "Если балл воды в игре равен 70, как его использовать?"
+  ],
+  "As a simulated model index": [
+    "Simulyasiya modeli indeksi kimi",
+    "Como índice del modelo simulado",
+    "Als simulierter Modellindex",
+    "Comme indice du modèle simulé",
+    "كمؤشر في نموذج المحاكاة",
+    "Как индекс имитационной модели"
+  ],
+  "As an official measurement": [
+    "Rəsmi ölçmə kimi",
+    "Como medición oficial",
+    "Als amtliche Messung",
+    "Comme mesure officielle",
+    "كقياس رسمي",
+    "Как официальное измерение"
+  ],
+  "As a certain forecast": [
+    "Qəti proqnoz kimi",
+    "Como pronóstico seguro",
+    "Als sichere Prognose",
+    "Comme prévision certaine",
+    "كتوقع مؤكد",
+    "Как точный прогноз"
+  ],
+  "What is needed before planning housing in a high-water-demand area?": [
+    "Su tələbi yüksək olan ərazidə mənzil planlamadan əvvəl nə lazımdır?",
+    "¿Qué se necesita antes de planificar viviendas en una zona con alta demanda de agua?",
+    "Was braucht es vor Wohnungsplanung in einem Gebiet mit hohem Wasserbedarf?",
+    "Que faut-il avant de planifier des logements dans une zone à forte demande d’eau ?",
+    "ما المطلوب قبل تخطيط الإسكان في منطقة ذات طلب مرتفع على المياه؟",
+    "Что нужно до планирования жилья в районе с высоким спросом на воду?"
+  ],
+  "Only the number of floors": [
+    "Yalnız mərtəbə sayı",
+    "Solo el número de plantas",
+    "Nur die Geschosszahl",
+    "Seulement le nombre d’étages",
+    "عدد الطوابق فقط",
+    "Только число этажей"
+  ],
+  "Supply, demand and capacity analysis": [
+    "Təchizat, tələb və tutum analizi",
+    "Análisis de oferta, demanda y capacidad",
+    "Analyse von Angebot, Bedarf und Kapazität",
+    "Analyse de l’offre, de la demande et de la capacité",
+    "تحليل العرض والطلب والسعة",
+    "Анализ предложения, спроса и мощности"
+  ],
+  "Ignore demand": [
+    "Tələbi gözardı et",
+    "Ignorar la demanda",
+    "Bedarf ignorieren",
+    "Ignorer la demande",
+    "تجاهل الطلب",
+    "Игнорировать спрос"
+  ],
+  "What is a possible effect of building a mall on farmland?": [
+    "Tarım torpağında ticarət mərkəzi tikməyin mümkün təsiri nədir?",
+    "¿Qué efecto puede tener construir un centro comercial sobre tierras agrícolas?",
+    "Welche mögliche Folge hat ein Einkaufszentrum auf Ackerland?",
+    "Quel effet possible aurait un centre commercial construit sur des terres agricoles ?",
+    "ما الأثر المحتمل لبناء مركز تسوق على أرض زراعية؟",
+    "Каков возможный эффект строительства торгового центра на сельхозземле?"
+  ],
+  "Production land may decline": [
+    "İstehsal sahəsi azala bilər",
+    "Puede disminuir la superficie productiva",
+    "Produktionsfläche kann sinken",
+    "La surface de production peut diminuer",
+    "قد تتقلص مساحة الإنتاج",
+    "Производственные земли могут сократиться"
+  ],
+  "Soil fertility always rises": [
+    "Torpaq münbitliyi həmişə artır",
+    "La fertilidad del suelo siempre aumenta",
+    "Bodenfruchtbarkeit steigt immer",
+    "La fertilité du sol augmente toujours",
+    "تزداد خصوبة التربة دائمًا",
+    "Плодородие почвы всегда растёт"
+  ],
+  "Water use definitely ends": [
+    "Su istifadəsi mütləq bitir",
+    "El uso de agua termina seguro",
+    "Wasserverbrauch endet sicher",
+    "La consommation d’eau cesse certainement",
+    "ينتهي استخدام المياه حتمًا",
+    "Водопотребление обязательно прекращается"
+  ],
+  "Why are permeable surfaces useful for rainwater?": [
+    "Keçirici səthlər yağış suyu üçün niyə faydalıdır?",
+    "¿Por qué son útiles las superficies permeables para el agua de lluvia?",
+    "Warum sind durchlässige Flächen für Regenwasser nützlich?",
+    "Pourquoi les surfaces perméables sont-elles utiles pour l’eau de pluie ?",
+    "لماذا تفيد الأسطح النفاذة في إدارة مياه الأمطار؟",
+    "Почему водопроницаемые поверхности полезны для дождевой воды?"
+  ],
+  "They generate electricity": [
+    "Elektrik istehsal edirlər",
+    "Generan electricidad",
+    "Sie erzeugen Strom",
+    "Elles produisent de l’électricité",
+    "تولد الكهرباء",
+    "Они вырабатывают электричество"
+  ],
+  "They prevent all floods": [
+    "Bütün selləri önləyirlər",
+    "Evitan todas las inundaciones",
+    "Sie verhindern alle Überschwemmungen",
+    "Elles préviennent toutes les inondations",
+    "تمنع جميع الفيضانات",
+    "Они предотвращают все наводнения"
+  ],
+  "They can promote infiltration and reduce runoff": [
+    "Sızmanı dəstəkləyib axını azalda bilərlər",
+    "Pueden favorecer infiltración y reducir escorrentía",
+    "Sie können Versickerung fördern und Abfluss mindern",
+    "Elles peuvent favoriser l’infiltration et réduire le ruissellement",
+    "قد تعزز التسرب وتقلل الجريان السطحي",
+    "Могут улучшить инфильтрацию и уменьшить сток"
+  ],
+  "What should be assessed if high electricity demand repeats?": [
+    "Yüksək elektrik tələbi təkrarlanırsa nə qiymətləndirilməlidir?",
+    "¿Qué evaluar si se repite una alta demanda eléctrica?",
+    "Was prüfen, wenn hoher Strombedarf wiederholt auftritt?",
+    "Que faut-il évaluer si une forte demande électrique se répète ?",
+    "ما الذي ينبغي تقييمه إذا تكرر ارتفاع الطلب الكهربائي؟",
+    "Что оценить при регулярно повторяющемся высоком спросе на электроэнергию?"
+  ],
+  "Peak hours and grid capacity": [
+    "Pik saatlar və şəbəkə tutumu",
+    "Horas punta y capacidad de red",
+    "Spitzenzeiten und Netzkapazität",
+    "Heures de pointe et capacité du réseau",
+    "ساعات الذروة وسعة الشبكة",
+    "Часы пик и мощность сети"
+  ],
+  "Only street names": [
+    "Yalnız küçə adları",
+    "Solo nombres de calles",
+    "Nur Straßennamen",
+    "Uniquement les noms des rues",
+    "أسماء الشوارع فقط",
+    "Только названия улиц"
+  ],
+  "Crop colors": [
+    "Məhsul rəngləri",
+    "Colores de cultivos",
+    "Farben der Nutzpflanzen",
+    "Couleurs des cultures",
+    "ألوان المحاصيل",
+    "Цвета сельхозкультур"
+  ],
+  "Which goal can a transport interchange support?": [
+    "Nəqliyyat aktarma mərkəzi hansı məqsədi dəstəkləyə bilər?",
+    "¿Qué objetivo puede apoyar un intercambiador de transporte?",
+    "Welches Ziel kann ein Verkehrsknoten unterstützen?",
+    "Quel objectif peut soutenir un pôle d’échanges ?",
+    "ما الهدف الذي يمكن أن يدعمه مركز تبديل وسائل النقل؟",
+    "Какую цель может поддерживать пересадочный транспортный узел?"
+  ],
+  "Ending water supply": [
+    "Su təchizatını bitirmək",
+    "Terminar el suministro de agua",
+    "Wasserversorgung beenden",
+    "Mettre fin à l’approvisionnement en eau",
+    "إنهاء إمدادات المياه",
+    "Прекращение водоснабжения"
+  ],
+  "Reducing reliance on private cars": [
+    "Şəxsi avtomobildən asılılığı azaltmaq",
+    "Reducir dependencia del coche privado",
+    "Abhängigkeit vom Privatwagen senken",
+    "Réduire la dépendance à la voiture individuelle",
+    "تقليل الاعتماد على السيارات الخاصة",
+    "Снижение зависимости от личных автомобилей"
+  ],
+  "Preventing all disasters": [
+    "Bütün fəlakətləri önləmək",
+    "Prevenir todos los desastres",
+    "Alle Katastrophen verhindern",
+    "Prévenir toutes les catastrophes",
+    "منع جميع الكوارث",
+    "Предотвращение всех бедствий"
+  ],
+  "Which approach is more balanced when new housing and budgets are limited?": [
+    "Yeni mənzil və büdcə məhdud olduqda hansı yanaşma daha balanslıdır?",
+    "¿Qué enfoque es más equilibrado cuando las nuevas viviendas y los presupuestos son limitados?",
+    "Welcher Ansatz ist bei begrenztem Wohnungsbau und Budget ausgewogener?",
+    "Quelle approche est plus équilibrée quand les nouveaux logements et les budgets sont limités ?",
+    "أي نهج أكثر توازنًا عندما يكون الإسكان الجديد والميزانيات محدودين؟",
+    "Какой подход более сбалансирован при ограниченных новых объёмах жилья и бюджетах?"
+  ],
+  "Only one sector grows": [
+    "Yalnız bir sahə böyüyür",
+    "Solo crece un sector",
+    "Nur ein Sektor wächst",
+    "Un seul secteur se développe",
+    "ينمو قطاع واحد فقط",
+    "Растёт только один сектор"
+  ],
+  "Remove all maintenance spending": [
+    "Bütün təmir xərclərini ləğv et",
+    "Eliminar todo gasto de mantenimiento",
+    "Alle Wartungsausgaben streichen",
+    "Supprimer toutes les dépenses d’entretien",
+    "إلغاء جميع نفقات الصيانة",
+    "Отменить все расходы на обслуживание"
+  ],
+  "Prioritize services by needs and risks": [
+    "Ehtiyac və risklərə görə xidmətləri prioritetləşdir",
+    "Priorizar servicios según necesidades y riesgos",
+    "Dienste nach Bedarf und Risiken priorisieren",
+    "Prioriser les services selon besoins et risques",
+    "ترتيب الخدمات حسب الاحتياجات والمخاطر",
+    "Приоритизировать услуги по потребностям и рискам"
+  ],
+  "What assessment matters before building on a slope?": [
+    "Yamacda tikintidən əvvəl hansı qiymətləndirmə vacibdir?",
+    "¿Qué evaluación importa antes de construir en una pendiente?",
+    "Welche Prüfung ist vor dem Bauen am Hang wichtig?",
+    "Quelle étude est importante avant de construire sur une pente ?",
+    "ما التقييم المهم قبل البناء على منحدر؟",
+    "Какая оценка важна перед строительством на склоне?"
+  ],
+  "Soil, slope and drainage": [
+    "Torpaq, meyil və drenaj",
+    "Suelo, pendiente y drenaje",
+    "Boden, Hangneigung und Entwässerung",
+    "Sol, pente et drainage",
+    "التربة والانحدار والصرف",
+    "Грунт, уклон и дренаж"
+  ],
+  "Sign color": [
+    "Lövhə rəngi",
+    "Color del cartel",
+    "Schildfarbe",
+    "Couleur du panneau",
+    "لون اللافتة",
+    "Цвет вывески"
+  ],
+  "Only road name": [
+    "Yalnız yol adı",
+    "Solo el nombre de la vía",
+    "Nur Straßenname",
+    "Uniquement le nom de la route",
+    "اسم الطريق فقط",
+    "Только название дороги"
+  ],
+  "What can renewal of a leaking water network reduce?": [
+    "Sızan su şəbəkəsinin yenilənməsi nəyi azalda bilər?",
+    "¿Qué puede reducir renovar una red de agua con fugas?",
+    "Was kann die Erneuerung eines undichten Wassernetzes verringern?",
+    "Que peut réduire la rénovation d’un réseau d’eau qui fuit ?",
+    "ما الذي قد يقلله تجديد شبكة مياه تتسرب منها المياه؟",
+    "Что может уменьшить обновление протекающей водопроводной сети?"
+  ],
+  "Water losses": [
+    "Su itkiləri",
+    "Pérdidas de agua",
+    "Wasserverluste",
+    "Pertes d’eau",
+    "فاقد المياه",
+    "Потери воды"
+  ],
+  "All rainfall": [
+    "Bütün yağıntılar",
+    "Toda la lluvia",
+    "Alle Niederschläge",
+    "Toutes les précipitations",
+    "جميع الأمطار",
+    "Все осадки"
+  ],
+  "What can a new urban park support in summer?": [
+    "Yeni şəhər parkı yayda nəyi dəstəkləyə bilər?",
+    "¿Qué puede favorecer un parque urbano nuevo en verano?",
+    "Was kann ein neuer Stadtpark im Sommer fördern?",
+    "Que peut favoriser un nouveau parc urbain en été ?",
+    "ما الذي قد تدعمه حديقة حضرية جديدة في الصيف؟",
+    "Чему может способствовать новый городской парк летом?"
+  ],
+  "Eliminating all heat": [
+    "Bütün istiliyi yox etmək",
+    "Eliminar todo el calor",
+    "Alle Hitze beseitigen",
+    "Éliminer toute la chaleur",
+    "إزالة كل الحرارة",
+    "Устранение всей жары"
+  ],
+  "Eliminating all water": [
+    "Bütün suyu yox etmək",
+    "Eliminar toda el agua",
+    "Alles Wasser beseitigen",
+    "Éliminer toute l’eau",
+    "إزالة جميع المياه",
+    "Устранение всей воды"
+  ],
+  "Shade and a cooler microclimate": [
+    "Kölgə və daha sərin mikroiqlim",
+    "Sombra y microclima más fresco",
+    "Schatten und kühleres Mikroklima",
+    "Ombre et microclimat plus frais",
+    "الظل ومناخ محلي أكثر برودة",
+    "Тень и более прохладный микроклимат"
+  ],
+  "What is needed before using a simulation to draw conclusions about a real city?": [
+    "Real şəhər haqqında nəticə çıxarmaq üçün simulyasiyadan istifadə etmədən əvvəl nə lazımdır?",
+    "¿Qué se necesita antes de sacar conclusiones sobre una ciudad real mediante una simulación?",
+    "Was braucht es, bevor aus einer Simulation Schlüsse über eine reale Stadt gezogen werden?",
+    "Que faut-il avant de tirer des conclusions sur une ville réelle à partir d’une simulation ?",
+    "ما المطلوب قبل استخدام المحاكاة لاستخلاص استنتاجات عن مدينة حقيقية؟",
+    "Что нужно перед выводами о реальном городе на основе симуляции?"
+  ],
+  "Check assumptions against real data": [
+    "Fərziyyələri real məlumatlarla yoxla",
+    "Contrastar supuestos con datos reales",
+    "Annahmen anhand realer Daten prüfen",
+    "Vérifier les hypothèses avec des données réelles",
+    "التحقق من الافتراضات باستخدام بيانات حقيقية",
+    "Проверить допущения по реальным данным"
+  ],
+  "Treat score as official measurement": [
+    "Balı rəsmi ölçmə say",
+    "Tratar el resultado como medición oficial",
+    "Wert als amtliche Messung behandeln",
+    "Traiter le score comme mesure officielle",
+    "اعتبار الدرجة قياسًا رسميًا",
+    "Считать балл официальным измерением"
+  ],
+  "Treat outcome as certain future": [
+    "Nəticəni qəti gələcək say",
+    "Tratar el resultado como futuro seguro",
+    "Ergebnis als sichere Zukunft behandeln",
+    "Traiter le résultat comme avenir certain",
+    "اعتبار النتيجة مستقبلًا مؤكدًا",
+    "Считать результат определённым будущим"
   ]
 }
