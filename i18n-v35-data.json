@@ -1,0 +1,2234 @@
+{
+  "Rate the game out of 10": [
+    "Oyunu 10 üzərindən qiymətləndir",
+    "Valora el juego sobre 10",
+    "Bewerte das Spiel von 1 bis 10",
+    "Note le jeu sur 10",
+    "قيّم اللعبة من 10",
+    "Оцени игру по шкале от 1 до 10"
+  ],
+  "Your rating": [
+    "Balın",
+    "Tu puntuación",
+    "Deine Bewertung",
+    "Ta note",
+    "تقييمك",
+    "Твоя оценка"
+  ],
+  "Choose 1–10": [
+    "1–10 seç",
+    "Elige 1–10",
+    "Wähle 1–10",
+    "Choisis de 1 à 10",
+    "اختر 1–10",
+    "Выбери от 1 до 10"
+  ],
+  "Submit rating": [
+    "Balı göndər",
+    "Enviar valoración",
+    "Bewertung senden",
+    "Envoyer la note",
+    "أرسل التقييم",
+    "Отправить оценку"
+  ],
+  "Thank you! Your rating was saved: ": [
+    "Təşəkkürlər! Balın saxlanıldı: ",
+    "¡Gracias! Tu valoración se guardó: ",
+    "Danke! Deine Bewertung wurde gespeichert: ",
+    "Merci ! Ta note a été enregistrée : ",
+    "شكرًا! تم حفظ تقييمك: ",
+    "Спасибо! Оценка сохранена: "
+  ],
+  "Rating could not be saved. Try again.": [
+    "Bal saxlanılmadı. Yenidən cəhd et.",
+    "No se pudo guardar la valoración. Inténtalo de nuevo.",
+    "Bewertung konnte nicht gespeichert werden. Versuche es erneut.",
+    "Impossible d'enregistrer la note. Réessaie.",
+    "تعذر حفظ التقييم. حاول مجددًا.",
+    "Не удалось сохранить оценку. Попробуй снова."
+  ],
+  "Pre-test: ": [
+    "İlkin test: ",
+    "Prueba inicial: ",
+    "Vortest: ",
+    "Prétest : ",
+    "الاختبار القبلي: ",
+    "Предварительный тест: "
+  ],
+  "Post-test: ": [
+    "Son test: ",
+    "Prueba final: ",
+    "Nachtest: ",
+    "Post-test : ",
+    "الاختبار البعدي: ",
+    "Итоговый тест: "
+  ],
+  "City score: ": [
+    "Şəhər balı: ",
+    "Puntuación urbana: ",
+    "Stadtpunktzahl: ",
+    "Score de la ville : ",
+    "درجة المدينة: ",
+    "Оценка города: "
+  ],
+  "Registered player: ": [
+    "Qeydiyyatlı oyunçu: ",
+    "Jugador registrado: ",
+    "Registrierter Spieler: ",
+    "Joueur inscrit : ",
+    "اللاعب المسجل: ",
+    "Зарегистрированный игрок: "
+  ],
+  "No named profile yet.": [
+    "Hələ adlı profil yoxdur.",
+    "Aún no hay perfil con nombre.",
+    "Noch kein Profil mit Namen.",
+    "Pas encore de profil nommé.",
+    "لا يوجد ملف باسم بعد.",
+    "Профиля с именем пока нет."
+  ],
+  "Player registration": [
+    "Oyunçu qeydiyyatı",
+    "Registro de jugador",
+    "Spielerregistrierung",
+    "Inscription du joueur",
+    "تسجيل اللاعب",
+    "Регистрация игрока"
+  ],
+  "Display name": [
+    "Görünən ad",
+    "Nombre visible",
+    "Anzeigename",
+    "Pseudo",
+    "الاسم الظاهر",
+    "Отображаемое имя"
+  ],
+  "Register": [
+    "Qeydiyyatdan keç",
+    "Registrarse",
+    "Registrieren",
+    "S’inscrire",
+    "التسجيل",
+    "Зарегистрироваться"
+  ],
+  "Cancel": [
+    "Ləğv et",
+    "Cancelar",
+    "Abbrechen",
+    "Annuler",
+    "إلغاء",
+    "Отмена"
+  ],
+  "This username is already taken. Choose another name.": [
+    "Bu ad artıq götürülüb. Başqa ad seç.",
+    "Ese nombre ya está ocupado. Elige otro.",
+    "Dieser Name ist bereits vergeben. Wähle einen anderen.",
+    "Ce pseudo est déjà pris. Choisis-en un autre.",
+    "هذا الاسم مستخدم. اختر اسمًا آخر.",
+    "Имя уже занято. Выбери другое."
+  ],
+  "Use a nickname of 2–24 characters.": [
+    "2–24 simvolluq ləqəb seç.",
+    "Usa un alias de 2–24 caracteres.",
+    "Verwende einen Namen mit 2–24 Zeichen.",
+    "Utilise un pseudo de 2 à 24 caractères.",
+    "استخدم اسمًا مستعارًا من 2 إلى 24 حرفًا.",
+    "Выбери псевдоним из 2–24 символов."
+  ],
+  "Registration failed: ": [
+    "Qeydiyyat alınmadı: ",
+    "Error de registro: ",
+    "Registrierung fehlgeschlagen: ",
+    "Échec de l’inscription : ",
+    "فشل التسجيل: ",
+    "Ошибка регистрации: "
+  ],
+  "Global ranked leaderboard": [
+    "Qlobal reytinq",
+    "Clasificación mundial",
+    "Globale Rangliste",
+    "Classement mondial",
+    "الترتيب العالمي",
+    "Мировой рейтинг"
+  ],
+  "Close": [
+    "Bağla",
+    "Cerrar",
+    "Schließen",
+    "Fermer",
+    "إغلاق",
+    "Закрыть"
+  ],
+  "Your rank: ": [
+    "Rütbən: ",
+    "Tu rango: ",
+    "Dein Rang: ",
+    "Ton rang : ",
+    "رتبتك: ",
+    "Твой ранг: "
+  ],
+  "No players listed yet.": [
+    "Hələ oyunçu yoxdur.",
+    "Aún no hay jugadores.",
+    "Noch keine Spieler.",
+    "Aucun joueur pour l’instant.",
+    "لا يوجد لاعبون بعد.",
+    "Игроков пока нет."
+  ],
+  "Last 24 hours standings": [
+    "Son 24 saatın reytinqi",
+    "Clasificación de las últimas 24 horas",
+    "Rangliste der letzten 24 Stunden",
+    "Classement des dernières 24 h",
+    "ترتيب آخر 24 ساعة",
+    "Рейтинг за последние 24 часа"
+  ],
+  "24-hour RP: ": [
+    "24 saatlıq RP: ",
+    "RP de 24 horas: ",
+    "RP in 24 Stunden: ",
+    "RP sur 24 h : ",
+    "نقاط RP خلال 24 ساعة: ",
+    "RP за 24 часа: "
+  ],
+  "Last 24 hours · your ranked matches": [
+    "Son 24 saat · reytinqli oyunların",
+    "Últimas 24 h · tus partidas clasificatorias",
+    "Letzte 24 Stunden · deine Ranglistenspiele",
+    "Dernières 24 h · tes parties classées",
+    "آخر 24 ساعة · مبارياتك المصنفة",
+    "Последние 24 часа · твои рейтинговые матчи"
+  ],
+  "Matches: ": [
+    "Oyunlar: ",
+    "Partidas: ",
+    "Spiele: ",
+    "Parties : ",
+    "المباريات: ",
+    "Матчи: "
+  ],
+  "Wins: ": [
+    "Qələbələr: ",
+    "Victorias: ",
+    "Siege: ",
+    "Victoires : ",
+    "الانتصارات: ",
+    "Победы: "
+  ],
+  "Average: ": [
+    "Orta: ",
+    "Media: ",
+    "Durchschnitt: ",
+    "Moyenne : ",
+    "المتوسط: ",
+    "Среднее: "
+  ],
+  "Best: ": [
+    "Ən yaxşı: ",
+    "Mejor: ",
+    "Bestwert: ",
+    "Meilleur : ",
+    "الأفضل: ",
+    "Лучший результат: "
+  ],
+  "Player": [
+    "Oyunçu",
+    "Jugador",
+    "Spieler",
+    "Joueur",
+    "لاعب",
+    "Игрок"
+  ],
+  "Your cosmetic collection": [
+    "Kosmetik kolleksiyan",
+    "Tu colección cosmética",
+    "Deine Kosmetiksammlung",
+    "Ta collection cosmétique",
+    "مجموعتك التجميلية",
+    "Твоя коллекция оформления"
+  ],
+  "KDY Cosmetic Store": [
+    "KDY kosmetika mağazası",
+    "Tienda de cosméticos KDY",
+    "KDY-Kosmetikshop",
+    "Boutique cosmétique KDY",
+    "متجر المظاهر KDY",
+    "Магазин оформления KDY"
+  ],
+  "Current catalog: ": [
+    "Cari kataloq: ",
+    "Catálogo actual: ",
+    "Aktueller Katalog: ",
+    "Catalogue actuel : ",
+    "الكتالوج الحالي: ",
+    "Текущий каталог: "
+  ],
+  " cosmetics · ": [
+    " kosmetik · ",
+    " cosméticos · ",
+    " Kosmetika · ",
+    " cosmétiques · ",
+    " عناصر تجميلية · ",
+    " предметов · "
+  ],
+  " new items": [
+    " yeni məhsul",
+    " novedades",
+    " neue Artikel",
+    " nouveautés",
+    " عناصر جديدة",
+    " новинок"
+  ],
+  "NEW": [
+    "YENİ",
+    "NUEVO",
+    "NEU",
+    "NOUVEAU",
+    "جديد",
+    "НОВОЕ"
+  ],
+  "Free": [
+    "Pulsuz",
+    "Gratis",
+    "Kostenlos",
+    "Gratuit",
+    "مجاني",
+    "Бесплатно"
+  ],
+  "Equipped": [
+    "İstifadədə",
+    "Equipado",
+    "Ausgerüstet",
+    "Équipé",
+    "مجهّز",
+    "Используется"
+  ],
+  "Equip": [
+    "İstifadə et",
+    "Equipar",
+    "Ausrüsten",
+    "Équiper",
+    "تجهيز",
+    "Использовать"
+  ],
+  "Unlock": [
+    "Aç",
+    "Desbloquear",
+    "Freischalten",
+    "Débloquer",
+    "فتح",
+    "Разблокировать"
+  ],
+  "Appearance updated.": [
+    "Görünüş yeniləndi.",
+    "Aspecto actualizado.",
+    "Aussehen aktualisiert.",
+    "Apparence mise à jour.",
+    "تم تحديث المظهر.",
+    "Внешний вид обновлён."
+  ],
+  "Added to collection! Select Equip.": [
+    "Kolleksiyaya əlavə olundu! İstifadə et.",
+    "¡Añadido! Selecciona Equipar.",
+    "Hinzugefügt! Wähle Ausrüsten.",
+    "Ajouté ! Sélectionne Équiper.",
+    "تمت الإضافة! اختر تجهيز.",
+    "Добавлено! Нажми «Использовать»."
+  ],
+  "Not enough KDY.": [
+    "KDY kifayət deyil.",
+    "KDY insuficiente.",
+    "Nicht genügend KDY.",
+    "KDY insuffisants.",
+    "رصيد KDY غير كافٍ.",
+    "Недостаточно KDY."
+  ],
+  "Unlock the item first.": [
+    "Əvvəlcə əşyanı aç.",
+    "Desbloquea el objeto primero.",
+    "Schalte den Artikel zuerst frei.",
+    "Débloque d’abord l’objet.",
+    "افتح العنصر أولًا.",
+    "Сначала разблокируй предмет."
+  ],
+  "⏸ Match paused by admin": [
+    "⏸ Oyun idarəçi tərəfindən dayandırılıb",
+    "⏸ Partida pausada por el administrador",
+    "⏸ Spiel vom Admin pausiert",
+    "⏸ Partie suspendue par l’administrateur",
+    "⏸ أوقف المشرف المباراة مؤقتًا",
+    "⏸ Матч приостановлен администратором"
+  ],
+  "✓ Decision locked — waiting for other players": [
+    "✓ Qərar qəbul edildi — digər oyunçular gözlənilir",
+    "✓ Decisión registrada — esperando a los demás",
+    "✓ Entscheidung gespeichert — warte auf die anderen",
+    "✓ Décision enregistrée — attente des autres joueurs",
+    "✓ تم تثبيت القرار — بانتظار الآخرين",
+    "✓ Решение принято — ожидание других игроков"
+  ],
+  "Round ": [
+    "Tur ",
+    "Ronda ",
+    "Runde ",
+    "Tour ",
+    "الجولة ",
+    "Раунд "
+  ],
+  "The next round opens when everyone submits.": [
+    "Hamı qərar verdikdə növbəti tur açılır.",
+    "La siguiente ronda se abre cuando todos deciden.",
+    "Die nächste Runde beginnt, sobald alle entschieden haben.",
+    "Le tour suivant commence quand tous ont décidé.",
+    "تبدأ الجولة التالية عندما يرسل الجميع قراراتهم.",
+    "Следующий раунд начнётся, когда все примут решения."
+  ],
+  "Synchronizing shared round.": [
+    "Ortaq tur sinxronlaşdırılır.",
+    "Sincronizando ronda compartida.",
+    "Gemeinsame Runde wird synchronisiert.",
+    "Synchronisation du tour commun.",
+    "مزامنة الجولة المشتركة.",
+    "Синхронизация общего раунда."
+  ],
+  "At least two online players must be ready.": [
+    "Ən azı iki onlayn oyunçu hazır olmalıdır.",
+    "Al menos dos jugadores conectados deben estar listos.",
+    "Mindestens zwei Online-Spieler müssen bereit sein.",
+    "Au moins deux joueurs connectés doivent être prêts.",
+    "يجب أن يكون لاعبان متصلان على الأقل جاهزين.",
+    "Нужны минимум два готовых игрока онлайн."
+  ],
+  "The game has already started.": [
+    "Oyun artıq başlayıb.",
+    "La partida ya comenzó.",
+    "Das Spiel hat bereits begonnen.",
+    "La partie a déjà commencé.",
+    "بدأت المباراة بالفعل.",
+    "Игра уже началась."
+  ],
+  "Team chat": [
+    "Komanda söhbəti",
+    "Chat de equipo",
+    "Teamchat",
+    "Discussion d’équipe",
+    "دردشة الفريق",
+    "Командный чат"
+  ],
+  "Room chat": [
+    "Otaq söhbəti",
+    "Chat de sala",
+    "Raumchat",
+    "Discussion du salon",
+    "دردشة الغرفة",
+    "Чат комнаты"
+  ],
+  "Tournament MVP": [
+    "Turnirin ən dəyərli oyunçusu",
+    "MVP del torneo",
+    "Turnier-MVP",
+    "MVP du tournoi",
+    "أفضل لاعب في البطولة",
+    "Лучший игрок турнира"
+  ],
+  "CHAMPION TEAM!": [
+    "ÇEMPİON KOMANDA!",
+    "¡EQUIPO CAMPEÓN!",
+    "SIEGERTEAM!",
+    "ÉQUIPE CHAMPIONNE !",
+    "الفريق البطل!",
+    "КОМАНДА-ЧЕМПИОН!"
+  ],
+  "TOURNAMENT MVP!": [
+    "TURNİRİN ƏN DƏYƏRLİ OYUNÇUSU!",
+    "¡MVP DEL TORNEO!",
+    "TURNIER-MVP!",
+    "MVP DU TOURNOI !",
+    "أفضل لاعب في البطولة!",
+    "ЛУЧШИЙ ИГРОК ТУРНИРА!"
+  ],
+  "Return to results": [
+    "Nəticələrə qayıt",
+    "Volver a resultados",
+    "Zurück zu den Ergebnissen",
+    "Retour aux résultats",
+    "العودة إلى النتائج",
+    "К результатам"
+  ],
+  "Send": [
+    "Göndər",
+    "Enviar",
+    "Senden",
+    "Envoyer",
+    "إرسال",
+    "Отправить"
+  ],
+  "Type your message…": [
+    "Mesajını yaz…",
+    "Escribe tu mensaje…",
+    "Schreibe deine Nachricht…",
+    "Écris ton message…",
+    "اكتب رسالتك…",
+    "Напиши сообщение…"
+  ],
+  "No messages yet.": [
+    "Hələ mesaj yoxdur.",
+    "Aún no hay mensajes.",
+    "Noch keine Nachrichten.",
+    "Aucun message pour l’instant.",
+    "لا توجد رسائل بعد.",
+    "Сообщений пока нет."
+  ],
+  "Please slow down.": [
+    "Bir az yavaş.",
+    "Envía mensajes más despacio.",
+    "Bitte langsamer.",
+    "Ralentis un peu.",
+    "تمهل قليلًا.",
+    "Пожалуйста, не спеши."
+  ],
+  "🎙 Team voice chat": [
+    "🎙 Komanda səsli söhbəti",
+    "🎙 Voz del equipo",
+    "🎙 Team-Sprachchat",
+    "🎙 Chat vocal d’équipe",
+    "🎙 المحادثة الصوتية للفريق",
+    "🎙 Голосовой чат команды"
+  ],
+  "Optional · 3-second push-to-talk": [
+    "İstəyə bağlı · 3 saniyəlik danışıq",
+    "Opcional · pulsar para hablar, 3 s",
+    "Optional · Sprechtaste, 3 Sek.",
+    "Facultatif · parler, 3 s",
+    "اختياري · اضغط للتحدث لمدة 3 ثوانٍ",
+    "Необязательно · говорить до 3 сек."
+  ],
+  "Join voice channel": [
+    "Səs kanalına qoşul",
+    "Unirse al canal de voz",
+    "Sprachkanal beitreten",
+    "Rejoindre le canal vocal",
+    "انضم إلى القناة الصوتية",
+    "Войти в голосовой канал"
+  ],
+  "🎤 Talk": [
+    "🎤 Danış",
+    "🎤 Hablar",
+    "🎤 Sprechen",
+    "🎤 Parler",
+    "🎤 تحدث",
+    "🎤 Говорить"
+  ],
+  "🔊 Mute audio": [
+    "🔊 Səsi söndür",
+    "🔊 Silenciar audio",
+    "🔊 Ton stummschalten",
+    "🔊 Couper le son",
+    "🔊 كتم الصوت",
+    "🔊 Выключить звук"
+  ],
+  "🔇 Unmute audio": [
+    "🔇 Səsi aç",
+    "🔇 Activar audio",
+    "🔇 Ton einschalten",
+    "🔇 Rétablir le son",
+    "🔇 تشغيل الصوت",
+    "🔇 Включить звук"
+  ],
+  "Play audio": [
+    "Səsi səsləndir",
+    "Reproducir audio",
+    "Audio abspielen",
+    "Lire l’audio",
+    "تشغيل التسجيل",
+    "Воспроизвести звук"
+  ],
+  "Leave voice channel": [
+    "Səs kanalından çıx",
+    "Salir del canal de voz",
+    "Sprachkanal verlassen",
+    "Quitter le canal vocal",
+    "غادر القناة الصوتية",
+    "Выйти из голосового канала"
+  ],
+  "Only your team can hear you. Mic off.": [
+    "Yalnız komandan eşidir. Mikrofon bağlıdır.",
+    "Solo te oye tu equipo. Micrófono apagado.",
+    "Nur dein Team hört dich. Mikrofon aus.",
+    "Seule ton équipe t’entend. Micro coupé.",
+    "فريقك فقط يسمعك. الميكروفون مغلق.",
+    "Тебя слышит только команда. Микрофон выключен."
+  ],
+  "Speaking": [
+    "Danışır",
+    "Hablando",
+    "Spricht",
+    "Parle",
+    "يتحدث",
+    "Говорит"
+  ],
+  "Mic off · listening": [
+    "Mikrofon bağlı · dinləyir",
+    "Micro apagado · escuchando",
+    "Mikrofon aus · hört zu",
+    "Micro coupé · écoute",
+    "الميكروفون مغلق · الاستماع",
+    "Микрофон выключен · слушает"
+  ],
+  "Retrying voice connection.": [
+    "Səs bağlantısı yenidən qurulur.",
+    "Reconectando audio.",
+    "Sprachverbindung wird erneut aufgebaut.",
+    "Reconnexion audio.",
+    "إعادة الاتصال بالصوت.",
+    "Восстановление голосового соединения."
+  ],
+  "Voice could not be sent.": [
+    "Səs göndərilmədi.",
+    "No se pudo enviar el audio.",
+    "Audio konnte nicht gesendet werden.",
+    "Impossible d’envoyer l’audio.",
+    "تعذر إرسال الصوت.",
+    "Не удалось отправить звук."
+  ],
+  "Microphone error": [
+    "Mikrofon xətası",
+    "Error de micrófono",
+    "Mikrofonfehler",
+    "Erreur de micro",
+    "خطأ في الميكروفون",
+    "Ошибка микрофона"
+  ],
+  "⏹ Stop and send": [
+    "⏹ Bitir və göndər",
+    "⏹ Detener y enviar",
+    "⏹ Stoppen und senden",
+    "⏹ Arrêter et envoyer",
+    "⏹ أوقف وأرسل",
+    "⏹ Остановить и отправить"
+  ],
+  "🔴 Mic on (max 3 sec)": [
+    "🔴 Mikrofon açıq (ən çox 3 san.)",
+    "🔴 Micro activado (máx. 3 s)",
+    "🔴 Mikrofon an (max. 3 Sek.)",
+    "🔴 Micro actif (3 s max.)",
+    "🔴 الميكروفون مفتوح (3 ثوانٍ كحد أقصى)",
+    "🔴 Микрофон включён (до 3 сек.)"
+  ],
+  "Microphone permission is required or recording failed.": [
+    "Mikrofon icazəsi lazımdır və ya yazı başlamadı.",
+    "Se necesita permiso de micrófono o falló la grabación.",
+    "Mikrofonberechtigung erforderlich oder Aufnahme fehlgeschlagen.",
+    "Autorisation du micro nécessaire ou enregistrement impossible.",
+    "يلزم إذن الميكروفون أو تعذر التسجيل.",
+    "Требуется разрешение на микрофон или запись не удалась."
+  ],
+  "📢 Admin: ": [
+    "📢 İdarəçi: ",
+    "📢 Administrador: ",
+    "📢 Administrator: ",
+    "📢 Administrateur : ",
+    "📢 المشرف: ",
+    "📢 Администратор: "
+  ],
+  "🏆 Winning team!": [
+    "🏆 Qalib komanda!",
+    "🏆 ¡Equipo ganador!",
+    "🏆 Siegerteam!",
+    "🏆 Équipe gagnante !",
+    "🏆 الفريق الفائز!",
+    "🏆 Команда-победитель!"
+  ],
+  "Team investment priority vote": [
+    "Komandanın investisiya prioriteti səsverməsi",
+    "Votación de prioridad de inversión",
+    "Abstimmung zur Investitionspriorität",
+    "Vote sur la priorité d’investissement",
+    "التصويت على أولوية الاستثمار",
+    "Голосование за приоритет инвестиций"
+  ],
+  "One vote per round; advisory only, your individual decision remains yours.": [
+    "Hər tur bir səs; məsləhət xarakterlidir, fərdi qərarın dəyişmir.",
+    "Un voto por ronda; solo orientativo, tu decisión individual no cambia.",
+    "Eine Stimme pro Runde; nur beratend, deine Einzelentscheidung bleibt bestehen.",
+    "Un vote par tour, consultatif ; ta décision individuelle reste la tienne.",
+    "صوت واحد في كل جولة، استشاري فقط؛ قرارك الفردي لا يتغير.",
+    "Один голос за раунд, рекомендательный; личное решение остаётся за тобой."
+  ],
+  "⚡ Quick tournament · ": [
+    "⚡ Sürətli turnir · ",
+    "⚡ Torneo rápido · ",
+    "⚡ Kurzturnier · ",
+    "⚡ Tournoi rapide · ",
+    "⚡ بطولة سريعة · ",
+    "⚡ Быстрый турнир · "
+  ],
+  " rounds": [
+    " tur",
+    " rondas",
+    " Runden",
+    " tours",
+    " جولات",
+    " раундов"
+  ],
+  "Live classroom · Admin controlled": [
+    "Canlı sinif · idarəçi nəzarəti",
+    "Clase en directo · control del administrador",
+    "Live-Klasse · Admin-gesteuert",
+    "Classe en direct · contrôle administrateur",
+    "صف مباشر · بإدارة المشرف",
+    "Класс онлайн · управление администратором"
+  ],
+  "Waiting lobby": [
+    "Gözləmə zalı",
+    "Sala de espera",
+    "Wartelobby",
+    "Salle d’attente",
+    "غرفة الانتظار",
+    "Зал ожидания"
+  ],
+  "Ready: ": [
+    "Hazır: ",
+    "Listos: ",
+    "Bereit: ",
+    "Prêts : ",
+    "جاهزون: ",
+    "Готовы: "
+  ],
+  "Each eligible online game: 100 KDY + placement bonus": [
+    "Hər uyğun onlayn oyun: 100 KDY + sıralama bonusu",
+    "Cada partida válida: 100 KDY + bonificación por posición",
+    "Je berechtigtes Online-Spiel: 100 KDY + Platzierungsbonus",
+    "Chaque partie éligible : 100 KDY + bonus de classement",
+    "كل مباراة مؤهلة: 100 KDY + مكافأة الترتيب",
+    "Каждый подходящий онлайн-матч: 100 KDY + бонус за место"
+  ],
+  "Ready": [
+    "Hazır",
+    "Listo",
+    "Bereit",
+    "Prêt",
+    "جاهز",
+    "Готов"
+  ],
+  "Waiting": [
+    "Gözləyir",
+    "Esperando",
+    "Wartet",
+    "En attente",
+    "ينتظر",
+    "Ожидает"
+  ],
+  "Open slot": [
+    "Boş yer",
+    "Plaza libre",
+    "Freier Platz",
+    "Place libre",
+    "مكان شاغر",
+    "Свободное место"
+  ],
+  "Not ready": [
+    "Hazır deyil",
+    "No listo",
+    "Nicht bereit",
+    "Pas prêt",
+    "غير جاهز",
+    "Не готов"
+  ],
+  "Start game": [
+    "Oyunu başlat",
+    "Iniciar partida",
+    "Spiel starten",
+    "Démarrer la partie",
+    "ابدأ اللعبة",
+    "Начать игру"
+  ],
+  "Copy room code": [
+    "Otaq kodunu kopyala",
+    "Copiar código de sala",
+    "Raumcode kopieren",
+    "Copier le code du salon",
+    "انسخ رمز الغرفة",
+    "Копировать код комнаты"
+  ],
+  "Cosmetic store": [
+    "Kosmetika mağazası",
+    "Tienda de cosméticos",
+    "Kosmetikshop",
+    "Boutique cosmétique",
+    "متجر المظاهر",
+    "Магазин оформления"
+  ],
+  "Leave room": [
+    "Otaqdan çıx",
+    "Salir de la sala",
+    "Raum verlassen",
+    "Quitter le salon",
+    "غادر الغرفة",
+    "Покинуть комнату"
+  ],
+  "The admin starts the game and releases every round. Quizzes are voluntary.": [
+    "İdarəçi oyunu başladır və tur keçidlərini idarə edir. Testlər könüllüdür.",
+    "El administrador inicia la partida y controla las rondas. Las pruebas son voluntarias.",
+    "Der Admin startet das Spiel und steuert die Runden. Tests sind freiwillig.",
+    "L’administrateur lance la partie et contrôle les tours. Les tests sont facultatifs.",
+    "يبدأ المشرف اللعبة ويدير الجولات. الاختبارات اختيارية.",
+    "Администратор запускает игру и управляет раундами. Тесты добровольные."
+  ],
+  "Quick practice · 10 rounds": [
+    "Sürətli məşq · 10 tur",
+    "Práctica rápida · 10 rondas",
+    "Schnelltraining · 10 Runden",
+    "Entraînement rapide · 10 tours",
+    "تدريب سريع · 10 جولات",
+    "Быстрая тренировка · 10 раундов"
+  ],
+  "Solo, no RP/KDY or research record.": [
+    "Tək oyunçu · RP/KDY və tədqiqat qeydi yoxdur.",
+    "Individual, sin RP/KDY ni registro de investigación.",
+    "Einzelspiel, keine RP/KDY oder Forschungsdaten.",
+    "Solo, sans RP/KDY ni données de recherche.",
+    "فردي، بلا RP أو KDY أو بيانات بحثية.",
+    "Одиночный режим, без RP/KDY и исследовательских записей."
+  ],
+  "Practice complete!": [
+    "Məşq tamamlandı!",
+    "¡Práctica completada!",
+    "Training abgeschlossen!",
+    "Entraînement terminé !",
+    "اكتمل التدريب!",
+    "Тренировка завершена!"
+  ],
+  "Final score: ": [
+    "Son bal: ",
+    "Puntuación final: ",
+    "Endpunktzahl: ",
+    "Score final : ",
+    "النتيجة النهائية: ",
+    "Итоговый балл: "
+  ],
+  "Welcome to Ulukent 2050": [
+    "Ulukent 2050-yə xoş gəldin",
+    "Bienvenido a Ulukent 2050",
+    "Willkommen bei Ulukent 2050",
+    "Bienvenue dans Ulukent 2050",
+    "مرحبًا بك في Ulukent 2050",
+    "Добро пожаловать в Ulukent 2050"
+  ],
+  "Make decisions to develop your city.": [
+    "Şəhərini inkişaf etdirmək üçün qərarlar ver.",
+    "Toma decisiones para desarrollar tu ciudad.",
+    "Triff Entscheidungen für deine Stadtentwicklung.",
+    "Prends des décisions pour développer ta ville.",
+    "اتخذ قرارات لتطوير مدينتك.",
+    "Принимай решения для развития города."
+  ],
+  "Choose a scenario": [
+    "Ssenarini seç",
+    "Elige un escenario",
+    "Wähle ein Szenario",
+    "Choisis un scénario",
+    "اختر السيناريو",
+    "Выбери сценарий"
+  ],
+  "Drought, rapid growth or balanced development.": [
+    "Quraqlıq, sürətli böyümə və ya balanslı inkişaf.",
+    "Sequía, crecimiento rápido o desarrollo equilibrado.",
+    "Dürre, schnelles Wachstum oder ausgewogene Entwicklung.",
+    "Sécheresse, croissance rapide ou développement équilibré.",
+    "جفاف أو نمو سريع أو تنمية متوازنة.",
+    "Засуха, быстрый рост или сбалансированное развитие."
+  ],
+  "Player profile": [
+    "Oyunçu profili",
+    "Perfil del jugador",
+    "Spielerprofil",
+    "Profil du joueur",
+    "ملف اللاعب",
+    "Профиль игрока"
+  ],
+  "Choose a nickname to use the store and online games.": [
+    "Mağaza və onlayn oyunlar üçün ləqəb seç.",
+    "Elige un alias para la tienda y las partidas en línea.",
+    "Wähle einen Namen für Shop und Online-Spiele.",
+    "Choisis un pseudo pour la boutique et les parties en ligne.",
+    "اختر اسمًا مستعارًا للمتجر واللعب عبر الإنترنت.",
+    "Выбери псевдоним для магазина и онлайн-игр."
+  ],
+  "Online tournaments": [
+    "Onlayn turnirlər",
+    "Torneos en línea",
+    "Online-Turniere",
+    "Tournois en ligne",
+    "البطولات عبر الإنترنت",
+    "Онлайн-турниры"
+  ],
+  "Join or spectate using the room code.": [
+    "Otaq kodu ilə qoşul və ya izlə.",
+    "Únete o mira con el código de sala.",
+    "Mit Raumcode beitreten oder zuschauen.",
+    "Rejoins ou regarde avec le code du salon.",
+    "انضم أو شاهد باستخدام رمز الغرفة.",
+    "Входи или наблюдай по коду комнаты."
+  ],
+  "Optional quizzes": [
+    "Könüllü testlər",
+    "Pruebas voluntarias",
+    "Freiwillige Tests",
+    "Tests facultatifs",
+    "اختبارات اختيارية",
+    "Добровольные тесты"
+  ],
+  "Research is optional. Close a quiz using the × button.": [
+    "Tədqiqat könüllüdür. Testi × ilə bağla.",
+    "La investigación es voluntaria. Cierra la prueba con ×.",
+    "Forschung ist freiwillig. Schließe den Test mit ×.",
+    "La recherche est facultative. Ferme le test avec ×.",
+    "البحث اختياري. أغلق الاختبار بزر ×.",
+    "Исследование добровольное. Закрой тест кнопкой ×."
+  ],
+  "Start the game": [
+    "Oyunu başlat",
+    "Iniciar el juego",
+    "Spiel starten",
+    "Lancer le jeu",
+    "ابدأ اللعبة",
+    "Начать игру"
+  ],
+  "Follow investments and the six city indicators.": [
+    "İnvestisiyaları və altı şəhər göstəricisini izlə.",
+    "Sigue las inversiones y los seis indicadores urbanos.",
+    "Verfolge Investitionen und die sechs Stadtindikatoren.",
+    "Suis les investissements et les six indicateurs urbains.",
+    "تابع الاستثمارات ومؤشرات المدينة الستة.",
+    "Следи за инвестициями и шестью показателями города."
+  ],
+  "⭐ Rate the game": [
+    "⭐ Oyunu qiymətləndir",
+    "⭐ Valora el juego",
+    "⭐ Spiel bewerten",
+    "⭐ Note le jeu",
+    "⭐ قيّم اللعبة",
+    "⭐ Оцени игру"
+  ],
+  "Rate the game from 1 to 10; update your rating in the same browser.": [
+    "1–10 arası bal ver; eyni brauzerdə dəyişə bilərsən.",
+    "Valora de 1 a 10; puedes cambiar la nota en el mismo navegador.",
+    "Bewerte von 1 bis 10; ändere sie im selben Browser.",
+    "Note de 1 à 10 ; modifie ta note dans le même navigateur.",
+    "قيّم من 1 إلى 10 ويمكنك تعديل تقييمك في المتصفح نفسه.",
+    "Оцени от 1 до 10; оценку можно изменить в том же браузере."
+  ],
+  "💬 Share feedback": [
+    "💬 Rəyini paylaş",
+    "💬 Comparte tu opinión",
+    "💬 Feedback geben",
+    "💬 Donne ton avis",
+    "💬 شارك رأيك",
+    "💬 Поделись отзывом"
+  ],
+  "Share suggestions and criticism. Optionally share your display name with the admin only.": [
+    "Təklif və tənqidlərini yaz. İstəsən adını yalnız idarəçi ilə paylaş.",
+    "Comparte sugerencias y críticas. Si quieres, muestra tu alias solo al administrador.",
+    "Teile Vorschläge und Kritik. Deinen Namen kannst du optional nur dem Admin zeigen.",
+    "Partage tes suggestions et critiques. Tu peux montrer ton pseudo uniquement à l’administrateur.",
+    "شارك اقتراحاتك وانتقاداتك. يمكنك إظهار اسمك للمشرف فقط.",
+    "Поделись предложениями и критикой. При желании покажи имя только администратору."
+  ],
+  "Back": [
+    "Geri",
+    "Atrás",
+    "Zurück",
+    "Retour",
+    "رجوع",
+    "Назад"
+  ],
+  "Finish": [
+    "Bitir",
+    "Finalizar",
+    "Beenden",
+    "Terminer",
+    "إنهاء",
+    "Завершить"
+  ],
+  "Next": [
+    "İrəli",
+    "Siguiente",
+    "Weiter",
+    "Suivant",
+    "التالي",
+    "Далее"
+  ],
+  "Skip": [
+    "Keç",
+    "Omitir",
+    "Überspringen",
+    "Passer",
+    "تخطي",
+    "Пропустить"
+  ],
+  "🏆 Online play & tournaments": [
+    "🏆 Onlayn oyun və turnirlər",
+    "🏆 Juego en línea y torneos",
+    "🏆 Online-Spiele und Turniere",
+    "🏆 Jeu en ligne et tournois",
+    "🏆 اللعب عبر الإنترنت والبطولات",
+    "🏆 Онлайн-игры и турниры"
+  ],
+  "Store, rank & tutorial": [
+    "Mağaza, reytinq və təlim",
+    "Tienda, rango y tutorial",
+    "Shop, Rang und Anleitung",
+    "Boutique, rang et tutoriel",
+    "المتجر والتصنيف والتعليم",
+    "Магазин, ранг и обучение"
+  ],
+  "Optional research & privacy settings": [
+    "Könüllü tədqiqat və məxfilik",
+    "Investigación voluntaria y privacidad",
+    "Freiwillige Forschung und Datenschutz",
+    "Recherche facultative et confidentialité",
+    "البحث الاختياري والخصوصية",
+    "Добровольное исследование и конфиденциальность"
+  ],
+  "Research purpose & game rules": [
+    "Tədqiqatın məqsədi və oyun qaydaları",
+    "Objetivo de investigación y reglas",
+    "Forschungsziel und Spielregeln",
+    "Objectif de recherche et règles du jeu",
+    "هدف البحث وقواعد اللعبة",
+    "Цель исследования и правила игры"
+  ],
+  "💡 Quick site tour": [
+    "💡 Sürətli sayt turu",
+    "💡 Visita rápida del sitio",
+    "💡 Kurzer Seitenrundgang",
+    "💡 Visite rapide du site",
+    "💡 جولة سريعة في الموقع",
+    "💡 Быстрый обзор сайта"
+  ],
+  "🔒 Admin login": [
+    "🔒 İdarəçi girişi",
+    "🔒 Acceso de administrador",
+    "🔒 Admin-Anmeldung",
+    "🔒 Connexion administrateur",
+    "🔒 دخول المشرف",
+    "🔒 Вход администратора"
+  ],
+  "Skip tutorial": [
+    "Təlimi keç",
+    "Omitir tutorial",
+    "Anleitung überspringen",
+    "Passer le tutoriel",
+    "تخطي الدليل",
+    "Пропустить обучение"
+  ],
+  "Got it": [
+    "Başa düşdüm",
+    "Entendido",
+    "Verstanden",
+    "Compris",
+    "فهمت",
+    "Понятно"
+  ],
+  "Voluntary quiz": [
+    "Könüllü test",
+    "Prueba voluntaria",
+    "Freiwilliger Test",
+    "Test facultatif",
+    "اختبار اختياري",
+    "Добровольный тест"
+  ],
+  "10 pre-game questions": [
+    "Oyundan əvvəl 10 sual",
+    "10 preguntas antes del juego",
+    "10 Fragen vor dem Spiel",
+    "10 questions avant le jeu",
+    "10 أسئلة قبل اللعبة",
+    "10 вопросов до игры"
+  ],
+  "10 post-game questions": [
+    "Oyundan sonra 10 sual",
+    "10 preguntas después del juego",
+    "10 Fragen nach dem Spiel",
+    "10 questions après le jeu",
+    "10 أسئلة بعد اللعبة",
+    "10 вопросов после игры"
+  ],
+  "Complete": [
+    "Tamamla",
+    "Completar",
+    "Abschließen",
+    "Terminer",
+    "إكمال",
+    "Завершить"
+  ],
+  "Close quiz": [
+    "Testi bağla",
+    "Cerrar prueba",
+    "Test schließen",
+    "Fermer le test",
+    "أغلق الاختبار",
+    "Закрыть тест"
+  ],
+  "Close quiz · unsubmitted answers are not saved": [
+    "Testi bağla · göndərilməmiş cavablar saxlanılmır",
+    "Cerrar prueba · las respuestas no enviadas no se guardan",
+    "Test schließen · nicht gesendete Antworten werden nicht gespeichert",
+    "Fermer le test · réponses non envoyées non enregistrées",
+    "أغلق الاختبار · لا تُحفظ الإجابات غير المرسلة",
+    "Закрыть тест · неотправленные ответы не сохраняются"
+  ],
+  "Saving to database…": [
+    "Məlumat bazasına yazılır…",
+    "Guardando en la base de datos…",
+    "Wird in der Datenbank gespeichert…",
+    "Enregistrement dans la base de données…",
+    "جارٍ الحفظ في قاعدة البيانات…",
+    "Сохранение в базу данных…"
+  ],
+  "Save not confirmed. Check your connection and try again.": [
+    "Saxlanma təsdiqlənmədi. Bağlantını yoxla və yenidən cəhd et.",
+    "Guardado no confirmado. Comprueba la conexión e inténtalo de nuevo.",
+    "Speichern nicht bestätigt. Prüfe die Verbindung und versuche es erneut.",
+    "Enregistrement non confirmé. Vérifie la connexion et réessaie.",
+    "لم يتأكد الحفظ. تحقق من الاتصال وحاول مجددًا.",
+    "Сохранение не подтверждено. Проверь соединение и повтори попытку."
+  ],
+  "Could not open post-test: ": [
+    "Son test açıla bilmədi: ",
+    "No se pudo abrir la prueba final: ",
+    "Nachtest konnte nicht geöffnet werden: ",
+    "Impossible d’ouvrir le post-test : ",
+    "تعذر فتح الاختبار البعدي: ",
+    "Не удалось открыть итоговый тест: "
+  ],
+  "Pre-test saved. You can start the game.": [
+    "İlkin test saxlanıldı. Oyuna başlaya bilərsən.",
+    "Prueba inicial guardada. Puedes empezar a jugar.",
+    "Vortest gespeichert. Du kannst spielen.",
+    "Prétest enregistré. Tu peux commencer à jouer.",
+    "تم حفظ الاختبار القبلي. يمكنك بدء اللعب.",
+    "Предварительный тест сохранён. Можно начинать игру."
+  ],
+  "✓ Pre-test saved. Score: ": [
+    "✓ İlkin test saxlanıldı. Bal: ",
+    "✓ Prueba inicial guardada. Nota: ",
+    "✓ Vortest gespeichert. Punktzahl: ",
+    "✓ Prétest enregistré. Score : ",
+    "✓ تم حفظ الاختبار القبلي. الدرجة: ",
+    "✓ Предварительный тест сохранён. Балл: "
+  ],
+  "Could not open pre-test: ": [
+    "İlkin test açıla bilmədi: ",
+    "No se pudo abrir la prueba inicial: ",
+    "Vortest konnte nicht geöffnet werden: ",
+    "Impossible d’ouvrir le prétest : ",
+    "تعذر فتح الاختبار القبلي: ",
+    "Не удалось открыть предварительный тест: "
+  ],
+  "Music on": [
+    "Musiqini aç",
+    "Activar música",
+    "Musik einschalten",
+    "Activer la musique",
+    "تشغيل الموسيقى",
+    "Включить музыку"
+  ],
+  "Music off": [
+    "Musiqini söndür",
+    "Desactivar música",
+    "Musik ausschalten",
+    "Couper la musique",
+    "إيقاف الموسيقى",
+    "Выключить музыку"
+  ],
+  "Best comeback: ": [
+    "Ən yaxşı geri dönüş: ",
+    "Mejor remontada: ",
+    "Bestes Comeback: ",
+    "Meilleure remontée : ",
+    "أفضل عودة: ",
+    "Лучший камбэк: "
+  ],
+  "Team development by round": [
+    "Komandaların turlar üzrə inkişafı",
+    "Evolución de los equipos por ronda",
+    "Teamentwicklung pro Runde",
+    "Évolution des équipes par tour",
+    "تطور الفرق حسب الجولة",
+    "Развитие команд по раундам"
+  ],
+  "🏅 Top 3 players from each team": [
+    "🏅 Hər komandadan ən yaxşı 3 oyunçu",
+    "🏅 Los 3 mejores de cada equipo",
+    "🏅 Die 3 Besten jedes Teams",
+    "🏅 Les 3 meilleurs de chaque équipe",
+    "🏅 أفضل 3 لاعبين من كل فريق",
+    "🏅 Три лучших игрока каждой команды"
+  ],
+  "No finishers.": [
+    "Oyunu bitirən yoxdur.",
+    "Nadie ha terminado.",
+    "Niemand hat abgeschlossen.",
+    "Personne n’a terminé.",
+    "لم يكمل أحد اللعبة.",
+    "Никто не завершил игру."
+  ],
+  "Your city: before & after": [
+    "Şəhərin: əvvəl və sonra",
+    "Tu ciudad: antes y después",
+    "Deine Stadt: vorher und nachher",
+    "Ta ville : avant et après",
+    "مدينتك: قبل وبعد",
+    "Твой город: до и после"
+  ],
+  "No recorded rounds for this player.": [
+    "Bu oyunçunun tamamlanmış turu yoxdur.",
+    "No hay rondas registradas de este jugador.",
+    "Keine erfassten Runden für diesen Spieler.",
+    "Aucun tour enregistré pour ce joueur.",
+    "لا توجد جولات مسجلة لهذا اللاعب.",
+    "Нет записанных раундов этого игрока."
+  ],
+  "Start": [
+    "Başlanğıc",
+    "Inicio",
+    "Start",
+    "Début",
+    "البداية",
+    "Начало"
+  ],
+  "Final": [
+    "Son",
+    "Final",
+    "Ende",
+    "Fin",
+    "النهاية",
+    "Конец"
+  ],
+  "Illustrative city model, not satellite imagery.": [
+    "Temsili şəhər modeli, peyk şəkli deyil.",
+    "Modelo urbano ilustrativo, no imagen de satélite.",
+    "Illustratives Stadtmodell, kein Satellitenbild.",
+    "Modèle urbain illustratif, pas une image satellite.",
+    "نموذج توضيحي للمدينة وليس صورة قمر صناعي.",
+    "Условная модель города, не спутниковый снимок."
+  ],
+  "Your personal statistics": [
+    "Şəxsi statistikan",
+    "Tus estadísticas personales",
+    "Deine persönlichen Statistiken",
+    "Tes statistiques personnelles",
+    "إحصاءاتك الشخصية",
+    "Твоя личная статистика"
+  ],
+  "Round-by-round scores": [
+    "Turlar üzrə ballar",
+    "Puntuaciones por ronda",
+    "Punktzahlen je Runde",
+    "Scores par tour",
+    "الدرجات حسب الجولة",
+    "Баллы по раундам"
+  ],
+  "Admin analysis · private to you": [
+    "İdarəçi analizi · yalnız sənə",
+    "Análisis del administrador · privado",
+    "Admin-Analyse · nur für dich",
+    "Analyse administrateur · privée",
+    "تحليل المشرف · خاص بك",
+    "Анализ администратора · только для тебя"
+  ],
+  "Tournament summary": [
+    "Turnirin xülasəsi",
+    "Resumen del torneo",
+    "Turnierzusammenfassung",
+    "Résumé du tournoi",
+    "ملخص البطولة",
+    "Итоги турнира"
+  ],
+  "Analysis in progress…": [
+    "Analiz hazırlanır…",
+    "Analizando…",
+    "Analyse läuft…",
+    "Analyse en cours…",
+    "التحليل جارٍ…",
+    "Анализ выполняется…"
+  ],
+  "Appears after the admin requests analysis.": [
+    "İdarəçi analiz istədikdə görünəcək.",
+    "Aparece cuando el administrador solicite el análisis.",
+    "Erscheint, sobald der Admin die Analyse anfordert.",
+    "Apparaît lorsque l’administrateur demande l’analyse.",
+    "يظهر عندما يطلب المشرف التحليل.",
+    "Появится после запроса анализа администратором."
+  ],
+  "Enter a valid 8-character tournament code.": [
+    "Etibarlı 8 simvolluq turnir kodu daxil et.",
+    "Introduce un código de torneo válido de 8 caracteres.",
+    "Gib einen gültigen 8-stelligen Turniercode ein.",
+    "Saisis un code de tournoi valide de 8 caractères.",
+    "أدخل رمز بطولة صالحًا من 8 خانات.",
+    "Введи действительный код турнира из 8 символов."
+  ],
+  "👁 Live tournament · Spectator": [
+    "👁 Canlı turnir · tamaşaçı",
+    "👁 Torneo en directo · espectador",
+    "👁 Live-Turnier · Zuschauer",
+    "👁 Tournoi en direct · spectateur",
+    "👁 بطولة مباشرة · مشاهد",
+    "👁 Турнир в прямом эфире · зритель"
+  ],
+  "Read only · anonymous scores · no player slot used.": [
+    "Yalnız izləmə · anonim ballar · oyunçu yeri tutulmur.",
+    "Solo lectura · puntos anónimos · no ocupa plaza.",
+    "Nur Ansicht · anonyme Punkte · kein Spielerplatz.",
+    "Lecture seule · scores anonymes · aucune place occupée.",
+    "مشاهدة فقط · درجات مجهولة · لا يشغل مقعد لاعب.",
+    "Только просмотр · анонимные баллы · место игрока не занято."
+  ],
+  "Stop watching": [
+    "İzləməni dayandır",
+    "Dejar de mirar",
+    "Zuschauen beenden",
+    "Arrêter de regarder",
+    "أوقف المشاهدة",
+    "Прекратить просмотр"
+  ],
+  "FINISHED": [
+    "TAMAMLANDI",
+    "FINALIZADO",
+    "ABGESCHLOSSEN",
+    "TERMINÉ",
+    "انتهت",
+    "ЗАВЕРШЕНО"
+  ],
+  "● LIVE": [
+    "● CANLI",
+    "● EN DIRECTO",
+    "● LIVE",
+    "● EN DIRECT",
+    "● مباشر",
+    "● В ЭФИРЕ"
+  ],
+  "🏆 Finished": [
+    "🏆 Tamamlandı",
+    "🏆 Finalizado",
+    "🏆 Abgeschlossen",
+    "🏆 Terminé",
+    "🏆 انتهت",
+    "🏆 Завершено"
+  ],
+  "Paused": [
+    "Dayandırılıb",
+    "En pausa",
+    "Pausiert",
+    "En pause",
+    "متوقفة مؤقتًا",
+    "Пауза"
+  ],
+  " decisions": [
+    " qərar",
+    " decisiones",
+    " Entscheidungen",
+    " décisions",
+    " قرارات",
+    " решений"
+  ],
+  "Teams": [
+    "Komandalar",
+    "Equipos",
+    "Teams",
+    "Équipes",
+    "الفرق",
+    "Команды"
+  ],
+  "Player scores": [
+    "Oyunçu balları",
+    "Puntuaciones de jugadores",
+    "Spielerpunkte",
+    "Scores des joueurs",
+    "درجات اللاعبين",
+    "Баллы игроков"
+  ],
+  "Spectator mode unavailable or room missing.": [
+    "Tamaşaçı rejimi bağlıdır və ya otaq tapılmadı.",
+    "Modo espectador cerrado o sala no encontrada.",
+    "Zuschauermodus nicht verfügbar oder Raum nicht gefunden.",
+    "Mode spectateur indisponible ou salon introuvable.",
+    "وضع المشاهد غير متاح أو الغرفة غير موجودة.",
+    "Режим зрителя недоступен или комната не найдена."
+  ],
+  "Separate from research quizzes.": [
+    "Tədqiqat testlərindən ayrıdır.",
+    "Independiente de las pruebas de investigación.",
+    "Unabhängig von Forschungstests.",
+    "Indépendant des tests de recherche.",
+    "منفصل عن اختبارات البحث.",
+    "Отдельно от исследовательских тестов."
+  ],
+  "Completed rounds: ": [
+    "Tamamlanan turlar: ",
+    "Rondas completadas: ",
+    "Abgeschlossene Runden: ",
+    "Tours terminés : ",
+    "الجولات المكتملة: ",
+    "Завершённые раунды: "
+  ],
+  "Budget: ": [
+    "Büdcə: ",
+    "Presupuesto: ",
+    "Budget: ",
+    "Budget : ",
+    "الميزانية: ",
+    "Бюджет: "
+  ],
+  "Last investment: ": [
+    "Son investisiya: ",
+    "Última inversión: ",
+    "Letzte Investition: ",
+    "Dernier investissement : ",
+    "آخر استثمار: ",
+    "Последняя инвестиция: "
+  ],
+  "Hazard occurred": [
+    "Fəlakət baş verdi",
+    "Ocurrió un desastre",
+    "Katastrophe eingetreten",
+    "Catastrophe survenue",
+    "حدثت كارثة",
+    "Произошло бедствие"
+  ],
+  "✓ Decision submitted, waiting for other players.": [
+    "✓ Qərarın qəbul edildi, digər oyunçular gözlənilir.",
+    "✓ Decisión enviada, esperando a los demás jugadores.",
+    "✓ Entscheidung gesendet, warte auf die anderen Spieler.",
+    "✓ Décision envoyée, attente des autres joueurs.",
+    "✓ أُرسل قرارك، بانتظار اللاعبين الآخرين.",
+    "✓ Решение отправлено, ожидание других игроков."
+  ],
+  "✓ Decision submitted, waiting for admin.": [
+    "✓ Qərarın qəbul edildi, idarəçi gözlənilir.",
+    "✓ Decisión enviada, esperando al administrador.",
+    "✓ Entscheidung gesendet, warte auf den Admin.",
+    "✓ Décision envoyée, attente de l’administrateur.",
+    "✓ أُرسل قرارك، بانتظار المشرف.",
+    "✓ Решение отправлено, ожидание администратора."
+  ],
+  "Choose an investment": [
+    "İnvestisiya seç",
+    "Elige una inversión",
+    "Wähle eine Investition",
+    "Choisis un investissement",
+    "اختر استثمارًا",
+    "Выбери инвестицию"
+  ],
+  "Flood": [
+    "Sel",
+    "Inundación",
+    "Überschwemmung",
+    "Inondation",
+    "فيضان",
+    "Наводнение"
+  ],
+  "Power outage": [
+    "Elektrik kəsintisi",
+    "Corte eléctrico",
+    "Stromausfall",
+    "Coupure de courant",
+    "انقطاع الكهرباء",
+    "Отключение электричества"
+  ],
+  "Landslide risk": [
+    "Sürüşmə riski",
+    "Riesgo de deslizamiento",
+    "Erdrutschgefahr",
+    "Risque de glissement de terrain",
+    "خطر انهيار أرضي",
+    "Риск оползня"
+  ],
+  "Water leak": [
+    "Su sızması",
+    "Fuga de agua",
+    "Wasserleck",
+    "Fuite d’eau",
+    "تسرب المياه",
+    "Утечка воды"
+  ],
+  "Hazard": [
+    "Təhlükə",
+    "Riesgo",
+    "Gefahr",
+    "Risque",
+    "خطر",
+    "Опасность"
+  ],
+  "budget points": [
+    "büdcə balı",
+    "puntos de presupuesto",
+    "Budgetpunkte",
+    "points de budget",
+    "نقاط الميزانية",
+    "очков бюджета"
+  ],
+  "Main investment +14, weakest other sector +5; round pressure −1, income +5. Hazard and scenario effects apply.": [
+    "Əsas investisiya +14, ən zəif digər sahə +5; tur təzyiqi −1, gəlir +5. Fəlakət və ssenari təsirləri əlavə olunur.",
+    "Inversión principal +14, otro sector más débil +5; presión −1 e ingreso +5 por ronda. Se aplican efectos del desastre y escenario.",
+    "Hauptinvestition +14, schwächster anderer Bereich +5; Rundendruck −1, Einnahmen +5. Katastrophen- und Szenarioeffekte gelten.",
+    "Investissement principal +14, autre secteur le plus faible +5 ; pression −1, revenu +5 par tour. Effets du scénario et des catastrophes inclus.",
+    "الاستثمار الرئيسي +14، وأضعف قطاع آخر +5؛ ضغط الجولة −1 والدخل +5. تُطبق آثار الكوارث والسيناريو.",
+    "Основная инвестиция +14, слабейший другой сектор +5; давление −1, доход +5 за раунд. Учитываются эффекты бедствий и сценария."
+  ],
+  "🏆 Tournament complete": [
+    "🏆 Turnir tamamlandı",
+    "🏆 Torneo completado",
+    "🏆 Turnier abgeschlossen",
+    "🏆 Tournoi terminé",
+    "🏆 اكتملت البطولة",
+    "🏆 Турнир завершён"
+  ],
+  "Your city score: ": [
+    "Şəhər balın: ",
+    "Tu puntuación urbana: ",
+    "Deine Stadtpunktzahl: ",
+    "Ton score urbain : ",
+    "درجة مدينتك: ",
+    "Твой балл города: "
+  ],
+  "Reward pending": [
+    "Mükafat gözlənilir",
+    "Recompensa pendiente",
+    "Belohnung ausstehend",
+    "Récompense en attente",
+    "المكافأة قيد الانتظار",
+    "Награда ожидается"
+  ],
+  "Player standings": [
+    "Oyunçu sıralaması",
+    "Clasificación de jugadores",
+    "Spielerwertung",
+    "Classement des joueurs",
+    "ترتيب اللاعبين",
+    "Рейтинг игроков"
+  ],
+  "Leave room?": [
+    "Otaqdan çıxmaq istəyirsən?",
+    "¿Salir de la sala?",
+    "Raum verlassen?",
+    "Quitter le salon ?",
+    "هل تغادر الغرفة؟",
+    "Покинуть комнату?"
+  ],
+  "Elimination tournament": [
+    "Eliminasiya turniri",
+    "Torneo de eliminación",
+    "Ausscheidungsturnier",
+    "Tournoi à élimination",
+    "بطولة الإقصاء",
+    "Турнир на выбывание"
+  ],
+  "Shared city management": [
+    "Ortaq şəhər idarəçiliyi",
+    "Gestión de ciudad compartida",
+    "Gemeinsame Stadtverwaltung",
+    "Gestion d’une ville partagée",
+    "إدارة مدينة مشتركة",
+    "Совместное управление городом"
+  ],
+  "Each team manages one city. The server applies the majority investment. Ties use the captain vote, otherwise the weakest sector.": [
+    "Hər komanda bir şəhəri idarə edir. Server ən çox səs alan investisiyanı tətbiq edir. Bərabərlikdə kapitanın səsi, yoxsa ən zəif sahə seçilir.",
+    "Cada equipo gestiona una ciudad. Se aplica la inversión más votada. En empate decide el capitán; si no, el sector más débil.",
+    "Jedes Team verwaltet eine Stadt. Die meistgewählte Investition wird umgesetzt. Bei Gleichstand entscheidet der Kapitän, sonst der schwächste Bereich.",
+    "Chaque équipe gère une ville. L’investissement majoritaire est appliqué. En cas d’égalité, le capitaine décide, sinon le secteur le plus faible.",
+    "يدير كل فريق مدينة واحدة. يطبق الخادم الاستثمار الأكثر تصويتًا. عند التعادل يُرجح صوت القائد، وإلا يُختار أضعف قطاع.",
+    "Каждая команда управляет одним городом. Сервер применяет инвестицию большинства. При равенстве решает голос капитана, иначе — слабейший сектор."
+  ],
+  "Shared Ulukent": [
+    "Ortaq Ulukent",
+    "Ulukent compartido",
+    "Gemeinsames Ulukent",
+    "Ulukent partagé",
+    "أولوكنت المشتركة",
+    "Общий Улукент"
+  ],
+  "Shared budget: ": [
+    "Ortaq büdcə: ",
+    "Presupuesto compartido: ",
+    "Gemeinsames Budget: ",
+    "Budget commun : ",
+    "الميزانية المشتركة: ",
+    "Общий бюджет: "
+  ],
+  "The lowest team is eliminated at rounds 5 and 10; the top two enter the final at round 15.": [
+    "5 və 10-cu turda son komanda çıxır; 15-ci turda ilk iki komanda finala qalır.",
+    "El último equipo queda eliminado en las rondas 5 y 10; los dos primeros pasan a la final en la 15.",
+    "In Runde 5 und 10 scheidet das letzte Team aus; in Runde 15 kommen die besten zwei ins Finale.",
+    "La dernière équipe est éliminée aux tours 5 et 10 ; les deux premières accèdent à la finale au tour 15.",
+    "يُقصى الفريق الأخير في الجولتين 5 و10، ويتأهل أفضل فريقين للنهائي في الجولة 15.",
+    "Последняя команда выбывает в раундах 5 и 10; две лучшие выходят в финал в раунде 15."
+  ],
+  "Your team is eliminated; you can spectate.": [
+    "Komandan ələnib; tamaşaçı kimi izləyə bilərsən.",
+    "Tu equipo fue eliminado; puedes seguir mirando.",
+    "Dein Team ist ausgeschieden; du kannst zuschauen.",
+    "Ton équipe est éliminée ; tu peux regarder.",
+    "تم إقصاء فريقك؛ يمكنك المشاهدة.",
+    "Твоя команда выбыла; можно наблюдать."
+  ],
+  "Vote for an investment": [
+    "İnvestisiyaya səs ver",
+    "Vota una inversión",
+    "Stimme für eine Investition",
+    "Vote pour un investissement",
+    "صوّت لاستثمار",
+    "Проголосуй за инвестицию"
+  ],
+  "Investment costs 8, income 5; low budgets allow small free maintenance.": [
+    "İnvestisiya xərci 8, gəlir 5; az büdcədə kiçik pulsuz təmir mümkündür.",
+    "La inversión cuesta 8, ingreso 5; con poco presupuesto hay mantenimiento gratuito limitado.",
+    "Investition kostet 8, Einnahmen 5; bei wenig Budget sind kleine kostenlose Wartungen möglich.",
+    "Investissement : coût 8, revenu 5 ; petit entretien gratuit si budget faible.",
+    "تكلفة الاستثمار 8 والدخل 5؛ الصيانة المجانية المحدودة متاحة عند انخفاض الميزانية.",
+    "Инвестиция стоит 8, доход 5; при малом бюджете доступно небольшое бесплатное обслуживание."
+  ],
+  "Eliminated": [
+    "Ələnib",
+    "Eliminado",
+    "Ausgeschieden",
+    "Éliminé",
+    "مُقصى",
+    "Выбыл"
+  ],
+  "Game complete": [
+    "Oyun tamamlandı",
+    "Partida completada",
+    "Spiel abgeschlossen",
+    "Partie terminée",
+    "اكتملت اللعبة",
+    "Игра завершена"
+  ],
+  "Shared city members have the same score. There are no individual MVP rewards.": [
+    "Ortaq şəhərdə komanda üzvlərinin balı eynidir. Fərdi MVP mükafatı yoxdur.",
+    "En la ciudad compartida todos los miembros tienen la misma puntuación. No hay premio MVP individual.",
+    "In der gemeinsamen Stadt haben alle Teammitglieder denselben Punktestand. Keine individuelle MVP-Belohnung.",
+    "Dans une ville partagée, tous les membres ont le même score. Pas de récompense MVP individuelle.",
+    "في المدينة المشتركة يحصل أعضاء الفريق على الدرجة نفسها. لا توجد مكافأة فردية لأفضل لاعب.",
+    "В общем городе все участники команды получают одинаковые баллы. Индивидуальной награды MVP нет."
+  ],
+  "Live classroom: ": [
+    "Canlı sinif: ",
+    "Clase en directo: ",
+    "Live-Klasse: ",
+    "Classe en direct : ",
+    "الصف المباشر: ",
+    "Класс онлайн: "
+  ],
+  "Competitive room: ": [
+    "Rəqabət otağı: ",
+    "Sala competitiva: ",
+    "Wettbewerbsraum: ",
+    "Salon compétitif : ",
+    "غرفة تنافسية: ",
+    "Соревновательная комната: "
+  ],
+  "Shared round: ": [
+    "Ortaq tur: ",
+    "Ronda compartida: ",
+    "Gemeinsame Runde: ",
+    "Tour commun : ",
+    "الجولة المشتركة: ",
+    "Общий раунд: "
+  ],
+  "100 KDY + city rank bonus (150 / 100 / 50).": [
+    "100 KDY + şəhər sıralaması bonusu (150 / 100 / 50).",
+    "100 KDY + bonificación por posición urbana (150 / 100 / 50).",
+    "100 KDY + Stadtplatzierungsbonus (150 / 100 / 50).",
+    "100 KDY + bonus de classement urbain (150 / 100 / 50).",
+    "100 KDY + مكافأة ترتيب المدينة (150 / 100 / 50).",
+    "100 KDY + бонус за место города (150 / 100 / 50)."
+  ],
+  "Forfeited / timed out": [
+    "Oyundan çıxıb / vaxt bitib",
+    "Abandono / tiempo agotado",
+    "Aufgegeben / Zeit abgelaufen",
+    "Abandon / temps écoulé",
+    "انسحب / انتهى الوقت",
+    "Выбыл / время истекло"
+  ],
+  "City rank: ": [
+    "Şəhər sırası: ",
+    "Puesto urbano: ",
+    "Stadtplatzierung: ",
+    "Rang de la ville : ",
+    "ترتيب المدينة: ",
+    "Место города: "
+  ],
+  "✓ Submitted": [
+    "✓ Göndərilib",
+    "✓ Enviado",
+    "✓ Gesendet",
+    "✓ Envoyé",
+    "✓ تم الإرسال",
+    "✓ Отправлено"
+  ],
+  "○ Deciding": [
+    "○ Qərar verir",
+    "○ Decidiendo",
+    "○ Entscheidet",
+    "○ Décide",
+    "○ يتخذ القرار",
+    "○ Принимает решение"
+  ],
+  "City: ": [
+    "Şəhər: ",
+    "Ciudad: ",
+    "Stadt: ",
+    "Ville : ",
+    "المدينة: ",
+    "Город: "
+  ],
+  "rounds": [
+    "tur",
+    "rondas",
+    "Runden",
+    "tours",
+    "جولات",
+    "раундов"
+  ],
+  "Pre: ": [
+    "İlkin: ",
+    "Inicial: ",
+    "Vorher: ",
+    "Avant : ",
+    "قبلي: ",
+    "До: "
+  ],
+  "Post: ": [
+    "Son: ",
+    "Final: ",
+    "Nachher: ",
+    "Après : ",
+    "بعدي: ",
+    "После: "
+  ],
+  "Gain: ": [
+    "Fərq: ",
+    "Mejora: ",
+    "Differenz: ",
+    "Écart : ",
+    "الفرق: ",
+    "Разница: "
+  ],
+  "Combined: ": [
+    "Birləşmiş: ",
+    "Combinado: ",
+    "Kombiniert: ",
+    "Combiné : ",
+    "المجموع: ",
+    "Общий балл: "
+  ],
+  "provisional / city only": [
+    "müvəqqəti / yalnız şəhər",
+    "provisional / solo ciudad",
+    "vorläufig / nur Stadt",
+    "provisoire / ville seule",
+    "مؤقت / المدينة فقط",
+    "предварительно / только город"
+  ],
+  "✓ Total KDY earned in this room: ": [
+    "✓ Bu otaqda qazanılan ümumi KDY: ",
+    "✓ KDY total ganado en esta sala: ",
+    "✓ Gesamte KDY in diesem Raum: ",
+    "✓ Total KDY gagné dans ce salon : ",
+    "✓ إجمالي KDY المكتسب في هذه الغرفة: ",
+    "✓ Всего заработано KDY в этой комнате: "
+  ],
+  "Reward credit is being retried.": [
+    "Mükafat yenidən hesablanır.",
+    "Reintentando acreditar recompensa.",
+    "Belohnungsgutschrift wird erneut versucht.",
+    "Nouvelle tentative de crédit de la récompense.",
+    "تجري إعادة محاولة إضافة المكافأة.",
+    "Повторная попытка начислить награду."
+  ],
+  "Combined leaderboard winner: ": [
+    "Birləşmiş sıralamanın qalibi: ",
+    "Ganador de la clasificación combinada: ",
+    "Sieger der kombinierten Rangliste: ",
+    "Vainqueur du classement combiné : ",
+    "فائز الترتيب المشترك: ",
+    "Победитель общего рейтинга: "
+  ],
+  "✦ Live classroom · AI review": [
+    "✦ Canlı sinif · Sİ analizi",
+    "✦ Clase en directo · análisis IA",
+    "✦ Live-Klasse · KI-Auswertung",
+    "✦ Classe en direct · analyse IA",
+    "✦ الصف المباشر · تحليل الذكاء الاصطناعي",
+    "✦ Класс онлайн · анализ ИИ"
+  ],
+  "Class-wide evaluation": [
+    "Sinfin ümumi qiymətləndirilməsi",
+    "Evaluación general de la clase",
+    "Bewertung der gesamten Klasse",
+    "Évaluation globale de la classe",
+    "التقييم العام للصف",
+    "Общая оценка класса"
+  ],
+  "Your private performance feedback": [
+    "Şəxsi performans rəyin",
+    "Tu evaluación privada",
+    "Dein persönliches Leistungsfeedback",
+    "Ton retour individuel privé",
+    "تقييم أدائك الخاص",
+    "Твой личный отзыв о результатах"
+  ],
+  "AI-generated draft based on city indicators, not quiz results.": [
+    "Sİ qaralaması şəhər göstəricilərinə əsaslanır, test nəticələrinə deyil.",
+    "Borrador de IA basado en indicadores urbanos, no en pruebas.",
+    "KI-Entwurf anhand von Stadtindikatoren, nicht Testergebnissen.",
+    "Brouillon IA basé sur les indicateurs urbains, pas sur les tests.",
+    "مسودة بالذكاء الاصطناعي تعتمد على مؤشرات المدينة لا نتائج الاختبارات.",
+    "Черновик ИИ основан на показателях города, а не результатах тестов."
+  ],
+  "The admin requested analysis; it will appear here when ready.": [
+    "İdarəçi analiz istəyib; hazır olduqda görünəcək.",
+    "El administrador solicitó el análisis; aparecerá cuando esté listo.",
+    "Der Admin hat eine Analyse angefordert; sie erscheint, sobald sie fertig ist.",
+    "L’administrateur a demandé l’analyse ; elle apparaîtra une fois prête.",
+    "طلب المشرف التحليل؛ سيظهر عند اكتماله.",
+    "Администратор запросил анализ; он появится после завершения."
+  ],
+  "Waiting for the admin to request the final analysis.": [
+    "İdarəçinin son analizi başlatması gözlənilir.",
+    "Esperando que el administrador solicite el análisis final.",
+    "Warten auf die abschließende Analyse durch den Admin.",
+    "En attente de l’analyse finale demandée par l’administrateur.",
+    "بانتظار طلب المشرف للتحليل النهائي.",
+    "Ожидание запроса итогового анализа администратором."
+  ],
+  "Preparing analysis…": [
+    "Analiz hazırlanır…",
+    "Preparando análisis…",
+    "Analyse wird vorbereitet…",
+    "Préparation de l’analyse…",
+    "جارٍ إعداد التحليل…",
+    "Подготовка анализа…"
+  ],
+  "Evaluation ready.": [
+    "Qiymətləndirmə hazırdır.",
+    "Evaluación lista.",
+    "Auswertung fertig.",
+    "Évaluation prête.",
+    "التقييم جاهز.",
+    "Оценка готова."
+  ],
+  "No completed and consented answers.": [
+    "Tamamlanmış və icazəli cavablar yoxdur.",
+    "No hay respuestas completas con consentimiento.",
+    "Keine abgeschlossenen Antworten mit Einwilligung.",
+    "Aucune réponse complète avec consentement.",
+    "لا توجد إجابات مكتملة بموافقة أصحابها.",
+    "Нет завершённых ответов с согласием."
+  ],
+  "All players must finish.": [
+    "Bütün oyunçular bitirməlidir.",
+    "Todos los jugadores deben terminar.",
+    "Alle Spieler müssen abschließen.",
+    "Tous les joueurs doivent terminer.",
+    "يجب أن ينتهي جميع اللاعبين.",
+    "Все игроки должны завершить игру."
+  ],
+  "Daily API limit reached.": [
+    "Gündəlik API limiti dolub.",
+    "Límite diario de API alcanzado.",
+    "Tägliches API-Limit erreicht.",
+    "Limite quotidienne de l’API atteinte.",
+    "تم بلوغ الحد اليومي للواجهة البرمجية.",
+    "Достигнут дневной лимит API."
+  ],
+  "Room or permissions changed. Try again.": [
+    "Otaq və ya icazələr dəyişdi. Yenidən cəhd et.",
+    "La sala o los permisos cambiaron. Reintenta.",
+    "Raum oder Berechtigungen geändert. Erneut versuchen.",
+    "Le salon ou les autorisations ont changé. Réessaie.",
+    "تغيرت الغرفة أو الأذونات. حاول مجددًا.",
+    "Комната или разрешения изменились. Повтори попытку."
+  ],
+  "AI evaluation (draft)": [
+    "Sİ qiymətləndirməsi (qaralama)",
+    "Evaluación IA (borrador)",
+    "KI-Auswertung (Entwurf)",
+    "Évaluation IA (brouillon)",
+    "تقييم الذكاء الاصطناعي (مسودة)",
+    "Оценка ИИ (черновик)"
+  ],
+  "Test sharing permissions": [
+    "Test paylaşma icazələri",
+    "Permisos para compartir pruebas",
+    "Berechtigungen zur Testfreigabe",
+    "Autorisations de partage des tests",
+    "أذونات مشاركة الاختبارات",
+    "Разрешения на передачу тестов"
+  ],
+  "Apply permissions": [
+    "İcazələri tətbiq et",
+    "Aplicar permisos",
+    "Berechtigungen anwenden",
+    "Appliquer les autorisations",
+    "تطبيق الأذونات",
+    "Применить разрешения"
+  ],
+  "Retrying connection…": [
+    "Bağlantı yenidən qurulur…",
+    "Reconectando…",
+    "Verbindung wird erneut aufgebaut…",
+    "Reconnexion…",
+    "جارٍ إعادة الاتصال…",
+    "Восстановление соединения…"
+  ],
+  "Difficulty": [
+    "Çətinlik",
+    "Dificultad",
+    "Schwierigkeit",
+    "Difficulté",
+    "الصعوبة",
+    "Сложность"
+  ],
+  "Player profile and voluntary research": [
+    "Oyunçu profili və könüllü tədqiqat",
+    "Perfil y participación voluntaria",
+    "Spielerprofil und freiwillige Forschung",
+    "Profil et recherche facultative",
+    "ملف اللاعب والبحث الاختياري",
+    "Профиль и добровольное исследование"
+  ],
+  "Register / profile": [
+    "Qeydiyyat / profil",
+    "Registro / perfil",
+    "Registrierung / Profil",
+    "Inscription / profil",
+    "التسجيل / الملف",
+    "Регистрация / профиль"
+  ],
+  "KDY store / collection": [
+    "KDY mağazası / kolleksiya",
+    "Tienda KDY / colección",
+    "KDY-Shop / Sammlung",
+    "Boutique KDY / collection",
+    "متجر KDY / المجموعة",
+    "Магазин KDY / коллекция"
+  ],
+  "Complete pre-test (voluntary)": [
+    "İlkin testi tamamla (könüllü)",
+    "Completar prueba inicial (opcional)",
+    "Vortest abschließen (freiwillig)",
+    "Terminer le prétest (facultatif)",
+    "أكمل الاختبار القبلي (اختياري)",
+    "Пройти предварительный тест (добровольно)"
+  ],
+  "✓ Pre-test saved to database. Start the game.": [
+    "✓ İlkin test məlumat bazasına yazıldı. Oyuna başla.",
+    "✓ Prueba inicial guardada. Inicia la partida.",
+    "✓ Vortest gespeichert. Starte das Spiel.",
+    "✓ Prétest enregistré. Lance la partie.",
+    "✓ تم حفظ الاختبار القبلي. ابدأ اللعبة.",
+    "✓ Предварительный тест сохранён. Начни игру."
+  ],
+  "Private room · 10 players / Admin tournament · up to 100 players": [
+    "Şəxsi otaq · 10 oyunçu / idarəçi turniri · 100-dək oyunçu",
+    "Sala privada · 10 jugadores / torneo de administrador · hasta 100",
+    "Privater Raum · 10 Spieler / Admin-Turnier · bis 100",
+    "Salon privé · 10 joueurs / tournoi administrateur · jusqu’à 100",
+    "غرفة خاصة · 10 لاعبين / بطولة المشرف · حتى 100 لاعب",
+    "Частная комната · 10 игроков / турнир администратора · до 100 игроков"
+  ],
+  "Resume saved game": [
+    "Saxlanmış oyuna davam et",
+    "Continuar partida guardada",
+    "Gespeichertes Spiel fortsetzen",
+    "Reprendre la partie sauvegardée",
+    "متابعة اللعبة المحفوظة",
+    "Продолжить сохранённую игру"
+  ],
+  "Room / live classroom code": [
+    "Otaq / canlı sinif kodu",
+    "Código de sala / clase",
+    "Raum- / Klassencode",
+    "Code du salon / de la classe",
+    "رمز الغرفة / الصف",
+    "Код комнаты / класса"
+  ],
+  "👁 Watch tournament": [
+    "👁 Turniri izlə",
+    "👁 Ver torneo",
+    "👁 Turnier ansehen",
+    "👁 Regarder le tournoi",
+    "👁 شاهد البطولة",
+    "👁 Смотреть турнир"
+  ],
+  "Room code: ": [
+    "Otaq kodu: ",
+    "Código de sala: ",
+    "Raumcode: ",
+    "Code du salon : ",
+    "رمز الغرفة: ",
+    "Код комнаты: "
+  ],
+  "Online game mode": [
+    "Onlayn oyun rejimi",
+    "Modo de juego en línea",
+    "Online-Spielmodus",
+    "Mode de jeu en ligne",
+    "وضع اللعب عبر الإنترنت",
+    "Режим онлайн-игры"
+  ],
+  "Find ranked match": [
+    "Reytinqə uyğun oyun tap",
+    "Buscar partida clasificatoria",
+    "Ranglistenspiel finden",
+    "Trouver une partie classée",
+    "ابحث عن مباراة مصنفة",
+    "Найти рейтинговый матч"
+  ],
+  "Create room": [
+    "Otaq yarat",
+    "Crear sala",
+    "Raum erstellen",
+    "Créer un salon",
+    "إنشاء غرفة",
+    "Создать комнату"
+  ],
+  "Join room": [
+    "Otağa qoşul",
+    "Unirse a la sala",
+    "Raum beitreten",
+    "Rejoindre un salon",
+    "الانضمام إلى الغرفة",
+    "Войти в комнату"
+  ],
+  "Starting budget (model): ": [
+    "Başlanğıc büdcə (model): ",
+    "Presupuesto inicial (modelo): ",
+    "Startbudget (Modell): ",
+    "Budget initial (modèle) : ",
+    "الميزانية الأولية (نموذج): ",
+    "Начальный бюджет (модель): "
+  ],
+  " · Fixed simulation scale; not a real exchange rate.": [
+    " · Sabit simulyasiya əmsalı; real məzənnə deyil.",
+    " · Escala fija de simulación; no es un tipo de cambio real.",
+    " · Fester Simulationsfaktor; kein echter Wechselkurs.",
+    " · Échelle fixe de simulation ; pas un taux de change réel.",
+    " · معامل محاكاة ثابت؛ ليس سعر صرف حقيقيًا.",
+    " · Фиксированный коэффициент симуляции, не реальный курс."
+  ],
+  "Municipal budget and new investments": [
+    "Bələdiyyə büdcəsi və yeni investisiyalar",
+    "Presupuesto municipal y nuevas inversiones",
+    "Gemeindehaushalt und neue Investitionen",
+    "Budget municipal et nouveaux investissements",
+    "الميزانية البلدية والاستثمارات الجديدة",
+    "Муниципальный бюджет и новые инвестиции"
+  ],
+  "Debt: ": [
+    "Borc: ",
+    "Deuda: ",
+    "Schulden: ",
+    "Dette : ",
+    "الدين: ",
+    "Долг: "
+  ],
+  "Interest per round: ": [
+    "Tur üzrə faiz: ",
+    "Interés por ronda: ",
+    "Zins pro Runde: ",
+    "Intérêt par tour : ",
+    "الفائدة لكل جولة: ",
+    "Процент за раунд: "
+  ],
+  "Unemployment index: ": [
+    "İşsizlik indeksi: ",
+    "Índice de desempleo: ",
+    "Arbeitslosenindex: ",
+    "Indice de chômage : ",
+    "مؤشر البطالة: ",
+    "Индекс безработицы: "
+  ],
+  "Borrow 20 budget points": [
+    "20 büdcə balı borc al",
+    "Pedir prestados 20 puntos",
+    "20 Budgetpunkte leihen",
+    "Emprunter 20 points de budget",
+    "اقترض 20 نقطة ميزانية",
+    "Занять 20 очков бюджета"
+  ],
+  "Repay 20 points": [
+    "20 balı qaytar",
+    "Devolver 20 puntos",
+    "20 Punkte zurückzahlen",
+    "Rembourser 20 points",
+    "سدد 20 نقطة",
+    "Погасить 20 очков"
+  ],
+  "Due round: ": [
+    "Tamamlanma turu: ",
+    "Ronda de finalización: ",
+    "Fertigstellungsrunde: ",
+    "Tour d’achèvement : ",
+    "جولة الإنجاز: ",
+    "Раунд завершения: "
+  ],
+  "3 rounds": [
+    "3 tur",
+    "3 rondas",
+    "3 Runden",
+    "3 tours",
+    "3 جولات",
+    "3 раунда"
+  ],
+  "Living city · economy": [
+    "Canlı şəhər · iqtisadiyyat",
+    "Ciudad viva · economía",
+    "Lebendige Stadt · Wirtschaft",
+    "Ville vivante · économie",
+    "المدينة الحية · الاقتصاد",
+    "Живой город · экономика"
+  ],
+  "Population index": [
+    "Əhali indeksi",
+    "Índice de población",
+    "Bevölkerungsindex",
+    "Indice de population",
+    "مؤشر السكان",
+    "Индекс населения"
+  ],
+  "Employment index": [
+    "Məşğulluq indeksi",
+    "Índice de empleo",
+    "Beschäftigungsindex",
+    "Indice d’emploi",
+    "مؤشر التوظيف",
+    "Индекс занятости"
+  ],
+  "Satisfaction": [
+    "Məmnunluq",
+    "Satisfacción",
+    "Zufriedenheit",
+    "Satisfaction",
+    "الرضا",
+    "Удовлетворённость"
+  ],
+  "Net income / maintenance": [
+    "Xalis gəlir / təmir",
+    "Ingreso neto / mantenimiento",
+    "Nettoeinnahmen / Wartung",
+    "Revenu net / entretien",
+    "صافي الدخل / الصيانة",
+    "Чистый доход / обслуживание"
+  ],
+  "Long-term investments: ": [
+    "Uzunmüddətli investisiyalar: ",
+    "Inversiones a largo plazo: ",
+    "Langfristige Investitionen: ",
+    "Investissements à long terme : ",
+    "الاستثمارات طويلة الأجل: ",
+    "Долгосрочные инвестиции: "
+  ],
+  "round": [
+    "tur",
+    "ronda",
+    "Runde",
+    "tour",
+    "جولة",
+    "раунд"
+  ],
+  "Daily mission: ": [
+    "Gündəlik tapşırıq: ",
+    "Misión diaria: ",
+    "Tagesaufgabe: ",
+    "Mission quotidienne : ",
+    "المهمة اليومية: ",
+    "Ежедневное задание: "
+  ],
+  "Finish an online match with this target: +50 KDY once daily": [
+    "Bu hədəflə onlayn oyunu bitir: gündə bir dəfə +50 KDY",
+    "Completa una partida en línea con esta meta: +50 KDY una vez al día",
+    "Online-Spiel mit diesem Ziel abschließen: einmal täglich +50 KDY",
+    "Termine une partie en ligne avec cet objectif : +50 KDY une fois par jour",
+    "أكمل مباراة عبر الإنترنت بهذا الهدف: +50 KDY مرة يوميًا",
+    "Заверши онлайн-матч с этой целью: +50 KDY раз в день"
+  ],
+  "Achievements: ": [
+    "Nailiyyətlər: ",
+    "Logros: ",
+    "Erfolge: ",
+    "Succès : ",
+    "الإنجازات: ",
+    "Достижения: "
+  ],
+  "City council · four perspectives": [
+    "Bələdiyyə şurası · dörd baxış",
+    "Consejo municipal · cuatro perspectivas",
+    "Stadtrat · vier Perspektiven",
+    "Conseil municipal · quatre perspectives",
+    "المجلس البلدي · أربع وجهات نظر",
+    "Городской совет · четыре взгляда"
+  ],
+  "My priority: ": [
+    "Prioritetim: ",
+    "Mi prioridad: ",
+    "Meine Priorität: ",
+    "Ma priorité : ",
+    "أولويتي: ",
+    "Мой приоритет: "
+  ],
+  "Complete the current consultation.": [
+    "Cari məsləhətləşməni tamamla.",
+    "Completa la consulta actual.",
+    "Schließe die laufende Beratung ab.",
+    "Termine la consultation en cours.",
+    "أكمل الاستشارة الحالية.",
+    "Заверши текущую консультацию."
+  ],
+  "budget": [
+    "büdcə",
+    "presupuesto",
+    "Budget",
+    "budget",
+    "ميزانية",
+    "бюджет"
+  ],
+  "Skip event": [
+    "Hadisəni keç",
+    "Omitir evento",
+    "Ereignis überspringen",
+    "Passer l’événement",
+    "تخطي الحدث",
+    "Пропустить событие"
+  ],
+  "This ending is based on your educational model results.": [
+    "Bu sonluq təhsil modelinin nəticələrinə əsaslanır.",
+    "Este final se basa en los resultados del modelo educativo.",
+    "Dieses Ende beruht auf den Ergebnissen des Bildungsmodells.",
+    "Cette fin repose sur les résultats du modèle éducatif.",
+    "تستند النهاية إلى نتائج النموذج التعليمي.",
+    "Этот финал основан на результатах учебной модели."
+  ],
+  "Pre/post test: ": [
+    "İlkin/son test: ",
+    "Prueba inicial/final: ",
+    "Vor-/Nachtest: ",
+    "Prétest/post-test : ",
+    "الاختبار القبلي/البعدي: ",
+    "Предварительный/итоговый тест: "
+  ],
+  "Complete post-test": [
+    "Son testi tamamla",
+    "Completar prueba final",
+    "Nachtest abschließen",
+    "Terminer le post-test",
+    "أكمل الاختبار البعدي",
+    "Пройти итоговый тест"
+  ]
+}
