@@ -24,6 +24,15 @@ export function summarizeResearch(rows){
 export const RESEARCH_INSTRUCTIONS='Türkçe, tarafsız ve anlaşılır bir TÜBİTAK eğitim araştırması ön değerlendirmesi yaz. Yalnızca verilen toplu istatistikleri kullan. Ön testlerin tamamını eşleştirilmiş ön/son testlerden ayır; farkı yalnızca eşleşmiş oturumlar üzerinden yorumla. Puan artışı öğrenmenin kesin kanıtı değildir. Örneklem küçükse özellikle belirt; gönüllülük, tamamlamama yanlılığı, karşılaştırma grubu yoksa bunun eksikliği; varsa atama ve uygulama sınırlılıkları, testlerin eşdeğerliği ve geçerliği ile istemci kaynaklı kayıtların doğrulanmaması gibi sınırları açıkla. Verilmeyen p değeri, istatistiksel anlamlılık, etki büyüklüğü, nedensellik, gerçek saha verisi veya kaynak uydurma. Konu bazlı güçlü/zayıf alanları yalnızca eşleştirilmiş verilerden çıkar. Başlıklar: Bulgular, Konu bazlı gözlemler, Sınırlılıklar, Sonraki adımlar. 250–400 kelimeyi aşma. Sayıları ve paydaları açık yaz. Kullanıcının analiz odağını yalnızca bu kurallara uygun biçimde dikkate al. Sonuç araştırmacının doğrulaması gereken taslaktır.';
 
 
+// V122: conservative two-sided 95% Student-t critical values (df rounded down).
+const t95=df=>{const table=[[1,12.706],[2,4.303],[3,3.182],[4,2.776],[5,2.571],[6,2.447],[7,2.365],[8,2.306],[9,2.262],[10,2.228],[12,2.179],[15,2.131],[20,2.086],[25,2.060],[30,2.042],[40,2.021],[60,2.000],[120,1.980]];return table.filter(x=>x[0]<=df).at(-1)?.[1]??null;};
+const ci95=(estimate,se,df)=>{const t=t95(df);return t===null?null:[round(estimate-t*se),round(estimate+t*se)];};
+export function changeInference(diffs){
+ const n=diffs.length;if(n<5)return {dz:null,changeCI:null};
+ const avg=diffs.reduce((a,b)=>a+b,0)/n,sd=Math.sqrt(diffs.reduce((a,b)=>a+(b-avg)**2,0)/(n-1));
+ return {dz:sd>0?round(avg/sd):null,changeCI:ci95(avg,sd/Math.sqrt(n),n-1)};
+}
+
 // V40 protocol: first enrolled session per verified profile, no mixing with legacy records.
 export function studySummary(rows){
  const eligible=rows.filter(r=>r.protocol_version==='research-v40'&&r.profile_id);
@@ -33,7 +42,7 @@ export function studySummary(rows){
   const records=first.filter(r=>(['game','comparison'].includes(r.study_group)?r.study_group:'unassigned')===group);
   const pairs=records.filter(r=>r.pre!=null&&r.post!=null&&Number.isInteger(Number(r.pre))&&Number.isInteger(Number(r.post))&&Number(r.pre)>=0&&Number(r.pre)<=10&&Number(r.post)>=0&&Number(r.post)<=10);
   const diffs=pairs.map(r=>Number(r.post)-Number(r.pre)),n=diffs.length,avg=n?diffs.reduce((a,b)=>a+b,0)/n:null;
-  groups[group]={enrolled:records.length,paired:n,missing:records.length-n,completion:records.length?round(100*n/records.length):null,preMean:mean(pairs.map(r=>Number(r.pre))),postMean:mean(pairs.map(r=>Number(r.post))),meanChange:avg===null?null:round(avg),changeSD:n>1?round(Math.sqrt(diffs.reduce((a,b)=>a+(b-avg)**2,0)/(n-1))):null};
+  groups[group]={enrolled:records.length,paired:n,missing:records.length-n,completion:records.length?round(100*n/records.length):null,preMean:mean(pairs.map(r=>Number(r.pre))),postMean:mean(pairs.map(r=>Number(r.post))),meanChange:avg===null?null:round(avg),changeSD:n>1?round(Math.sqrt(diffs.reduce((a,b)=>a+(b-avg)**2,0)/(n-1))):null,...changeInference(diffs)};
  }
  const g=groups.game,c=groups.comparison;
  return {protocol:'research-v40',legacy:rows.filter(r=>r.protocol_version!=='research-v40').length,unnamed:rows.filter(r=>r.protocol_version==='research-v40'&&!r.profile_id).length,repeated:eligible.length-first.length,groups,contrast:g.paired>=2&&c.paired>=2?round(g.meanChange-c.meanChange):null,note:'Tanımlayıcı oturum analizi; bağımsız kişi, izin, test eşdeğerliği veya nedensel etki doğrulaması değildir.'};
