@@ -1,5 +1,5 @@
 import {initialCity,stepShared,cityScore,CITY_KEYS} from './shared-city.mjs';
-export const roundLimit=r=>r?.hosted&&r.mode==='quick5'?5:r?.hosted&&r.mode==='quick10'?10:20;
+export const roundLimit=r=>r?.mode==='quick5'?5:r?.hosted&&r.mode==='quick10'?10:20;
 export const shortSchedule=(random=Math.random,limit=5)=>Object.fromEntries((limit===10?[3,7]:[3]).map(t=>[t,['flood','power','slope','leak'][Math.floor(random()*4)]]));
 export function shortCity(r,p){return p.shortCity||{...initialCity(),budget:({easy:130,normal:100,hard:85}[r.difficulty]||100)};}
 export function shortDecision(r,p,key){
