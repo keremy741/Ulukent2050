@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {advance,city,dailyIncome,newGame,orders,resolveEvent,validSave} from '../public/story-engine.mjs';
+import {advance,capacity,city,dailyIncome,newGame,orders,resolveEvent,validSave} from '../public/story-engine.mjs';
 import {buildDistrictProject,districtFeedback,farmerMemory,floodWeek,openAllianceBridge,prepareFlood,recoverDistrict,recoveryOptions,startFloodWeek} from '../public/story-districts.mjs';
-import {scoreWeeklyCity,weeklyObjective} from '../story-weekly.mjs';
+import {adjustWeeklyInvestment,scoreWeeklyCity,weeklyObjective} from '../story-weekly.mjs';
 
 test('school district projects trade access for cost and residents react after two days',()=>{
   const initial=newGame();
@@ -79,4 +79,27 @@ test('weekly objectives keep the active V91 week stable and reward different dec
   const sample={values:[90,50,50,90,50,50],budget:45};
   assert.ok(scoreWeeklyCity(sample,'flood')>scoreWeeklyCity(sample,'transit'));
   assert.ok(scoreWeeklyCity({...sample,budget:90},'transit')>scoreWeeklyCity(sample,'transit'));
+});
+test('market district branches change the city economy and can only be chosen once',()=>{
+  const fresh=newGame();
+  fresh.levels.hall=2;
+  fresh.levels.market=1;
+  assert.equal(buildDistrictProject(fresh,'market','storage'),null);
+  const local=buildDistrictProject(fresh,'market','local');
+  assert.equal(local.goods.wheat,fresh.goods.wheat-6);
+  const wheat=s=>orders(s).find(o=>o.id==='bread').reward;
+  assert.equal(wheat(local),wheat(fresh)+4);
+  fresh.levels.warehouse=2;
+  const storage=buildDistrictProject(fresh,'market','storage');
+  assert.equal(capacity(storage),capacity(fresh)+10);
+  assert.equal(buildDistrictProject(storage,'market','local'),null);
+  assert.ok(validSave(storage)&&validSave(local));
+});
+test('the new weekly investment rules reduce repeats and reward linked transit investments',()=>{
+  const initial={values:[50,50,50,50,50,50],budget:80};
+  const history=[{sector:'access'},{sector:'access'},{sector:'nature'}];
+  assert.equal(adjustWeeklyInvestment(initial,'balance','access',history),initial);
+  assert.equal(adjustWeeklyInvestment(initial,'flood','access',history).values[4],40);
+  assert.equal(adjustWeeklyInvestment(initial,'transit','access',history).values[4],46);
+  assert.equal(initial.values[4],50);
 });

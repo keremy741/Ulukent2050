@@ -17,6 +17,17 @@ export function scoreWeeklyCity(city,goal){
   if(goal==='transit')return Math.round(.55*city.values[4]+.25*Math.min(100,city.budget)+.2*cityScore(city.values));
   return cityScore(city.values);
 }
+export function adjustWeeklyInvestment(city,goal,sector,history){
+  if(goal==='balance')return city;
+  const index=CITY_KEYS.indexOf(sector);
+  const repetitions=history.filter(turn=>turn.sector===sector).length;
+  const values=[...city.values];
+  values[index]=Math.max(0,values[index]-Math.min(10,repetitions*5));
+  if(goal==='transit'&&sector==='access'&&['housing','nature','power'].includes(history.at(-1)?.sector)){
+    values[index]=Math.min(100,values[index]+6);
+  }
+  return {...city,values};
+}
 
 export async function makeStoryWeekly(db, json) {
   await db.exec(`CREATE TABLE IF NOT EXISTS story_weekly_runs (
@@ -52,7 +63,8 @@ export async function makeStoryWeekly(db, json) {
         if(body.turn===0)await start.run(id,week,JSON.stringify(initialCity()));
         const current=await get.get(id,week);
         if(!current||current.turn!==body.turn)return json(res,409,{error:'weekly_turn'});
-        const city=stepShared(current.city,[body.sector],challenge.scenario,challenge.hazards[current.turn]);
+        const stepped=stepShared(current.city,[body.sector],challenge.scenario,challenge.hazards[current.turn]);
+        const city=adjustWeeklyInvestment(stepped,goal,body.sector,current.history);
         if(goal==='transit')city.budget=Math.max(0,city.budget-TRANSIT_COST[body.sector]);
         const score=scoreWeeklyCity(city,goal);
         const history=[{turn:current.turn+1,sector:body.sector,hazard:challenge.hazards[current.turn],score,budget:city.budget}];

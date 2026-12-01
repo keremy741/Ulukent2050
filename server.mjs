@@ -1,6 +1,6 @@
 import http from 'node:http';
 import {openDatabase} from './database.mjs';
-import { readFileSync } from 'node:fs';
+import { createReadStream, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomBytes,createHash } from 'node:crypto';
@@ -34,10 +34,32 @@ const social=await makeSocial(db,aiProfile,allow,json);
 const storyCloud=await makeStoryCloud(db,aiProfile,allow,json);
 const localTranslations=JSON.parse(readFileSync(join(root,'i18n-v35-data.json'),'utf8'));
 const handleAdmin=await makeAdmin(db,root,allow,body,json,()=>({configured:!!apiKey,model,maxDaily,lastAIError}),ai,handleLiving.adminLive,aiUsage);
+const storyLabFiles=new Set(['belediye-ekibi.webp','delta-haritasi.webp','delta-once-sonra.webp','kopru-acilisi.webp','okul-mahallesi.webp','ulukent-vadi.webp',
+ 'tarla-durumlari.png','mahalle-parcalari.png','tarla-harita.webp','mahalle-harita.webp','delta-deneme.js','ilk-gun.js','yarisma-denge.js','tasarim.css']);
+const labMime={webp:'image/webp',png:'image/png',js:'text/javascript',css:'text/css'};
 const app=http.createServer(async(req,res)=>{try{
 const url=new URL(req.url,'http://localhost'),path=url.pathname,ip=req.socket.remoteAddress||'unknown';
 if(await handleAdmin(req,res,path,ip))return;
 if(await handleLiving(req,res,path,ip))return;
+if((req.method==='GET'||req.method==='HEAD')&&path==='/story-lab'){res.writeHead(308,{Location:'/story-lab/'});return res.end();}
+if((req.method==='GET'||req.method==='HEAD')&&path==='/story-lab/'){
+ const data=readFileSync(join(root,'public','story-lab-v93','index.html'));
+ res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'});
+ return res.end(req.method==='HEAD'?undefined:data);
+}
+if((req.method==='GET'||req.method==='HEAD')&&path.startsWith('/story-lab/gorseller/')){
+ const name=path.slice('/story-lab/gorseller/'.length);
+ if(!storyLabFiles.has(name))return json(res,404,{error:'not_found'});
+ const file=join(root,'public','story-lab-v93','gorseller',name),{size}=statSync(file);
+ const contentType=labMime[name.split('.').at(-1)];
+ res.writeHead(200,{'Content-Type':contentType+(contentType.startsWith('text/')?'; charset=utf-8':''),
+   'Content-Length':size,'Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff'});
+ if(req.method==='HEAD')return res.end();
+ const stream=createReadStream(file);
+ stream.on('error',()=>res.destroy());
+ res.on('close',()=>stream.destroy());
+ return stream.pipe(res);
+}
 if(req.method==='GET'&&Object.hasOwn({'/story':1,'/story.html':1,'/story-engine.mjs':1,'/story-ui.mjs':1,'/story-progress.mjs':1,'/story-work.mjs':1,'/story-districts.mjs':1,'/story-online-ui.mjs':1},path)){const file=path==='/story'?'story.html':path.slice(1),mime=file.endsWith('.mjs')?'text/javascript':'text/html';res.writeHead(200,{'Content-Type':mime+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'});return res.end(readFileSync(join(root,'public',file)));}
 if(req.method==='GET'&&Object.hasOwn({'/manifest.webmanifest':1,'/sw.js':1,'/ulukent-icon.svg':1,'/offline.html':1},path)){const mime={'/manifest.webmanifest':'application/manifest+json','/sw.js':'text/javascript','/ulukent-icon.svg':'image/svg+xml','/offline.html':'text/html'};res.writeHead(200,{'Content-Type':mime[path]+'; charset=utf-8','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'});return res.end(readFileSync(join(root,'public',path.slice(1))));}
 if(req.method==='GET'&&(path==='/'||path==='/index.html')){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store, max-age=0','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'});return res.end(html);}

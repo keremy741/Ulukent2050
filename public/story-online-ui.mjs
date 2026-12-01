@@ -416,15 +416,20 @@ export function setupStoryOnline({ T, current, restore, buildingName,bridgeReady
       ['allianceTitle', 'Belediye ittifakları', 'Municipal alliances'],
       ['allianceList', 'İttifakları yönet', 'Manage alliances'],
       ['weeklyTitle','Haftalık şehir geliştirme yarışması','Weekly city development competition'],
-      ['weeklyNote','Herkes aynı senaryoda beş karar verir. Yarışma pazartesi 00.00 UTC’de yenilenir.',
-        'Everyone makes five decisions in the same scenario. The competition resets Monday at 00:00 UTC.'],
+      ['weeklyNote','Herkes aynı senaryoda beş karar verir. Sonraki yarışma ',
+        'Everyone makes five decisions in the same scenario. Next competition '],
       ['weeklyOpen','Yarışmayı aç','Open competition'],
+      ['weeklyPractice','Yarışma antrenmanı','Practice the competition'],
       ['marketTitle','Oyuncu pazarı','Player market'],
       ['marketNote','Pazarda ayrı bir çevrimiçi stok ve kredi kullanılır. Pazar ürünlerini burada üretebilir ve diğer oyunculardan alabilirsin.',
         'The market uses its own online stock and credits. Produce trade goods here or buy them from other players.'],
       ['marketOpen','Pazarı aç veya yenile','Open or refresh market'],
     ]) ui(id).textContent = T(tr, en);
     renderSummary();
+    const now=Date.now();
+    const week=Math.floor((Math.floor(now/86_400_000)+3)/7);
+    const resetAt=new Date(((week+1)*7-3)*86_400_000);
+    ui('weeklyNote').textContent+=resetAt.toLocaleString(T('tr-TR','en-GB'),{weekday:'long',hour:'2-digit',minute:'2-digit'});
     if(weeklyLanguage!==T(0,1))renderWeekly();
     if(marketLanguage!==T(0,1))drawMarket();
   }
