@@ -177,7 +177,7 @@ export async function makeLiving(db,allow,body,json,ai,aiStatus){
    const profile=await db.prepare('SELECT id,name FROM player_profiles WHERE id=? AND disabled=false').get(b.profileId);
    if(!profile)return {status:404,error:'profile_missing'};
    const anonymous='Silinmiş-'+profile.id.slice(0,12);
-   await db.prepare('UPDATE player_profiles SET name=?,token_hash=?,disabled=true WHERE id=?').run(anonymous,token()+token(),profile.id);
+   await db.prepare('UPDATE player_profiles SET name=?,token_hash=?,disabled=true,recovery_hash=NULL,recovery_expires=NULL,name_key=NULL WHERE id=?').run(anonymous,token()+token(),profile.id);
    await db.prepare('UPDATE player_ranks SET listed=false WHERE profile_id=?').run(profile.id);
    for(const room of rooms.values()){let changed=false;for(const [key,p] of room.players){if(p.profileId!==profile.id)continue;changed=true;p.name=anonymous;await db.prepare('UPDATE room_chat SET name=? WHERE round_id=? AND alias=?').run(anonymous,room.roundId,p.alias);if(room.phase==='waiting'){room.players.delete(key);if(room.owner===p)room.owner=[...room.players.values()][0];if(p.team&&room.captains?.[p.team]===p.alias)delete room.captains[p.team];}else{p.left=true;p.last=0;if(room.phase==='playing'){p.forfeited=true;p.pending=null;}if(room.owner===p)room.owner=[...room.players.values()].find(x=>!x.left&&!x.forfeited);}}if(changed){room.analysis=null;voice.clear(room);advance(room);await store.save(room);}}
    return {ok:true};

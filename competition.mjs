@@ -12,9 +12,9 @@ export async function makeCompetition(db,allow,body,json){
  async function assignment(id){return await db.prepare('SELECT study_group,min_minutes FROM study_assignments WHERE profile_id=?').get(id)||{study_group:'unassigned',min_minutes:0};}
  // Reserve all historical names without modifying any existing profile or research result.
  await db.exec('CREATE TABLE IF NOT EXISTS player_name_claims(name_key TEXT PRIMARY KEY)');
- await db.exec('ALTER TABLE player_profiles ADD COLUMN IF NOT EXISTS disabled BOOLEAN NOT NULL DEFAULT false');
- const existing=await db.prepare('SELECT name FROM player_profiles WHERE disabled=false').all();
- for(const name of new Set(existing.map(p=>normalizePlayerName(p.name))))await db.prepare('INSERT INTO player_name_claims(name_key) VALUES(?) ON CONFLICT DO NOTHING').run(name);
+ await db.exec('ALTER TABLE player_profiles ADD COLUMN IF NOT EXISTS disabled BOOLEAN NOT NULL DEFAULT false; ALTER TABLE player_profiles ADD COLUMN IF NOT EXISTS name_key TEXT; ALTER TABLE player_profiles ADD COLUMN IF NOT EXISTS recovery_hash TEXT; ALTER TABLE player_profiles ADD COLUMN IF NOT EXISTS recovery_expires BIGINT; CREATE UNIQUE INDEX IF NOT EXISTS profile_recovery_hash ON player_profiles(recovery_hash) WHERE recovery_hash IS NOT NULL; CREATE INDEX IF NOT EXISTS profile_name_key ON player_profiles(name_key) WHERE disabled=false');
+ const existing=await db.prepare('SELECT id,name,name_key FROM player_profiles WHERE disabled=false').all();
+ for(const name of new Set(existing.map(p=>normalizePlayerName(p.name))))await db.prepare('INSERT INTO player_name_claims(name_key) VALUES(?) ON CONFLICT DO NOTHING').run(name);for(const p of existing){const key=normalizePlayerName(p.name);if(p.name_key!==key)await db.prepare('UPDATE player_profiles SET name_key=? WHERE id=? AND disabled=false').run(key,p.id);}
  async function profile(b){if(typeof b?.profileToken!=='string'||!/^[a-f0-9]{64}$/.test(b.profileToken))return null;return (await db.prepare('SELECT id,name FROM player_profiles WHERE token_hash=? AND disabled=false').get(hash(b.profileToken)))||null;}
  async function researchFor(id,profileId){if(!uuid(id))return null;return (await db.prepare('SELECT r.id,r.created_at,r.pre,r.post,r.pre_answers,r.post_answers,r.scenario,r.difficulty,i.pre_raw,i.post_raw,i.study_group,i.min_minutes FROM research r JOIN research_identity i ON i.research_id=r.id WHERE r.id=? AND i.profile_id=?').get(id,profileId))||null;}
  async function handler(req,res,path,ip){
@@ -24,12 +24,14 @@ export async function makeCompetition(db,allow,body,json){
   if(!allow('competition:'+ip,300,60000)){json(res,429,{error:'rate_limit'});return true;}
   const b=await body(req);
   if(path==='/api/profile'){
+   if(b.action==='recovery-create'){const p=await profile(b);if(!p){json(res,401,{error:'profile_required'});return true;}if(!allow('recovery-create:'+p.id,5,3600000)){json(res,429,{error:'rate_limit'});return true;}const code=randomBytes(20).toString('hex');const updated=await db.prepare('UPDATE player_profiles SET recovery_hash=?,recovery_expires=NULL WHERE id=? AND token_hash=? AND disabled=false RETURNING id').get(hash(code),p.id,hash(b.profileToken));if(!updated){json(res,401,{error:'profile_required'});return true;}json(res,200,{code});return true;}
+   if(b.action==='recover'){if(!allow('profile-recover:'+ip,20,900000)){json(res,429,{error:'rate_limit'});return true;}const code=typeof b.code==='string'?b.code.trim().toLowerCase():'';if(!/^[a-f0-9]{40}$/.test(code)){json(res,400,{error:'invalid_recovery'});return true;}const token=randomBytes(32).toString('hex'),next=randomBytes(20).toString('hex');const p=await db.prepare('UPDATE player_profiles SET token_hash=?,recovery_hash=?,recovery_expires=NULL WHERE recovery_hash=? AND disabled=false AND (recovery_expires IS NULL OR recovery_expires>=?) RETURNING id,name').get(hash(token),hash(next),hash(code),Date.now());if(!p){json(res,401,{error:'invalid_recovery'});return true;}json(res,200,{...p,token,recoveryCode:next});return true;}
    if(b.action==='get'){const p=await profile(b);const a=p?await assignment(p.id):null;json(res,p?200:401,p?{id:p.id,name:p.name,studyGroup:a.study_group,minMinutes:a.min_minutes}:{error:'profile_required'});return true;}
    if(!allow('profile-create:'+ip,25,3600000)){json(res,429,{error:'rate_limit'});return true;}
    const name=typeof b.name==='string'?b.name.normalize('NFKC').trim().replace(/\s+/gu,' '):'';
    if(b.action!=='register'||b.consent!==true||name.length<2||name.length>24||!(/^[\p{L}\p{M}\p{N} _.-]+$/u.test(name))||/\d{6,}/.test(name)){json(res,400,{error:'invalid_name'});return true;}
    const token=randomBytes(32).toString('hex'),id=randomBytes(16).toString('hex');
-   const claim=await db.prepare('WITH reserved AS (INSERT INTO player_name_claims(name_key) VALUES(?) ON CONFLICT DO NOTHING RETURNING name_key) INSERT INTO player_profiles(id,name,token_hash,created_at) SELECT ?,?,?,? FROM reserved').run(normalizePlayerName(name),id,name,hash(token),Date.now());
+   const claim=await db.prepare('WITH reserved AS (INSERT INTO player_name_claims(name_key) VALUES(?) ON CONFLICT DO NOTHING RETURNING name_key) INSERT INTO player_profiles(id,name,token_hash,created_at,name_key) SELECT ?,?,?,?,name_key FROM reserved').run(normalizePlayerName(name),id,name,hash(token),Date.now());
    if(!claim.changes){json(res,409,{error:'name_taken'});return true;}json(res,201,{id,name,token});return true;
   }
   const p=await profile(b);if(!p){json(res,401,{error:'profile_required'});return true;}
