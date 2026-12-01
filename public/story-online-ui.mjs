@@ -78,6 +78,7 @@ export function setupStoryOnline({ T, current, restore, buildingName,bridgeReady
         status('Ana oyundan profilini yeniden aç.', 'Reopen your profile in the main game.');
       } else if (err.message === 'backup_required') {
         status('Önce buluta bir yedek kaydet.', 'Save a cloud backup first.');
+      } else if (err.message.startsWith('aid_')||err.message==='alliance_unavailable') {status('Yardım kullanılamıyor: günlük sınır, geçerli müttefik veya aktif iş gerekiyor.','Aid unavailable: daily limit, active ally or active job required.');
       } else if (err.message.startsWith('weekly_')) {
         status('Yarışma ilerlemesi değişti. Yarışmayı yeniden aç.', 'Competition progress changed. Reopen the competition.');
       } else if (err.message.startsWith('market_')) {
@@ -142,6 +143,31 @@ export function setupStoryOnline({ T, current, restore, buildingName,bridgeReady
   setInterval(()=>{
     if(!document.hidden&&auto.checked&&lastSaved&&token()===ownerToken&&fingerprint(current())!==lastSaved)void run(write);
   },120_000);
+  async function syncReward(api,action,fields){
+    if(!revision||!lastSaved||fingerprint(current())!==lastSaved)throw Error('backup_required');
+    const original=fingerprint(current()),generation=linkGeneration;
+    const result=await api(action,{...fields,revision});
+    if(generation!==linkGeneration)return false;
+    cloudSnapshot=result;
+    if(fingerprint(current())!==original){auto.checked=false;renderSummary();throw Error('revision_conflict');}
+    restore(result.save);revision=result.revision;lastSaved=fingerprint(current());renderSummary();return true;
+  }
+  async function listAid(api){
+    const {offers}=await api('aid-list'),host=ui('aidRows');host.replaceChildren();
+    if(!offers.length){host.textContent=T('Bekleyen müttefik yardımı yok.','No pending ally aid.');return;}
+    for(const offer of offers){
+      const row=document.createElement('div');row.className='item';
+      const label=document.createElement('p');label.textContent=offer.name+' · '+(offer.kind==='construction'?T('İnşaat yardımı','Construction aid'):T('Üretim yardımı','Production aid'));row.append(label);
+      const s=current(),jobs=offer.kind==='construction'?s.jobs.map(j=>[j.id,j]):Object.entries(s.crops);
+      for(const [id,j] of jobs.filter(([,j])=>j.readyAt>Date.now())){
+        const b=document.createElement('button');b.type='button';b.textContent=T('Yardımı kullan: ','Use aid: ')+buildingName(id);
+        b.onclick=()=>run(async request=>{if(await syncReward(request,'aid-claim',{other:offer.sender,kind:offer.kind,job:id})){await listAid(request);status('Yardım kullanıldı.','Aid applied.');}});
+        row.append(b);
+      }
+      host.append(row);
+    }
+  }
+  ui('aidList').onclick=()=>run(listAid);
   function setVisits(enabled) {
     return run(async api => {
       await api('visibility', { enabled });
@@ -209,6 +235,7 @@ export function setupStoryOnline({ T, current, restore, buildingName,bridgeReady
         else control('leave', 'Daveti kapat', 'Dismiss invitation');
       }
       if (friend.state === 'accepted'){
+        for(const kind of ['production','construction']){const b=document.createElement('button');b.type='button';b.textContent=kind==='production'?T('Üretim yardımı gönder','Send production aid'):T('İnşaat yardımı gönder','Send construction aid');b.onclick=()=>run(async request=>{await request('aid-offer',{other:friend.id,kind});status('Yardım gönderildi.','Aid sent.');});row.append(b);}
         const project=document.createElement('div');
         const open=document.createElement('button');
         open.type='button';
@@ -351,6 +378,9 @@ export function setupStoryOnline({ T, current, restore, buildingName,bridgeReady
     }
     text('p',T('Pazar kredisi ','Market credits ')+account.credits+' · '+Object.entries(marketGoods)
       .map(([id,label])=>label[locale]+' '+account[id]).join(' · '));
+    text('h3',T('Şehre malzeme gönder','Send supplies to city'));
+    text('p',T('Önce mevcut şehrini buluta kaydet. Pazardan şehre tek yönlü malzeme aktarılır; yerel ürünler pazara satılamaz.','Back up your current city first. Supplies move one way from market to city; local goods cannot be sold online.'));
+    for(const [good,label] of Object.entries(marketGoods)){if(account[good]<=0)continue;const qty=Math.min(5,account[good]);control(T('Şehre gönder: ','Send to city: ')+qty+' '+label[locale],()=>{if(!confirm(T('Pazar stokundan şehrine aktar?','Transfer from market stock to your city?')))return;void run(async request=>{if(await syncReward(request,'supply-deliver',{good,amount:qty})){marketData=await request('market');drawMarket();ui('marketStatus').textContent=T('Malzeme şehrine ulaştı.','Supplies delivered to your city.');}},'marketStatus');});}
     if(account.job){
       text('p',T('Üretim ','Producing ')+marketGoods[account.job][locale]+' · '+
         new Date(account.ready_at).toLocaleTimeString(T('tr-TR','en-GB')));
@@ -394,7 +424,7 @@ export function setupStoryOnline({ T, current, restore, buildingName,bridgeReady
     if (event.key !== 'ulukent-v20-profile') return;
     unlink();
     ui('cloudCities').replaceChildren();
-    ui('allianceRows').replaceChildren();
+    ui('allianceRows').replaceChildren();ui('aidRows').replaceChildren();
     ui('cloudStatus').textContent = '';
     weekly=undefined;
     ui('weeklyBody').replaceChildren();
@@ -414,15 +444,15 @@ export function setupStoryOnline({ T, current, restore, buildingName,bridgeReady
       ['cloudHide', 'Şehir paylaşımını kapat', 'Turn off city sharing'],
       ['cloudFriends', 'Arkadaş şehirlerini göster', 'Show friend cities'],
       ['allianceTitle', 'Belediye ittifakları', 'Municipal alliances'],
-      ['allianceList', 'İttifakları yönet', 'Manage alliances'],
+      ['allianceList', 'İttifakları yönet', 'Manage alliances'],['aidList','Gelen müttefik yardımları','Incoming ally aid'],
       ['weeklyTitle','Haftalık şehir geliştirme yarışması','Weekly city development competition'],
       ['weeklyNote','Herkes aynı senaryoda beş karar verir. Sonraki yarışma ',
         'Everyone makes five decisions in the same scenario. Next competition '],
       ['weeklyOpen','Yarışmayı aç','Open competition'],
       ['weeklyPractice','Yarışma antrenmanı','Practice the competition'],
       ['marketTitle','Oyuncu pazarı','Player market'],
-      ['marketNote','Pazarda ayrı bir çevrimiçi stok ve kredi kullanılır. Pazar ürünlerini burada üretebilir ve diğer oyunculardan alabilirsin.',
-        'The market uses its own online stock and credits. Produce trade goods here or buy them from other players.'],
+      ['marketNote','Pazar stokundan buluta kaydedilmiş şehrine malzeme gönderebilirsin. Yerel stok online ekonomiye geri aktarılamaz.',
+        'Send market supplies to your backed-up city. Local inventory cannot move back into the online economy.'],
       ['marketOpen','Pazarı aç veya yenile','Open or refresh market'],
     ]) ui(id).textContent = T(tr, en);
     renderSummary();

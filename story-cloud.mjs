@@ -1,4 +1,4 @@
-import { migrateSave, PLOTS } from './public/story-engine.mjs';
+import { migrateSave, PLOTS, capacity } from './public/story-engine.mjs';
 import { makeStoryWeekly } from './story-weekly.mjs';
 import { makeStoryMarket } from './story-market.mjs';
 
@@ -100,6 +100,27 @@ export async function makeStoryCloud(db, auth, allow, json) {
   const bridgeKey='first_id=? AND second_id=? AND friendship_at=?';
   const bridgeRow='SELECT stone_by,road_by FROM story_alliance_bridges WHERE '+bridgeKey;
 
+  await db.exec(`CREATE TABLE IF NOT EXISTS story_aid (
+    sender TEXT NOT NULL REFERENCES player_profiles(id), recipient TEXT NOT NULL REFERENCES player_profiles(id),
+    day INTEGER NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('production','construction')),
+    friendship_at BIGINT NOT NULL, claimed BOOLEAN NOT NULL DEFAULT false,
+    PRIMARY KEY(sender,day,kind), UNIQUE(recipient,day,kind), CHECK(sender<>recipient)
+  )`);
+  const readLocked='SELECT revision,save FROM story_cloud WHERE profile_id=? FOR UPDATE';
+  async function revise(query,id,revision,mutate){
+    if(!Number.isInteger(revision)||revision<1||revision>=2147483647)return {error:'revision_conflict'};
+    const row=await query(readLocked).get(id);
+    if(!row)return {error:'backup_required'};
+    if(row.revision!==revision)return {error:'revision_conflict'};
+    let save;try{save=migrateSave(row.save);}catch{}
+    if(!save)return {error:'invalid_save'};
+    const error=await mutate(query,save);
+    if(error)return {error};
+    const now=Date.now();
+    const data=await query('UPDATE story_cloud SET revision=revision+1,save=?,updated_at=? WHERE profile_id=? AND revision=? RETURNING revision,updated_at,save').get(JSON.stringify(save),now,id,revision);
+    if(!data)throw Error('story_revision_update');
+    return data;
+  }
   return async function storyCloud(res, body) {
     if (!body || typeof body !== 'object') return json(res, 400, { error: 'invalid_request' });
     let profile;
@@ -111,6 +132,44 @@ export async function makeStoryCloud(db, auth, allow, json) {
     }
     const { id } = profile;
     if (!allow('story-cloud:' + id, 24, 60_000)) return json(res, 429, { error: 'rate_limit' });
+    if (body.action==='supply-deliver'){
+      const good=typeof body.good==='string'&&['wheat','wood','stone'].includes(body.good)?body.good:null;
+      if(!good||!Number.isInteger(body.amount)||body.amount<1||body.amount>10)return json(res,400,{error:'invalid_offer'});
+      const data=await db.transaction(query=>revise(query,id,body.revision,async(q,save)=>{
+        if(save.goods[good]+body.amount>capacity(save))return 'market_capacity';
+        const stock=await q('UPDATE story_market_accounts SET '+good+'='+good+'-? WHERE profile_id=? AND '+good+'>=? RETURNING '+good).get(body.amount,id,body.amount);
+        if(!stock)return 'market_stock';
+        save.goods[good]+=body.amount;
+        return null;
+      }));
+      return json(res,data.error?409:200,data);
+    }
+    if (['aid-offer','aid-list','aid-claim'].includes(body.action)){
+      const day=Math.floor(Date.now()/86400000);
+      if(body.action==='aid-list'){
+        const rows=await db.prepare('SELECT sender,kind,friendship_at FROM story_aid WHERE recipient=? AND day=? AND claimed=false').all(id,day),offers=[];
+        for(const row of rows){const context=await bridgeContext.get(id,id,id,id,row.sender);if(context?.created_at===row.friendship_at){const p=await db.prepare('SELECT name FROM player_profiles WHERE id=? AND disabled=false').get(row.sender);if(p)offers.push({sender:row.sender,kind:row.kind,name:p.name});}}
+        return json(res,200,{offers});
+      }
+      const other=body.other,kind=body.kind;
+      if(typeof other!=='string'||!/^[a-f0-9]{32}$/.test(other)||other===id||!['production','construction'].includes(kind))return json(res,400,{error:'invalid_target'});
+      const context=await bridgeContext.get(id,id,id,id,other);
+      if(!context)return json(res,409,{error:'alliance_unavailable'});
+      if(body.action==='aid-offer'){
+        const value=await db.prepare('INSERT INTO story_aid(sender,recipient,day,kind,friendship_at) VALUES(?,?,?,?,?) ON CONFLICT DO NOTHING RETURNING kind').get(id,other,day,kind,context.created_at);
+        return json(res,value?200:409,value?{ok:true}:{error:'aid_limit'});
+      }
+      const data=await db.transaction(query=>revise(query,id,body.revision,async(q,save)=>{
+        const ticket=await q('SELECT claimed,friendship_at FROM story_aid WHERE sender=? AND recipient=? AND day=? AND kind=? FOR UPDATE').get(other,id,day,kind);
+        if(!ticket||ticket.claimed||ticket.friendship_at!==context.created_at)return 'aid_unavailable';
+        const now=Date.now(),job=kind==='construction'?save.jobs.find(j=>j.id===body.job):save.crops[body.job];
+        if(!job||!Number.isFinite(job.readyAt)||job.readyAt<=now)return 'aid_job';
+        job.readyAt=Math.max(now,job.readyAt-(kind==='construction'?Math.min(900000,Math.ceil((job.readyAt-now)*.1)):Math.min(10000,Math.ceil((job.readyAt-now)*.25))));
+        await q('UPDATE story_aid SET claimed=true WHERE sender=? AND recipient=? AND day=? AND kind=?').run(other,id,day,kind);
+        return null;
+      }));
+      return json(res,data.error?409:200,data);
+    }
     if (['weekly','weekly-play','weekly-visibility'].includes(body.action)) return weekly(res,id,body);
     if (typeof body.action==='string'&&(body.action==='market'||body.action.startsWith('market-'))) return market(res,id,body);
     if (body.action === 'read') {

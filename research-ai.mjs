@@ -38,3 +38,17 @@ export function studySummary(rows){
  const g=groups.game,c=groups.comparison;
  return {protocol:'research-v40',legacy:rows.filter(r=>r.protocol_version!=='research-v40').length,unnamed:rows.filter(r=>r.protocol_version==='research-v40'&&!r.profile_id).length,repeated:eligible.length-first.length,groups,contrast:g.paired>=2&&c.paired>=2?round(g.meanChange-c.meanChange):null,note:'Tanımlayıcı oturum analizi; bağımsız kişi, izin, test eşdeğerliği veya nedensel etki doğrulaması değildir.'};
 }
+
+export function researchQuality(rows){
+ const sorted=rows.filter(r=>r.protocol_version==='research-v40'&&r.profile_id).slice().sort((a,b)=>Number(a.created_at)-Number(b.created_at)||String(a.id).localeCompare(String(b.id)));
+ const seen=new Set(),first=[];for(const r of sorted)if(!seen.has(r.profile_id)){seen.add(r.profile_id);first.push(r);}
+ const score=v=>v!==null&&v!==undefined&&Number.isInteger(Number(v))&&Number(v)>=0&&Number(v)<=10;
+ const result=[];
+ for(const group of ['game','comparison','unassigned']){
+  const records=first.filter(r=>(['game','comparison'].includes(r.study_group)?r.study_group:'unassigned')===group);
+  if(records.length<5)continue;
+  const pairs=records.filter(r=>score(r.pre)&&score(r.post)),n=pairs.length,median=a=>{a.sort((x,y)=>x-y);return a.length?(a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])/2:null;};
+  result.push({protocol:'research-v40',group,enrolled:records.length,paired:n,missing:records.filter(r=>r.post==null).length,invalid:records.filter(r=>!score(r.pre)||(r.post!=null&&!score(r.post))).length,preCeiling:n>=5?pairs.filter(r=>Number(r.pre)===10).length:null,postCeiling:n>=5?pairs.filter(r=>Number(r.post)===10).length:null,medianChange:n>=5?median(pairs.map(r=>Number(r.post)-Number(r.pre))):null});
+ }
+ return result;
+}

@@ -1,7 +1,7 @@
 import {randomBytes,scryptSync,timingSafeEqual,createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {normalizePlayerName} from './competition.mjs';
-import {summarizeResearch,studySummary,RESEARCH_INSTRUCTIONS} from './research-ai.mjs';
+import {summarizeResearch,studySummary,researchQuality,RESEARCH_INSTRUCTIONS} from './research-ai.mjs';
 export async function makeAdmin(db,root,allow,body,json,aiStatus,ai,adminLive,aiUsage){
  await db.exec("CREATE TABLE IF NOT EXISTS results(id TEXT PRIMARY KEY,created_at INTEGER NOT NULL,scenario TEXT NOT NULL,score INTEGER NOT NULL,water INTEGER NOT NULL,power INTEGER NOT NULL,farm INTEGER NOT NULL,nature INTEGER NOT NULL,access INTEGER NOT NULL,housing INTEGER NOT NULL)");
  await db.exec('CREATE TABLE IF NOT EXISTS admin_kdy_grants(id TEXT PRIMARY KEY,profile_id TEXT NOT NULL REFERENCES player_profiles(id),amount INTEGER NOT NULL CHECK(amount>0),reason TEXT NOT NULL,created_at BIGINT NOT NULL)');
@@ -81,6 +81,7 @@ export async function makeAdmin(db,root,allow,body,json,aiStatus,ai,adminLive,ai
    await db.prepare('INSERT INTO study_assignments(profile_id,study_group,min_minutes) VALUES(?,?,?) ON CONFLICT(profile_id) DO UPDATE SET study_group=excluded.study_group,min_minutes=excluded.min_minutes').run(p.id,b.group,b.minutes);json(res,200,{ok:true});return true;
   }
   async function protocolStats(){const rows=await db.prepare("SELECT r.id,r.created_at,r.pre,r.post,r.protocol_version,i.profile_id,i.study_group FROM research r LEFT JOIN research_identity i ON i.research_id=r.id ORDER BY r.created_at,r.id LIMIT 10001").all();return rows.length>10000?null:studySummary(rows);}
+  if(a==='protocol-quality.csv'&&req.method==='GET'){const records=await db.prepare("SELECT r.id,r.created_at,r.pre,r.post,r.protocol_version,i.profile_id,i.study_group FROM research r LEFT JOIN research_identity i ON i.research_id=r.id ORDER BY r.created_at,r.id LIMIT 10001").all();if(records.length>10000){json(res,422,{error:'research_too_large'});return true;}csv(res,'ulukent-protocol-quality.csv',['protocol','group','enrolled','paired','missing','invalid','preCeiling','postCeiling','medianChange'],researchQuality(records));return true;}
   if(a==='protocol-stats'&&req.method==='GET'){const stats=await protocolStats();json(res,stats?200:422,stats||{error:'research_too_large'});return true;}
   if(a==='protocol-stats.csv'&&req.method==='GET'){const stats=await protocolStats();if(!stats){json(res,422,{error:'research_too_large'});return true;}const rows=Object.entries(stats.groups).filter(([_,v])=>v.enrolled>=5&&v.paired>=5).map(([group,v])=>({protocol:stats.protocol,group,...v}));csv(res,'ulukent-protocol-stats.csv',['protocol','group','enrolled','paired','missing','completion','preMean','postMean','meanChange','changeSD'],rows);return true;}
   if(a==='research-stats'&&req.method==='GET'){

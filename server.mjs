@@ -38,7 +38,7 @@ const storyLabFiles=new Set(['belediye-ekibi.webp','delta-haritasi.webp','delta-
  'tarla-durumlari.png','mahalle-parcalari.png','tarla-harita.webp','mahalle-harita.webp','delta-deneme.js','ilk-gun.js','yarisma-denge.js','tasarim.css']);
 const labMime={webp:'image/webp',png:'image/png',js:'text/javascript',css:'text/css'};
 const app=http.createServer(async(req,res)=>{try{
-const url=new URL(req.url,'http://localhost'),path=url.pathname,ip=req.socket.remoteAddress||'unknown';
+const url=new URL(req.url,'http://localhost'),path=url.pathname,ip=req.socket.remoteAddress||'unknown';res.setHeader('X-Frame-Options','DENY');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Permissions-Policy','camera=(), geolocation=()');
 if(await handleAdmin(req,res,path,ip))return;
 if(await handleLiving(req,res,path,ip))return;
 if((req.method==='GET'||req.method==='HEAD')&&path==='/story-lab'){res.writeHead(308,{Location:'/story-lab/'});return res.end();}
