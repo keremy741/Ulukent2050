@@ -112,3 +112,26 @@ export const MINI_NAMES={flood:['Drenaj hattı','Drainage route'],drought:['Sula
 export function rescueBoard(s,id){const type=s.damage[id];if(!MINI_NAMES[type])return null;const shift=(s.day+id.length)%3, start=shift*5,end=(shift+1)*5+4;const block=[6,8,16,18].filter(k=>k!==start&&k!==end);return {type,start,end,block,max:9};}
 export function rescueResult(s,id,path){const b=rescueBoard(s,id);if(!b||!Array.isArray(path)||path.length<2||path.length>b.max||path[0]!==b.start||path.at(-1)!==b.end||new Set(path).size!==path.length||path.some(x=>!int(x,0,24)||b.block.includes(x)))return null;for(let i=1;i<path.length;i++){const a=path[i-1],z=path[i];if(Math.abs(a%5-z%5)+Math.abs(Math.floor(a/5)-Math.floor(z/5))!==1)return null;}const n=copy(s);delete n.damage[id];n.fun??=funDefaults();n.fun.rescues++;addLog(n,'rescue',{id});return n;}
 export function news(s){const c=city(s),f=s.fun||funDefaults();return [{key:c.water<55?'water-low':'water-ok',value:c.water},{key:c.access<55?'traffic-low':'traffic-ok',value:c.access},{key:c.nature<55?'green-low':'green-ok',value:c.nature},...(f.choice?[{key:'event',type:f.choice.type,index:f.choice.index}]:[]),...(f.mandates?[{key:'elected',value:f.mandates}]:[])];}
+
+export function taskBoard(s,now=Date.now()){
+ const g=HALL_GOALS[s.levels.hall],needs=g?Object.entries(g.levels).filter(([id,target])=>s.levels[id]<target):[],active=[],ready=[],blocked=[];
+ for(const [id,type] of Object.entries(s.damage))ready.push({kind:'rescue',id,type});
+ if(s.fun?.event)ready.push({kind:'event',id:s.fun.event.type});
+ for(const [id,j] of Object.entries(s.crops)){if(workReady(s,j,now)){if(s.goods[j.good]<capacity(s))ready.push({kind:'harvest',id,good:j.good,amount:Math.min(j.amount,capacity(s)-s.goods[j.good])});else blocked.push({kind:'storage',id,good:j.good});}else active.push({kind:'produce',id,good:j.good,readyAt:j.readyAt});}
+ for(const j of s.jobs)active.push({kind:'build',id:j.id,target:j.target,readyAt:j.readyAt});
+ if(s.research)active.push({kind:'research',id:s.research.id,readyAt:s.research.readyAt});
+ for(const q of quests(s))if(q.done&&!s.claimed.includes(q.id)&&(q.id!=='secret'||s.levels.hall>=8))ready.push({kind:'claim',id:q.id,reward:q.reward});
+ const priorities=needs.slice();if(hallReady(s))priorities.unshift(['hall',s.levels.hall+1]);const requiredGoods=new Set(['wood','stone']);for(const [id] of priorities){const c=cost(s,id);if(s.goods.wood<c.wood)requiredGoods.add('wood');if(s.goods.stone<c.stone)requiredGoods.add('stone');}
+ for(const [id,target] of priorities){if(s.jobs.some(j=>j.id===id))continue;const status=buildStatus(s,id);const row={kind:'build',id,target:s.levels[id]+1,goal:target,status,cost:cost(s,id),seconds:buildSeconds(s,id)};if(status==='ok')ready.push(row);else blocked.push(row);}
+ if(g&&s.ordersDone<g.orders)blocked.push({kind:'orderGoal',remaining:g.orders-s.ordersDone});
+ const available=orders(s).filter(o=>s.lastOrder!==s.day&&s.goods[o.good]>=o.amount);for(const o of available)ready.push({kind:'deliver',id:o.id,good:o.good,amount:o.amount,reward:o.reward});
+ if(s.lastOrder===s.day)ready.push({kind:'day'});
+ if(s.land<2&&s.levels.hall>=(s.land===0?3:8)){const price=[70,125][s.land];(s.coins>=price?ready:blocked).push({kind:'land',price});}
+ // First unlock material production needed by building goals; it must not bypass build prerequisites.
+ for(const id of ['wood','stone'])if(!s.levels[id]&&!priorities.some(([k])=>k===id)&&!s.jobs.some(j=>j.id===id)&&findDefUnlock(id)<=s.levels.hall){const status=buildStatus(s,id);const row={kind:'build',id,target:1,goal:1,status,cost:cost(s,id),seconds:buildSeconds(s,id)};(status==='ok'?ready:blocked).push(row);}
+ for(const p of PLOTS){const pr=production(s,p.id);if(!pr||s.crops[p.id]||s.jobs.some(j=>j.id===p.id)||s.goods[pr.good]>=capacity(s))continue;if(canProduce(s,p.id))ready.push({kind:'produce',id:p.id,good:pr.good,amount:pr.yield,coins:pr.coins,seconds:pr.seconds,inputs:pr.inputs});else if(requiredGoods.has(pr.good)||pr.good==='wheat')blocked.push({kind:'produce',id:p.id,good:pr.good,coins:pr.coins,inputs:pr.inputs});}
+ for(const tech of TECHS)if(!s.research&&!s.tech.includes(tech.id)&&s.levels.hall>=tech.level&&s.coins>=tech.cost)ready.push({kind:'research',id:tech.id,coins:tech.cost,seconds:researchSeconds(tech)});
+ if(!ready.some(x=>x.kind==='day'))ready.push({kind:'day'});
+ return {ready,active,blocked};
+}
+function findDefUnlock(id){return PLOTS.find(p=>p.id===id)?.unlock??Infinity;}
