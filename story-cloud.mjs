@@ -84,6 +84,21 @@ export async function makeStoryCloud(db, auth, allow, json) {
     INSERT INTO story_alliance_contributions(first_id,second_id,friendship_at,week,contributor)
     SELECT f.first_id,f.second_id,f.created_at,?,? ${projectAlliance}
     ON CONFLICT DO NOTHING`);
+  await db.exec(`CREATE TABLE IF NOT EXISTS story_alliance_bridges (
+    first_id TEXT NOT NULL REFERENCES player_profiles(id),
+    second_id TEXT NOT NULL REFERENCES player_profiles(id),
+    friendship_at BIGINT NOT NULL,
+    stone_by TEXT REFERENCES player_profiles(id),
+    road_by TEXT REFERENCES player_profiles(id),
+    PRIMARY KEY(first_id,second_id,friendship_at),
+    CHECK(first_id<second_id AND (stone_by IS NULL OR stone_by IN (first_id,second_id))
+      AND (road_by IS NULL OR road_by IN (first_id,second_id))
+      AND (stone_by IS NULL OR road_by IS NULL OR stone_by<>road_by))
+  )`);
+  const bridgeContext=db.prepare(`WITH f AS (${activeFriendships})
+    SELECT f.first_id,f.second_id,f.created_at ${projectAlliance}`);
+  const bridgeKey='first_id=? AND second_id=? AND friendship_at=?';
+  const bridgeRow='SELECT stone_by,road_by FROM story_alliance_bridges WHERE '+bridgeKey;
 
   return async function storyCloud(res, body) {
     if (!body || typeof body !== 'object') return json(res, 400, { error: 'invalid_request' });
@@ -134,7 +149,7 @@ export async function makeStoryCloud(db, auth, allow, json) {
           !row.invited_by ? 'none' : row.invited_by === id ? 'outgoing' : 'incoming',
       })) });
     }
-    if (['invite','accept','leave','project','contribute'].includes(body.action)) {
+    if (['invite','accept','leave','project','contribute','bridge','bridge-stone','bridge-road'].includes(body.action)) {
       const other = body.other;
       if (typeof other !== 'string' || !/^[a-f0-9]{32}$/.test(other) || other === id) {
         return json(res, 400, { error: 'invalid_target' });
@@ -150,6 +165,36 @@ export async function makeStoryCloud(db, auth, allow, json) {
         if (!project) return json(res,409,{error:'alliance_unavailable'});
         return json(res,200,{kind:week%2===0?'flood':'parks', own:project.contributors.includes(id),
           partner:project.contributors.includes(other)});
+      }
+      if(body.action.startsWith('bridge')){
+        const context=await bridgeContext.get(id,id,id,id,other);
+        if(!context)return json(res,409,{error:'alliance_unavailable'});
+        const key=[context.first_id,context.second_id,context.created_at];
+        const snapshot=await read.get(id);
+        const canRoad=(snapshot?.save?.levels?.road??0)>=2;
+        if(body.action!=='bridge'){
+          const error=await db.transaction(async query=>{
+            await query(`INSERT INTO story_alliance_bridges(first_id,second_id,friendship_at)
+              VALUES(?,?,?) ON CONFLICT DO NOTHING`).run(...key);
+            const bridge=await query(bridgeRow+' FOR UPDATE').get(...key);
+            if(body.action==='bridge-stone'){
+              if(bridge.stone_by||bridge.road_by===id)return 'bridge_role';
+              const stock=await query(`UPDATE story_market_accounts SET stone=stone-4 WHERE profile_id=?
+                AND stone>=4 RETURNING stone`).get(id);
+              if(!stock)return 'bridge_stone';
+              await query('UPDATE story_alliance_bridges SET stone_by=? WHERE '+bridgeKey).run(id,...key);
+            }else{
+              if(bridge.road_by||bridge.stone_by===id)return 'bridge_role';
+              if(!canRoad)return 'bridge_road';
+              await query('UPDATE story_alliance_bridges SET road_by=? WHERE '+bridgeKey).run(id,...key);
+            }
+            return null;
+          });
+          if(error)return json(res,409,{error});
+        }
+        const value=await db.prepare(bridgeRow).get(...key);
+        return json(res,200,{stone:!!value?.stone_by,road:!!value?.road_by,ownStone:value?.stone_by===id,
+          ownRoad:value?.road_by===id,canRoad,complete:!!(value?.stone_by&&value?.road_by)});
       }
       const result = body.action === 'invite' ? await invite.get(id,id,id,id,id,other) :
         await accept.get(id,id,id,id,other,id);

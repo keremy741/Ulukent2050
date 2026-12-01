@@ -45,6 +45,31 @@ if(crop&&workReady(s,crop))a+='<g transform="translate(25 -21)"><circle r="12" f
 // Short labels on the map; full names in detail and accessibility label.
 const short={hall:T('BELEDİYE','HALL'),field:T('TARLA','FIELD'),field2:T('TARLA 2','FIELD 2'),orchard:T('BAHÇE','ORCHARD'),house:T('KONUT','HOUSES'),house2:T('MAHALLE','DISTRICT'),water:T('SU','WATER'),power:T('ENERJİ','POWER'),wood:T('KERESTE','TIMBER'),stone:T('TAŞ','STONE'),market:T('PAZAR','MARKET'),road:T('ULAŞIM','TRANSIT'),park:T('PARK','PARK'),school:T('OKUL','SCHOOL'),clinic:T('SAĞLIK','CLINIC'),warehouse:T('DEPO','DEPOT'),recycle:T('GERİ DÖNÜŞÜM','RECYCLE'),wetland:T('SULAK ALAN','WETLAND')}[p.id]||name(p).split(' ').slice(0,2).join(' ').toUpperCase();
 a+='<text y="29">'+short+'</text><text class="level" y="41">'+(l?'LV '+l:locked?'LV '+p.unlock+' 🔒':T('İNŞA ET','BUILD'))+'</text></g>';}
+const plan=s.progress?.deltaPlan;
+if(plan==='wetland'){
+  const [x,y]=xy(10,8);
+  a+='<g pointer-events="none">'+tree(x,y,.85)+tree(x+18,y-5,.65)+'<text x="'+x+'" y="'+(y-26)+'">🦆</text></g>';
+}else if(plan==='drainage'){
+  const [x,y]=xy(9,8);
+  a+='<path d="M'+(x-31)+' '+(y+10)+'l30 -14 30 14" fill="none" stroke="#70c8e2" stroke-width="8" pointer-events="none"/>';
+}
+let districtLine='';
+const school=districtNeeds(s,'school');
+if(school?.project){
+  const [x,y]=xy(...s.positions.school),[a,b]=xy(...s.positions[school.project==='walk'?'house2':'road']);
+  const stroke=school.project==='walk'?'#ffe890':'#b6eff4';
+  districtLine='<path d="M'+x+' '+y+'L'+a+' '+b+'" stroke="'+stroke+'" stroke-width="5" stroke-dasharray="7 5" fill="none" pointer-events="none"/>';
+}
+a+=districtLine;
+const event=floodWeek(s);
+if(event?.impact&&!event.recovered)for(const id of event.affected){
+  const [x,y]=xy(...FLOOD_TILES[id]);
+  a+=diamond(x,y,45,21)+' fill="#38aee3" fill-opacity=".47" stroke="#d0ebff" stroke-width="2" pointer-events="none"/>';
+}
+if(bridgeBuilt(s)){
+  const [x,y]=xy(3,10);
+  a+='<g transform="translate('+x+' '+y+')" pointer-events="none"><path d="M-46 15L44 -17" stroke="#694935" stroke-width="14"/><path d="M-46 12L44 -20" stroke="#e8b375" stroke-width="8"/><text y="-19">🌉</text></g>';
+}
 for(const region of REGIONS.slice(0,s.progress?.regions??0)){const [x,y]=xy(...region.at);a+='<g pointer-events="none" transform="translate('+x+' '+(y-20)+')"><title>'+region.name[lang==='tr'?0:1]+'</title><text text-anchor="middle" font-size="24">⚑</text></g>';}
 a+='<g transform="translate(75 65)" pointer-events="none"><path d="M0 35V0l-7 12 7 -3 7 3z" fill="#f4edd1" stroke="#587455"/><text x="0" y="-7" text-anchor="middle" fill="#f4edd1" font-size="14" font-weight="700">N</text></g>';if(!lite&&!matchMedia('(prefers-reduced-motion: reduce)').matches){a+='<g class="traffic" pointer-events="none"><rect x="-9" y="-5" width="18" height="10" rx="3" fill="#f3c06c" stroke="#46534b"/><animateMotion path="M530 345 L850 510" dur="11s" repeatCount="indefinite"/></g><g class="traffic" pointer-events="none"><rect x="-9" y="-5" width="18" height="10" rx="3" fill="#a6d6d5" stroke="#46534b"/><animateMotion path="M850 510 L530 345" dur="15s" repeatCount="indefinite"/></g>';}if(night)a+='<rect width="1280" height="740" fill="#132d5b" opacity=".32" pointer-events="none"/>';if(!lite&&!matchMedia('(prefers-reduced-motion: reduce)').matches){a+='<g class="citizen" pointer-events="none"><circle r="4" fill="#ffd2a1"/><path d="M0 4v7" stroke="#ffe4a9" stroke-width="4"/><animateMotion path="M520 390 L700 490" dur="17s" repeatCount="indefinite"/></g>';if(Object.values(s.damage).includes('flood'))a+='<rect width="1280" height="740" fill="#54a5d8" opacity=".13" pointer-events="none" class="floodFX"/>';}map.innerHTML=a;for(const node of map.querySelectorAll('.decor-tile')) {
  const apply=()=>action(decorate(s,Number(node.dataset.x),Number(node.dataset.y),decorTool==='erase'?null:decorTool),T('Harita güncellendi.','Map updated.'));
@@ -134,7 +159,65 @@ function renderShortcuts(){
   if(waiting)status.append(timerNode('span',T('Buğday hasadına ','Wheat ready in '),waiting));
   else if(!plant&&!ripe.length)status.textContent=T('Ekim için boş, çalışır bir tarla ve 3 altın gerekir.','Planting requires a free, working field and 3 coins.');
 }
+function renderDistricts(){
+  const locale=lang==='tr'?0:1, host=$('districtBody');
+  $('districtTitle').textContent=T('Mahalleler ve şehir olayları','Districts and city events');
+  host.replaceChildren();
+  const projects={bus:T('Otobüs hattı · erişim +8, günlük gider +2','Bus route · access +8, daily upkeep +2'),
+    walk:T('Yaya bağlantısı · erişim +5, okul ve yeni mahalle yakın olmalı','Walking link · access +5, school and new neighborhood must be close'),
+    shade:T('Gölgelik alan · doğa +4','Shade shelters · nature +4')};
+  for(const id of Object.keys(DISTRICTS)){
+    const district=districtNeeds(s,id);
+    const section=el('section');
+    section.append(el('h3',DISTRICTS[id].name[locale]));
+    if(!district)section.append(el('p',T('Önce okulu inşa et.','Build the school first.')));
+    else{
+      section.append(el('p',district.issue==='traffic'?T('Okul çıkışında trafik birikiyor.','Traffic builds up after school.'):T('Nehir kıyısında gölge yetersiz.','The riverbank lacks shade.')));
+      for(const choice of district.issue==='traffic'?['bus','walk']:['shade']){
+        section.append(button(projects[choice]+' · '+(district.project===choice?T('Etkin','Active'):OPTIONS[choice]+' 🪙'),
+          ()=>action(buildDistrictProject(s,id,choice),T('Mahalle projesi açıldı.','District project opened.')),
+          !canDistrictProject(s,id,choice)));
+      }
+      const replies={bus:T('Deniz: Okul çıkışında kuyruk kısaldı. Hat için her gün 2 altın ayırıyoruz.','Deniz: The after-school queue is shorter. We set aside two coins a day for the bus.'),walk:T('Bir öğrenci: Artık iki mahalle arasında yürüyerek okula gidebiliyorum.','A student: I can now walk to school between the two districts.'),shade:T('Bir mahalleli: Öğlenleri artık nehir kıyısında oturabiliyoruz.','A resident: We can sit by the river at midday now.')};
+      const reply=districtFeedback(s,id);
+      if(reply)section.append(el('p',replies[reply]));
+      if(id==='school'&&s.levels.road<2)section.append(el('p',T('Otobüs için ulaşım merkezi 2. seviyeye ulaşmalı.','The bus requires transport hub level 2.'),'caption'));
+    }
+    host.append(section);
+  }
+  const section=el('section'), event=floodWeek(s);
+  section.append(el('h3',T('Deltada Taşkın Haftası','Delta Flood Week')));
+  if(!event){
+    section.append(el('p',T('Deltayı keşfettikten sonra yağmura hazırlanmak için üç belediye günün olacak.','After discovering the delta, you get three municipal days to prepare for rain.')));
+    section.append(button(T('Taşkın haftasını başlat','Start flood week'),()=>action(startFloodWeek(s),T('Hazırlık başladı.','Preparations started.')),s.progress?.regions!==2));
+  }else if(event.impact===null){
+    section.append(el('p',T('Yağmura kalan belediye günü ','Municipal days until rain ')+(event.started+3-s.day)));
+    const labels={wetland:T('Sulak alan tamponu','Wetland buffer'),drainage:T('Drenaj hazırlığı','Prepare drainage'),neighbors:T('Mahalle hazırlığı','Prepare residents')};
+    for(const [id,price] of Object.entries(PREPARE)){
+      section.append(button(labels[id]+' · '+(event.prep[id]?T('Hazır','Ready'):price+' 🪙'),
+        ()=>action(prepareFlood(s,id),T('Hazırlık tamamlandı.','Preparation complete.')),event.prep[id]||s.coins<price));
+    }
+    const memory=farmerMemory(s);
+    section.append(el('p',memory===0?T('Hasan: Sulama desteğini hatırlıyorum. Kıyıyı komşularla ben hazırlayacağım.','Hasan: I remember your irrigation grant. I’ll prepare the bank with the neighbors.'):
+      memory===2?T('Hasan: Su talebimizi ertelemiştin. Bu kez kıyı için belediye ekibine ihtiyacımız var.','Hasan: You put our water request on hold. We’ll need a municipal crew at the bank this time.'):
+        T('Hasan: Kıyıdaki komşular yağmurdan önce bir hazırlık ekibi bekliyor.','Hasan: The riverside neighbors are waiting for a preparation crew.')));
+  }else{
+    const affected={garden:T('bahçeler','gardens'),crossing:T('geçit','crossing'),bank:T('kıyı','riverbank')};
+    section.append(el('p',event.affected.length?T('Selin: Su şu bölgelere ulaştı ','Selin: Floodwater reached the ')+event.affected.map(id=>affected[id]).join(', '):
+      T('Selin: Önlemler işe yaradı. Su, yerleşim alanına ulaşmadı.','Selin: The measures worked. Floodwater stayed out of the residential area.')));
+    if(event.recovered)section.append(el('p',T('Toparlanma tamamlandı.','Recovery complete.')));
+    else if(s.day===event.impact)section.append(el('p',T('Toparlanma görevleri sonraki belediye günü açılır.','Recovery tasks unlock the next municipal day.')));
+    for(const item of recoveryOptions(s)){
+      const labels={inspect:T('Kıyıyı denetle','Inspect the bank'),supplies:T('Mahalleye buğday gönder','Send wheat to residents'),crossing:T('Geçidi onar','Repair the crossing')};
+      section.append(button(labels[item.id]+(item.good?' · '+item.amount+' '+goodsName(item.good):''),
+        ()=>action(recoverDistrict(s,item.id),T('Toparlanma görevi tamamlandı.','Recovery task completed.')),item.good&&s.goods[item.good]<item.amount));
+    }
+  }
+  if(farmerHelpedInDrought(s))section.append(el('p',T('Hasan: Sulama desteğinin karşılığını kuraklıkta tarlaya su taşıyarak verdik.','Hasan: We returned the irrigation grant by bringing water to the field during the drought.')));
+  host.append(section);
+}
 function renderProgress(){
+  renderDistricts();
   renderShortcuts();
   const locale=lang==='tr'?0:1, p=s.progress;
   const host=$('progressBody'), title=$('progressTitle');
@@ -233,7 +316,7 @@ function renderProgress(){
 }
 function zoom(){const scale=Number($('zoom').value)/100;const m=$('map');m.setAttribute('width',String(Math.round(1100*scale)));m.setAttribute('height',String(Math.round(636*scale)));}
 function center(){const v=$('viewport');v.scrollLeft=Math.max(0,(v.scrollWidth-v.clientWidth)/2);v.scrollTop=Math.max(0,(v.scrollHeight-v.clientHeight)/2);}
-const cloudControls=setupStoryOnline({T,current:()=>s,buildingName:id=>name(find(id)),restore:raw=>{
+const cloudControls=setupStoryOnline({T,current:()=>s,buildingName:id=>name(find(id)),bridgeReady:()=>bridgeBuilt(s),openBridge:()=>action(openAllianceBridge(s),T('Ortak köprü açıldı.','Alliance bridge opened.')),restore:raw=>{
  const migrated=migrateSave(raw,Date.now());if(!migrated)throw Error('invalid_save');placing=false;decorTool='';selected='hall';
  action(migrated,T('Bulut yedeği yüklendi.','Cloud backup restored.'));
 }});
@@ -249,3 +332,4 @@ window.addEventListener('storage',event=>{
 });
 $('rescueReset').onclick=()=>{if(mini){mini.path=[mini.board.start];paintRescue();}};$('rescueClose').onclick=()=>{$('rescueDialog').close();mini=null;};$('rescueDone').onclick=()=>{if(!mini)return;const n=rescueResult(s,mini.id,mini.path);if(n){$('rescueDialog').close();mini=null;action(n,T('Afet çözüldü!','Hazard resolved!'));}};$('startAll').onclick=()=>{let n=s;for(const p of PLOTS)if(!n.crops[p.id]&&canProduce(n,p.id))n=startProduction(n,p.id,Date.now())||n;if(n!==s)action(n,T('Üretim başladı.','Production started.'));};$('night').onclick=()=>{night=!night;render();};$('sound').onclick=()=>{sound=!sound;beep();render();};$('lite').onclick=()=>{lite=!lite;render();};$('export').onclick=exportSave;$('import').onchange=e=>{void importSave(e.target.files?.[0]);e.target.value='';};$('zoom').oninput=zoom;$('center').onclick=center;$('collectAll').onclick=()=>action(collectAll(s),T('Hazır ürünler toplandı.','Ready goods collected.'));$('next').onclick=()=>action(advance(s,Date.now()),T('Yeni gün başladı.','A new day has started.'));$('lang').onclick=()=>{lang=lang==='tr'?'en':'tr';render();};$('reset').onclick=()=>{if(confirm(T('Bu cihazdaki hikâye ilerlemesi silinsin mi?','Delete story progress on this device?'))){cloudControls.unlink();s=newGame();selected='hall';save();render();center();}};render();zoom();center();if(!storageError)save();if(storageError)$('toast').textContent=T('Kayıt okunamadı veya kullanılamıyor.','Local save could not be loaded or is unavailable.');
 let questDay=Math.floor(Date.now()/86400000),lastCheckpoint=Date.now();let readySignature='';function readyKey(){return Object.entries(s.crops).filter(([,j])=>workReady(s,j)).map(([id])=>id).sort().join(',');}readySignature=readyKey();setInterval(()=>{if(document.hidden)return;const now=Date.now(),day=Math.floor(now/86400000);if(day!==questDay){questDay=day;renderProgress();}if(now-lastCheckpoint>=60000&&!storageError){lastCheckpoint=now;save();}const n=tickReal(s,now),key=readyKey();if(n!==s){s=n;save();readySignature=readyKey();render();return;}if(key!==readySignature){readySignature=key;render();return;}for(const node of document.querySelectorAll('[data-timer-at]'))node.textContent=node.dataset.timerPrefix+fmtSeconds((Number(node.dataset.timerAt)-Date.now())/1000);},1000);
+import {DISTRICTS,FLOOD_TILES,OPTIONS,PREPARE,bridgeBuilt,buildDistrictProject,canDistrictProject,districtFeedback,districtNeeds,farmerHelpedInDrought,farmerMemory,floodWeek,openAllianceBridge,prepareFlood,recoverDistrict,recoveryOptions,startFloodWeek} from './story-districts.mjs';

@@ -1,4 +1,4 @@
-export function setupStoryOnline({ T, current, restore, buildingName }) {
+export function setupStoryOnline({ T, current, restore, buildingName,bridgeReady,openBridge }) {
   const ui = id => document.getElementById(id);
   const controls = ['cloudWrite', 'cloudRead', 'cloudCompare', 'cloudAuto', 'cloudPublish', 'cloudHide', 'cloudFriends', 'allianceList'].map(ui);
   let revision = 0;
@@ -91,6 +91,11 @@ export function setupStoryOnline({ T, current, restore, buildingName }) {
           market_capacity:['Çevrimiçi stok veya kredi sınırına ulaşıldı.','The online stock or credit limit has been reached.'],
         };
         status(...(errors[err.message]??['Pazar işlemi tamamlanamadı.','The market request could not be completed.']));
+      } else if (err.message.startsWith('bridge_')) {
+        const errors={bridge_stone:['Çevrimiçi pazar stokunda 4 taş gerekli.','Four stone from your online market stock is required.'],
+          bridge_road:['Ulaşım merkezini 2. seviyeye yükselt ve buluta yedekle.','Upgrade the transport hub to level 2 and back up to the cloud.'],
+          bridge_role:['Taş ve yol görevlerini iki farklı müttefik yapmalı.','Two different allies must supply stone and complete the road.']};
+        status(...errors[err.message]);
       } else status('Bulut işlemi tamamlanamadı.', 'The cloud request could not be completed.');
     } finally {
       pending = false;
@@ -222,12 +227,46 @@ export function setupStoryOnline({ T, current, restore, buildingName }) {
         }
         open.onclick=()=>run(api=>showProject(api,'project'));
         row.append(open,project);
+        const bridge=document.createElement('div'), bridgeButton=document.createElement('button');
+        bridgeButton.type='button';
+        bridgeButton.textContent=T('Ortak köprü projesi','Joint bridge project');
+        async function showBridge(request,action){
+          const data=await request(action,{other:friend.id});
+          bridge.replaceChildren();
+          const details=document.createElement('p');
+          details.textContent=T('Köprü · 4 pazar taşı ve seviye 2 bağlantı yolu','Bridge · four market stone and a level 2 road connection')+
+            ' · '+(Number(data.stone)+Number(data.road))+'/2';
+          bridge.append(details);
+          function add(label,fn,disabled){
+            const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;b.onclick=fn;bridge.append(b);
+          }
+          if(data.complete){
+            add(bridgeReady()?T('Köprü şehirde açık','Bridge open in your city'):T('Köprüyü aç','Open the bridge'),()=>{
+              openBridge();void run(api=>showBridge(api,'bridge'));
+            },bridgeReady());
+          }else{
+            add(T('Pazardan 4 taş bağışla','Donate four market stone'),()=>{
+              if(confirm(T('Çevrimiçi stoktan 4 taş köprüye aktarılsın mı?','Contribute four stone from your online stock?')))
+                void run(api=>showBridge(api,'bridge-stone'));
+            },data.stone||data.ownRoad);
+            add(T('Bağlantı yolunu tamamla','Complete the road connection'),
+              ()=>run(api=>showBridge(api,'bridge-road')),data.road||data.ownStone||!data.canRoad);
+            if(!data.canRoad){
+              const hint=document.createElement('p');
+              hint.textContent=T('Yol görevi için ulaşım merkezini 2. seviyeye yükselt ve buluta yedekle.',
+                'To complete the road, reach transport hub level 2 and back up to the cloud.');
+              bridge.append(hint);
+            }
+          }
+        }
+        bridgeButton.onclick=()=>run(api=>showBridge(api,'bridge'));
+        row.append(bridgeButton,bridge);
       }
       host.append(row);
     }
   }
   ui('allianceList').onclick = () => run(showAlliances);
-  let weekly;
+  let weekly,weeklyLanguage;
   const sectorLabels={water:['Su','Water'],power:['Enerji','Power'],farm:['Tarım','Farming'],
     nature:['Doğa','Nature'],access:['Ulaşım','Transport'],housing:['Konut','Housing']};
   const hazards={heat:['sıcak hava','heat'],drought:['kuraklık','drought'],power:['elektrik kesintisi','power outage'],
@@ -243,7 +282,8 @@ export function setupStoryOnline({ T, current, restore, buildingName }) {
   function renderWeekly(){
     if(!weekly)return;
     const local=T(0,1), host=ui('weeklyBody');
-    const {week,turn,turns,city,score,scenario,nextHazard,leaders,listed}=weekly;
+    weeklyLanguage=local;
+    const {week,turn,turns,city,score,scenario,nextHazard,leaders,listed,goal,costs}=weekly;
     function append(tag,text){
       const node=document.createElement(tag);node.textContent=text;host.append(node);return node;
     }
@@ -251,6 +291,10 @@ export function setupStoryOnline({ T, current, restore, buildingName }) {
       const button=append('button',text);button.type='button';button.onclick=callback;
     }
     host.replaceChildren();
+    append('p',goal==='flood'?T('Hedef: Su altyapısı ve doğayla taşkınlara dayanıklı bir şehir kur.',
+      'Goal: Build flood resilience through water infrastructure and nature.'):goal==='transit'?
+      T('Hedef: Bütçeyi koruyarak ulaşımı iyileştir.','Goal: Improve transport while conserving the budget.'):
+      T('Hedef: Dengeli şehir gelişimi.','Goal: Balanced city development.'));
     append('p',(scenario==='dry'?T('Kurak şehir','Dry city'):T('Hızla büyüyen şehir','Growing city'))+
       ' · '+T('Tur ','Round ')+turn+'/'+turns+' · '+T('Bütçe ','Budget ')+city.budget);
     append('p',Object.values(sectorLabels).map((label,index)=>label[local]+' '+city.values[index]).join(' · '));
@@ -258,7 +302,7 @@ export function setupStoryOnline({ T, current, restore, buildingName }) {
       append('p',T('Yaklaşan olay ','Next hazard ')+hazards[nextHazard][local]);
       append('p',T('Bu turda geliştirmek istediğin alanı seç.','Choose the sector to develop this round.'));
       for(const [sector,label] of Object.entries(sectorLabels)){
-        addButton(label[local],()=>weeklyRequest('weekly-play',{week,turn,sector}));
+        addButton(label[local]+(costs?.[sector]?' · +'+costs[sector]+' 🪙':''),()=>weeklyRequest('weekly-play',{week,turn,sector}));
       }
     }else{
       append('p',T('Son puanın ','Final score ')+score+'/100');
@@ -268,7 +312,22 @@ export function setupStoryOnline({ T, current, restore, buildingName }) {
     }
     append('h3',T('Haftalık sıralama','Weekly leaderboard'));
     if(!leaders.length)append('p',T('Bu hafta henüz puan yayınlanmadı.','No scores have been published this week.'));
-    for(const row of leaders)append('p',row.place+'. '+row.name+' · '+row.score+'/100');
+    for(const row of leaders){
+      const card=append('details',''), summary=document.createElement('summary');
+      summary.textContent=row.place+'. '+row.name+' · '+row.score+'/100';
+      card.append(summary);
+      if(!row.history.length){
+        const p=document.createElement('p');p.textContent=T('Tur geçmişi bulunmuyor.','No round history available.');card.append(p);
+      }
+      const list=document.createElement('ol');
+      for(const step of row.history){
+        const item=document.createElement('li');
+        item.textContent=T('Tur ','Round ')+step.turn+' · '+sectorLabels[step.sector][local]+' · '+hazards[step.hazard][local]+
+          ' · '+T('Bütçe ','Budget ')+step.budget+' · '+step.score+'/100';
+        list.append(item);
+      }
+      if(list.children.length)card.append(list);
+    }
   }
   ui('weeklyOpen').onclick=()=>weeklyRequest('weekly');
   let marketData, marketLanguage;
@@ -366,7 +425,7 @@ export function setupStoryOnline({ T, current, restore, buildingName }) {
       ['marketOpen','Pazarı aç veya yenile','Open or refresh market'],
     ]) ui(id).textContent = T(tr, en);
     renderSummary();
-    renderWeekly();
+    if(weeklyLanguage!==T(0,1))renderWeekly();
     if(marketLanguage!==T(0,1))drawMarket();
   }
   return {localize,unlink};
