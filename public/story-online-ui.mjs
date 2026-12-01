@@ -64,7 +64,7 @@ export function setupStoryOnline({ T, current, restore, buildingName,bridgeReady
       ownerToken = profileToken;
       unlink();
       ui('cloudCities').replaceChildren();
-      ui('allianceRows').replaceChildren();
+      ui('allianceRows').replaceChildren();ui('aidRows').replaceChildren();
     }
     pending = true;
     for (const button of controls) button.disabled = true;

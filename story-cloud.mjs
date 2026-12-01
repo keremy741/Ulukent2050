@@ -159,6 +159,7 @@ export async function makeStoryCloud(db, auth, allow, json) {
         const value=await db.prepare('INSERT INTO story_aid(sender,recipient,day,kind,friendship_at) VALUES(?,?,?,?,?) ON CONFLICT DO NOTHING RETURNING kind').get(id,other,day,kind,context.created_at);
         return json(res,value?200:409,value?{ok:true}:{error:'aid_limit'});
       }
+      if(typeof body.job!=='string'||!PLOTS.some(p=>p.id===body.job))return json(res,400,{error:'invalid_target'});
       const data=await db.transaction(query=>revise(query,id,body.revision,async(q,save)=>{
         const ticket=await q('SELECT claimed,friendship_at FROM story_aid WHERE sender=? AND recipient=? AND day=? AND kind=? FOR UPDATE').get(other,id,day,kind);
         if(!ticket||ticket.claimed||ticket.friendship_at!==context.created_at)return 'aid_unavailable';
