@@ -1,12 +1,17 @@
 import { migrateSave, PLOTS } from './public/story-engine.mjs';
+import { makeStoryWeekly } from './story-weekly.mjs';
+import { makeStoryMarket } from './story-market.mjs';
 
 export async function makeStoryCloud(db, auth, allow, json) {
+  const weekly=await makeStoryWeekly(db,json);
+  const market=await makeStoryMarket(db,json);
   await db.exec(`CREATE TABLE IF NOT EXISTS story_cloud (
     profile_id TEXT PRIMARY KEY REFERENCES player_profiles(id),
     revision INTEGER NOT NULL CHECK (revision > 0),
     save JSONB NOT NULL,
     visits BOOLEAN NOT NULL DEFAULT false
   )`);
+  await db.exec('ALTER TABLE story_cloud ADD COLUMN IF NOT EXISTS updated_at BIGINT');
   await db.exec(`CREATE TABLE IF NOT EXISTS story_alliances (
     first_id TEXT NOT NULL REFERENCES player_profiles(id),
     second_id TEXT NOT NULL REFERENCES player_profiles(id),
@@ -17,11 +22,11 @@ export async function makeStoryCloud(db, auth, allow, json) {
     CHECK(first_id < second_id AND invited_by IN (first_id, second_id))
   )`);
 
-  const read = db.prepare('SELECT revision, save, visits FROM story_cloud WHERE profile_id=?');
-  const insert = db.prepare(`INSERT INTO story_cloud(profile_id, revision, save)
-    VALUES (?,1,?) ON CONFLICT DO NOTHING RETURNING revision`);
-  const update = db.prepare(`UPDATE story_cloud SET revision=revision+1, save=?
-    WHERE profile_id=? AND revision=? RETURNING revision`);
+  const read = db.prepare('SELECT revision, save, visits, updated_at FROM story_cloud WHERE profile_id=?');
+  const insert = db.prepare(`INSERT INTO story_cloud(profile_id, revision, save, updated_at)
+    VALUES (?,1,?,?) ON CONFLICT DO NOTHING RETURNING revision, updated_at`);
+  const update = db.prepare(`UPDATE story_cloud SET revision=revision+1, save=?, updated_at=?
+    WHERE profile_id=? AND revision=? RETURNING revision, updated_at`);
   const visibility = db.prepare('UPDATE story_cloud SET visits=? WHERE profile_id=? RETURNING visits');
   const friends = db.prepare(`SELECT p.name, c.save FROM story_cloud c
     JOIN player_profiles p ON p.id=c.profile_id AND p.disabled=false
@@ -59,6 +64,26 @@ export async function makeStoryCloud(db, auth, allow, json) {
       AND a.friendship_at=f.created_at AND a.invited_by<>? AND a.accepted=false
     RETURNING a.accepted`);
   const leave = db.prepare('DELETE FROM story_alliances WHERE first_id=LEAST(?,?) AND second_id=GREATEST(?,?)');
+  await db.exec(`CREATE TABLE IF NOT EXISTS story_alliance_contributions (
+    first_id TEXT NOT NULL REFERENCES player_profiles(id),
+    second_id TEXT NOT NULL REFERENCES player_profiles(id),
+    friendship_at BIGINT NOT NULL,
+    week INTEGER NOT NULL,
+    contributor TEXT NOT NULL REFERENCES player_profiles(id),
+    PRIMARY KEY(first_id,second_id,friendship_at,week,contributor),
+    CHECK(first_id<second_id AND contributor IN (first_id,second_id))
+  )`);
+  const projectAlliance = `FROM f JOIN story_alliances a
+    ON a.first_id=f.first_id AND a.second_id=f.second_id AND a.friendship_at=f.created_at
+    WHERE f.id=? AND a.accepted=true`;
+  const projectRead = db.prepare(`WITH f AS (${activeFriendships})
+    SELECT ARRAY(SELECT c.contributor FROM story_alliance_contributions c
+      WHERE c.first_id=f.first_id AND c.second_id=f.second_id AND c.friendship_at=f.created_at AND c.week=?) AS contributors
+    ${projectAlliance}`);
+  const contribute = db.prepare(`WITH f AS (${activeFriendships})
+    INSERT INTO story_alliance_contributions(first_id,second_id,friendship_at,week,contributor)
+    SELECT f.first_id,f.second_id,f.created_at,?,? ${projectAlliance}
+    ON CONFLICT DO NOTHING`);
 
   return async function storyCloud(res, body) {
     if (!body || typeof body !== 'object') return json(res, 400, { error: 'invalid_request' });
@@ -71,6 +96,8 @@ export async function makeStoryCloud(db, auth, allow, json) {
     }
     const { id } = profile;
     if (!allow('story-cloud:' + id, 24, 60_000)) return json(res, 429, { error: 'rate_limit' });
+    if (['weekly','weekly-play','weekly-visibility'].includes(body.action)) return weekly(res,id,body);
+    if (typeof body.action==='string'&&(body.action==='market'||body.action.startsWith('market-'))) return market(res,id,body);
     if (body.action === 'read') {
       const row = await read.get(id);
       return json(res, 200, row ?? { revision: 0, save: null, visits: false });
@@ -84,7 +111,8 @@ export async function makeStoryCloud(db, auth, allow, json) {
       }
       const data = JSON.stringify(save);
       if (Buffer.byteLength(data) > 60_000) return json(res, 400, { error: 'invalid_save' });
-      const result = revision === 0 ? await insert.get(id, data) : await update.get(data, id, revision);
+      const now=Date.now();
+      const result = revision === 0 ? await insert.get(id, data, now) : await update.get(data, now, id, revision);
       return result ? json(res, 200, result) : json(res, 409, { error: 'revision_conflict' });
     }
     if (body.action === 'visibility' && typeof body.enabled === 'boolean') {
@@ -106,7 +134,7 @@ export async function makeStoryCloud(db, auth, allow, json) {
           !row.invited_by ? 'none' : row.invited_by === id ? 'outgoing' : 'incoming',
       })) });
     }
-    if (['invite','accept','leave'].includes(body.action)) {
+    if (['invite','accept','leave','project','contribute'].includes(body.action)) {
       const other = body.other;
       if (typeof other !== 'string' || !/^[a-f0-9]{32}$/.test(other) || other === id) {
         return json(res, 400, { error: 'invalid_target' });
@@ -114,6 +142,14 @@ export async function makeStoryCloud(db, auth, allow, json) {
       if (body.action === 'leave') {
         await leave.run(id,other,id,other);
         return json(res, 200, { ok: true });
+      }
+      if (body.action === 'project' || body.action === 'contribute') {
+        const week=Math.floor((Math.floor(Date.now()/86_400_000)+3)/7);
+        if (body.action==='contribute') await contribute.run(id,id,id,id,week,id,other);
+        const project=await projectRead.get(id,id,id,id,week,other);
+        if (!project) return json(res,409,{error:'alliance_unavailable'});
+        return json(res,200,{kind:week%2===0?'flood':'parks', own:project.contributors.includes(id),
+          partner:project.contributors.includes(other)});
       }
       const result = body.action === 'invite' ? await invite.get(id,id,id,id,id,other) :
         await accept.get(id,id,id,id,other,id);

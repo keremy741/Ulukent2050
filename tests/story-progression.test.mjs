@@ -82,3 +82,34 @@ test('decorations protect occupied tiles and regions respect story prerequisites
   assert.equal(P.exploreRegion(city),null);
   assert.ok(E.validSave(city));
 });
+
+test('V90 quest counts and claim flags survive the expanded quest catalog', () => {
+  const city=E.newGame();
+  const now=Date.now();
+  for(let i=0;i<3;i++) P.recordProgress(city,'harvest',now);
+  const prior=P.claimRecurring(city,'daily-harvest',now);
+  for(const key of ['daily','weekly']) prior.progress[key].counts.length=3;
+  const migrated=E.migrateSave(prior,now);
+  assert.equal(P.claimRecurring(migrated,'daily-harvest',now),null);
+  P.recordProgress(migrated,'repair',now);
+  assert.equal(P.recurringQuests(migrated,now).find(q=>q.id==='daily-repair').count,1);
+  assert.ok(E.validSave(migrated));
+});
+
+test('delta protection choices permanently change city or regional production', () => {
+  const city=E.newGame();
+  city.levels.hall=8;
+  city.levels.water=2;
+  city.levels.stone=1;
+  city.land=2;
+  city.progress.regions=2;
+  city.progress.xp=300;
+  const choice=P.chooseDeltaPlan(city,'drainage');
+  assert.equal(E.city(choice).water,E.city(city).water+6);
+  assert.equal(E.production(choice,'stone').yield,E.production(city,'stone').yield+2);
+  assert.equal(P.chooseDeltaPlan(choice,'wetland'),null);
+  assert.equal(P.claimLevelReward(choice,6),null);
+  const rewarded=P.claimLevelReward(choice,2);
+  assert.equal(P.claimLevelReward(rewarded,2),null);
+  assert.ok(E.validSave(rewarded));
+});

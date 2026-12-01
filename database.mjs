@@ -17,5 +17,19 @@ export async function openDatabase(root){
  const pool=new Pool({connectionString:url,max:4,idleTimeoutMillis:10000,connectionTimeoutMillis:15000,statement_timeout:20000});
  pool.on('error',()=>console.warn('Idle database connection error'));
  await pool.query('SELECT 1');
- return {mode:'postgres',exec:async sql=>pool.query(postgresSQL(sql)),prepare:sql=>{const q=postgresSQL(sql);return {get:async(...v)=>(await pool.query(q,v)).rows[0],all:async(...v)=>(await pool.query(q,v)).rows,run:async(...v)=>({changes:(await pool.query(q,v)).rowCount})};}};
+ const prepare=connection=>sql=>{const q=postgresSQL(sql);return {get:async(...v)=>(await connection.query(q,v)).rows[0],all:async(...v)=>(await connection.query(q,v)).rows,run:async(...v)=>({changes:(await connection.query(q,v)).rowCount})};};
+ async function transaction(work){
+  const client=await pool.connect();
+  let discard=false;
+  try{
+   await client.query('BEGIN');
+   const result=await work(prepare(client));
+   await client.query('COMMIT');
+   return result;
+  }catch(error){
+   try{await client.query('ROLLBACK');}catch{discard=true;}
+   throw error;
+  }finally{client.release(discard);}
+ }
+ return {mode:'postgres',exec:async sql=>pool.query(postgresSQL(sql)),prepare:prepare(pool),transaction};
 }

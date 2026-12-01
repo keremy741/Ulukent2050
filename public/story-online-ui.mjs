@@ -1,9 +1,41 @@
 export function setupStoryOnline({ T, current, restore, buildingName }) {
   const ui = id => document.getElementById(id);
-  const controls = ['cloudWrite', 'cloudRead', 'cloudPublish', 'cloudHide', 'cloudFriends', 'allianceList'].map(ui);
+  const controls = ['cloudWrite', 'cloudRead', 'cloudCompare', 'cloudAuto', 'cloudPublish', 'cloudHide', 'cloudFriends', 'allianceList'].map(ui);
   let revision = 0;
   let ownerToken;
   let pending = false;
+  let lastSaved;
+  let cloudSnapshot;
+  let linkGeneration=0;
+  const auto=ui('cloudAuto');
+  auto.checked=false;
+  const fingerprint=save=>{
+    const { checkpoint, ...progress }=save.progress??{};
+    return JSON.stringify({...save,progress});
+  };
+  function renderSummary(){
+    const host=ui('cloudComparison');
+    host.replaceChildren();
+    if(!cloudSnapshot)return;
+    const local=current();
+    const line=(label,save)=>label+' · '+T('Gün ','Day ')+save.day+' · '+T('Belediye ','Town hall ')+save.levels.hall+
+      ' · '+save.coins+' 🪙 · '+(save.progress?.xp??0)+' XP';
+    for(const info of [
+      line(T('Bu cihaz','This device'),local),
+      cloudSnapshot.save?line(T('Bulut','Cloud'),cloudSnapshot.save):T('Bulut yedeği yok.','No cloud backup.'),
+      cloudSnapshot.updated_at?T('Son bulut yedeği ','Last cloud backup ')+new Date(cloudSnapshot.updated_at).toLocaleString(T('tr-TR','en-GB')):null,
+    ].filter(Boolean)){
+      const p=document.createElement('p');p.textContent=info;host.append(p);
+    }
+  }
+  function unlink(){
+    linkGeneration++;
+    revision=0;
+    lastSaved=undefined;
+    cloudSnapshot=undefined;
+    auto.checked=false;
+    renderSummary();
+  }
   function token() {
     try { return JSON.parse(localStorage.getItem('ulukent-v20-profile'))?.token; }
     catch { return null; }
@@ -20,7 +52,8 @@ export function setupStoryOnline({ T, current, restore, buildingName }) {
     return data;
   }
   function status(tr, en) { ui('cloudStatus').textContent = T(tr, en); }
-  async function run(fn) {
+  async function run(fn, messageId='cloudStatus') {
+    const status=(tr,en)=>{ui(messageId).textContent=T(tr,en);};
     if (pending) return;
     const profileToken = token();
     if (!profileToken) {
@@ -29,7 +62,7 @@ export function setupStoryOnline({ T, current, restore, buildingName }) {
     }
     if (ownerToken !== profileToken) {
       ownerToken = profileToken;
-      revision = 0;
+      unlink();
       ui('cloudCities').replaceChildren();
       ui('allianceRows').replaceChildren();
     }
@@ -38,25 +71,52 @@ export function setupStoryOnline({ T, current, restore, buildingName }) {
     try { await fn((action, fields) => send(profileToken, action, fields)); }
     catch (err) {
       if (err.message === 'revision_conflict') {
+        auto.checked=false;
         status('Başka bir yedek var veya sürümü değişti. Yerel şehrini JSON olarak dışa aktarabilir ve ardından bulut kaydını yükleyebilirsin.',
           'A cloud backup already exists or its revision changed. You can export your local city as JSON before loading the cloud backup.');
       } else if (err.message === 'profile_required') {
         status('Ana oyundan profilini yeniden aç.', 'Reopen your profile in the main game.');
       } else if (err.message === 'backup_required') {
         status('Önce buluta bir yedek kaydet.', 'Save a cloud backup first.');
+      } else if (err.message.startsWith('weekly_')) {
+        status('Yarışma ilerlemesi değişti. Yarışmayı yeniden aç.', 'Competition progress changed. Reopen the competition.');
+      } else if (err.message.startsWith('market_')) {
+        const errors={
+          market_funds:['Pazar kredisi yetersiz.','Not enough market credits.'],
+          market_not_ready:['Üretim henüz hazır değil.','Production is not ready.'],
+          market_unavailable:['İlan artık kullanılamıyor. Pazarı yenile.','This listing is unavailable. Refresh the market.'],
+          market_stock:['Satış için stok yetersiz.','Not enough stock for this listing.'],
+          market_busy:['Önce devam eden üretimi topla.','Collect your current production first.'],
+          market_limit:['En fazla beş aktif ilan açabilirsin.','You can have up to five active listings.'],
+          market_capacity:['Çevrimiçi stok veya kredi sınırına ulaşıldı.','The online stock or credit limit has been reached.'],
+        };
+        status(...(errors[err.message]??['Pazar işlemi tamamlanamadı.','The market request could not be completed.']));
       } else status('Bulut işlemi tamamlanamadı.', 'The cloud request could not be completed.');
     } finally {
       pending = false;
       for (const button of controls) button.disabled = false;
     }
   }
-  ui('cloudWrite').onclick = () => run(async api => {
-    const result = await api('write', { revision, save: current() });
+  async function write(api){
+    const save=current(), signature=fingerprint(save);
+    const generation=linkGeneration;
+    const result = await api('write', { revision, save });
+    if(generation!==linkGeneration)return;
     revision = result.revision;
+    lastSaved=signature;
+    cloudSnapshot={...result,save};
+    renderSummary();
     status('Bulut yedeği kaydedildi.', 'Cloud backup saved.');
+  }
+  ui('cloudWrite').onclick = () => run(write);
+  ui('cloudCompare').onclick = () => run(async api=>{
+    cloudSnapshot=await api('read');
+    renderSummary();
   });
   ui('cloudRead').onclick = () => run(async api => {
     const snapshot = await api('read');
+    cloudSnapshot=snapshot;
+    renderSummary();
     if (!snapshot.save) {
       status('Bulut yedeği bulunamadı.', 'No cloud backup found.');
       return;
@@ -64,8 +124,19 @@ export function setupStoryOnline({ T, current, restore, buildingName }) {
     if (!confirm(T('Bu cihazdaki şehri bulut yedeğiyle değiştir?', 'Replace the city on this device with the cloud backup?'))) return;
     restore(snapshot.save);
     revision = snapshot.revision;
+    lastSaved=fingerprint(current());
+    renderSummary();
     status('Bulut yedeği yüklendi.', 'Cloud backup restored.');
   });
+  auto.onchange=()=>{
+    if(auto.checked&&(!lastSaved||token()!==ownerToken)){
+      auto.checked=false;
+      status('Otomatik yedek için önce bu oturumda kaydet veya buluttan geri yükle.','To enable auto-backup, save or restore once in this session.');
+    }
+  };
+  setInterval(()=>{
+    if(!document.hidden&&auto.checked&&lastSaved&&token()===ownerToken&&fingerprint(current())!==lastSaved)void run(write);
+  },120_000);
   function setVisits(enabled) {
     return run(async api => {
       await api('visibility', { enabled });
@@ -132,26 +203,171 @@ export function setupStoryOnline({ T, current, restore, buildingName }) {
         if (friend.state === 'accepted') control('leave', 'İttifaktan ayrıl', 'Leave alliance');
         else control('leave', 'Daveti kapat', 'Dismiss invitation');
       }
+      if (friend.state === 'accepted'){
+        const project=document.createElement('div');
+        const open=document.createElement('button');
+        open.type='button';
+        open.textContent=T('Haftalık ortak proje','Weekly joint project');
+        async function showProject(request, action){
+          const data=await request(action,{other:friend.id});
+          const title=document.createElement('p');
+          title.textContent=(data.kind==='flood'?T('Taşkın hazırlık toplantısı','Flood readiness meeting'):
+            T('Ortak park planlaması','Joint park planning'))+' · '+(Number(data.own)+Number(data.partner))+'/2';
+          const btn=document.createElement('button');
+          btn.type='button';
+          btn.textContent=data.own?T('Katılımın kaydedildi','Participation recorded'):T('Katılımımı onayla','Confirm my participation');
+          btn.disabled=data.own;
+          btn.onclick=()=>run(api=>showProject(api,'contribute'));
+          project.replaceChildren(title,btn);
+        }
+        open.onclick=()=>run(api=>showProject(api,'project'));
+        row.append(open,project);
+      }
       host.append(row);
     }
   }
   ui('allianceList').onclick = () => run(showAlliances);
+  let weekly;
+  const sectorLabels={water:['Su','Water'],power:['Enerji','Power'],farm:['Tarım','Farming'],
+    nature:['Doğa','Nature'],access:['Ulaşım','Transport'],housing:['Konut','Housing']};
+  const hazards={heat:['sıcak hava','heat'],drought:['kuraklık','drought'],power:['elektrik kesintisi','power outage'],
+    leak:['su kaçağı','water leak'],pollution:['kirlilik','pollution'],traffic:['trafik','traffic'],
+    slope:['heyelan','landslide'],flood:['taşkın','flood'],recession:['ekonomik daralma','recession']};
+  async function weeklyRequest(action, fields){
+    await run(async api=>{
+      weekly=await api(action,fields);
+      ui('weeklyStatus').textContent='';
+      renderWeekly();
+    },'weeklyStatus');
+  }
+  function renderWeekly(){
+    if(!weekly)return;
+    const local=T(0,1), host=ui('weeklyBody');
+    const {week,turn,turns,city,score,scenario,nextHazard,leaders,listed}=weekly;
+    function append(tag,text){
+      const node=document.createElement(tag);node.textContent=text;host.append(node);return node;
+    }
+    function addButton(text,callback){
+      const button=append('button',text);button.type='button';button.onclick=callback;
+    }
+    host.replaceChildren();
+    append('p',(scenario==='dry'?T('Kurak şehir','Dry city'):T('Hızla büyüyen şehir','Growing city'))+
+      ' · '+T('Tur ','Round ')+turn+'/'+turns+' · '+T('Bütçe ','Budget ')+city.budget);
+    append('p',Object.values(sectorLabels).map((label,index)=>label[local]+' '+city.values[index]).join(' · '));
+    if(turn<turns){
+      append('p',T('Yaklaşan olay ','Next hazard ')+hazards[nextHazard][local]);
+      append('p',T('Bu turda geliştirmek istediğin alanı seç.','Choose the sector to develop this round.'));
+      for(const [sector,label] of Object.entries(sectorLabels)){
+        addButton(label[local],()=>weeklyRequest('weekly-play',{week,turn,sector}));
+      }
+    }else{
+      append('p',T('Son puanın ','Final score ')+score+'/100');
+      addButton(listed?T('Puanımı listeden kaldır','Remove my score from the leaderboard'):
+        T('Profil adımla puanımı yayınla','Publish my score with my profile name'),
+        ()=>weeklyRequest('weekly-visibility',{week,listed:!listed}));
+    }
+    append('h3',T('Haftalık sıralama','Weekly leaderboard'));
+    if(!leaders.length)append('p',T('Bu hafta henüz puan yayınlanmadı.','No scores have been published this week.'));
+    for(const row of leaders)append('p',row.place+'. '+row.name+' · '+row.score+'/100');
+  }
+  ui('weeklyOpen').onclick=()=>weeklyRequest('weekly');
+  let marketData, marketLanguage;
+  const marketGoods={wheat:['Buğday','Wheat'],wood:['Kereste','Timber'],stone:['Taş','Stone']};
+  function marketRequest(action,fields){
+    return run(async api=>{
+      marketData=await api(action,fields);
+      ui('marketStatus').textContent='';
+      drawMarket();
+    },'marketStatus');
+  }
+  function drawMarket(){
+    if(!marketData)return;
+    const locale=T(0,1),host=ui('marketBody');
+    marketLanguage=locale;
+    const {account,offers,own,recipes}=marketData;
+    host.replaceChildren();
+    const text=(tag,value)=>{const node=document.createElement(tag);node.textContent=value;host.append(node);return node;};
+    function control(label,fn){
+      const button=text('button',label);button.type='button';button.onclick=fn;return button;
+    }
+    text('p',T('Pazar kredisi ','Market credits ')+account.credits+' · '+Object.entries(marketGoods)
+      .map(([id,label])=>label[locale]+' '+account[id]).join(' · '));
+    if(account.job){
+      text('p',T('Üretim ','Producing ')+marketGoods[account.job][locale]+' · '+
+        new Date(account.ready_at).toLocaleTimeString(T('tr-TR','en-GB')));
+      control(T('Üretimi topla','Collect production'),()=>marketRequest('market-collect'));
+    }else{
+      for(const [id,recipe] of Object.entries(recipes)){
+        control(T('Üret','Produce')+' · '+marketGoods[id][locale]+' · '+recipe.seconds+T(' sn','s'),
+          ()=>marketRequest('market-produce',{good:id}));
+      }
+    }
+    text('h3',T('Satış ilanı','Sell goods'));
+    const select=document.createElement('select');
+    select.setAttribute('aria-label',T('Satılacak ürün','Good to sell'));
+    for(const [id,name] of Object.entries(marketGoods)){
+      const option=document.createElement('option');option.value=id;option.textContent=name[locale];select.append(option);
+    }
+    host.append(select);
+    function number(label,max){
+      const input=document.createElement('input');input.type='number';input.min='1';input.max=String(max);input.value='1';
+      const field=text('label',label+' ');field.append(input);return input;
+    }
+    const amount=number(T('Adet','Quantity'),25), price=number(T('Birim fiyat','Unit price'),100);
+    control(T('Profil adımla ilana ver','List with my profile name'),()=>{
+      if(!amount.reportValidity()||!price.reportValidity())return;
+      marketRequest('market-sell',{good:select.value,amount:amount.valueAsNumber,price:price.valueAsNumber});
+    });
+    const offerLabel=offer=>offer.amount+' '+marketGoods[offer.good][locale]+' · '+(offer.amount*offer.price)+' '+T('kredi','credits');
+    if(own.length)text('h3',T('İlanlarım','My listings'));
+    for(const offer of own)control(T('İptal et','Cancel')+' · '+offerLabel(offer),()=>marketRequest('market-cancel',{offer:offer.id}));
+    text('h3',T('Oyuncu ilanları','Player listings'));
+    if(!offers.length)text('p',T('Satın alınabilecek ilan yok.','No listings available to buy.'));
+    for(const offer of offers){
+      control(T('Satın al','Buy')+' · '+offerLabel(offer)+' · '+offer.name,()=>{
+        if(confirm(T('Bu ilanı satın al?','Buy this listing?')+' '+offerLabel(offer)))
+          marketRequest('market-buy',{offer:offer.id});
+      });
+    }
+  }
+  ui('marketOpen').onclick=()=>marketRequest('market');
   window.addEventListener('storage', event => {
     if (event.key !== 'ulukent-v20-profile') return;
+    unlink();
     ui('cloudCities').replaceChildren();
     ui('allianceRows').replaceChildren();
     ui('cloudStatus').textContent = '';
+    weekly=undefined;
+    ui('weeklyBody').replaceChildren();
+    ui('weeklyStatus').textContent='';
+    marketData=undefined;
+    ui('marketBody').replaceChildren();
+    ui('marketStatus').textContent='';
   });
-  return () => {
+  function localize(){
     for (const [id, tr, en] of [
       ['cloudTitle', 'Bulut yedeği ve ziyaretler', 'Cloud backup and visits'],
       ['cloudWrite', 'Buluta kaydet', 'Back up to cloud'],
       ['cloudRead', 'Buluttan geri yükle', 'Restore from cloud'],
+      ['cloudCompare','Kayıtları karşılaştır','Compare saves'],
+      ['cloudAutoLabel','Bu oturumda otomatik bulut yedeği','Auto-back up during this session'],
       ['cloudPublish', 'Şehir düzenini arkadaşlarla paylaş', 'Share city layout with friends'],
       ['cloudHide', 'Şehir paylaşımını kapat', 'Turn off city sharing'],
       ['cloudFriends', 'Arkadaş şehirlerini göster', 'Show friend cities'],
       ['allianceTitle', 'Belediye ittifakları', 'Municipal alliances'],
       ['allianceList', 'İttifakları yönet', 'Manage alliances'],
+      ['weeklyTitle','Haftalık şehir geliştirme yarışması','Weekly city development competition'],
+      ['weeklyNote','Herkes aynı senaryoda beş karar verir. Yarışma pazartesi 00.00 UTC’de yenilenir.',
+        'Everyone makes five decisions in the same scenario. The competition resets Monday at 00:00 UTC.'],
+      ['weeklyOpen','Yarışmayı aç','Open competition'],
+      ['marketTitle','Oyuncu pazarı','Player market'],
+      ['marketNote','Pazarda ayrı bir çevrimiçi stok ve kredi kullanılır. Pazar ürünlerini burada üretebilir ve diğer oyunculardan alabilirsin.',
+        'The market uses its own online stock and credits. Produce trade goods here or buy them from other players.'],
+      ['marketOpen','Pazarı aç veya yenile','Open or refresh market'],
     ]) ui(id).textContent = T(tr, en);
-  };
+    renderSummary();
+    renderWeekly();
+    if(marketLanguage!==T(0,1))drawMarket();
+  }
+  return {localize,unlink};
 }

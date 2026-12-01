@@ -1,4 +1,4 @@
-import {CHAPTERS, DECOR, REGIONS, claimRecurring, exploreRegion, finishChapter, playerLevel, recurringQuests} from './story-progress.mjs';
+import {CHAPTERS, DECOR, DELTA_PLANS, LEVEL_REWARDS, REGIONS, chooseDeltaPlan, claimLevelReward, claimRecurring, exploreRegion, finishChapter, playerLevel, recurringQuests} from './story-progress.mjs';
 import {assignConstructionCrews, cancelQueuedBuild, canDecorate, constructionCrews, decorate, queueBuild, resumeStory} from './story-work.mjs';
 import {setupStoryOnline} from './story-online-ui.mjs';
 import {PLOTS,GOODS,HALL_GOALS,newGame,validSave,capacity,city,dailyIncome,cost,hallReady,buildStatus,build,production,startProduction,harvest,orders,deliver,advance,migrateSave,TECHS,canMove,moveBuilding,expandLand,plotZone,canProduce,crews,setTax,season,risks,repair,research,quests,claimQuest,collectAll,EVENTS,MINI_NAMES,rescueBoard,rescueResult,secretTile,discover,resolveEvent,news,workReady,tickReal,buildSeconds,researchSeconds,taskBoard} from './story-engine.mjs';
@@ -65,7 +65,7 @@ function render(){document.documentElement.lang=lang;document.title='Ulukent 205
 const c=city(s),income=dailyIncome(s),hud=$('hud');hud.replaceChildren();for(const [title,val,cls] of [[T('Gün','Day'),s.day],[T('Altın','Coins'),'🪙 '+s.coins,'gold'],...GOODS.slice(0,4).map(k=>[goodsName(k),goodsIcon[k]+' '+s.goods[k]]),[T('Belediye','Town hall'),'LV '+s.levels.hall]]){const box=el('div');box.append(el('small',title),el('strong',val,cls));hud.append(box);}
 $('income').textContent=T('Vergi','Tax')+' +'+income.tax+' · '+T('Bakım','Upkeep')+' −'+income.maintenance+' · '+T('Net','Net')+' +'+income.net+(income.support?' · '+T('Destek','Support')+' +'+income.support:'')+(income.idle?' · '+T('Üretim durgunluğu: gelir azaldı','Idle economy: income reduced'):'');
 const goals=HALL_GOALS[s.levels.hall],guide=$('guide');guide.replaceChildren();if(s.won){guide.append(el('strong','🏆 '+T('Sürdürülebilir Ulukent hedefine ulaştın!','You reached the sustainable Ulukent goal!')),el('p',T('Şehrini geliştirmeye devam edebilirsin.','Keep developing your city.')));}else{const chapter=T('Bölüm ','Chapter ')+s.levels.hall+'/15 · '+(s.levels.hall<=2?T('İlk yatırımlar','First investments'):s.levels.hall<=5?T('Üretim ve lojistik','Production and logistics'):s.levels.hall<=8?T('Sosyal altyapı','Social infrastructure'):s.levels.hall<=11?T('Bölgesel ulaşım ve eğitim','Regional access and education'):T('Akıllı ve sürdürülebilir kent','Smart sustainable city'));guide.append(el('strong',chapter),el('p',s.day===1?T('İlk adım: tarlayı seç, buğday ek ve sipariş panosunda mevcut ürünü sat. İnşaatlar için kereste atölyesini aç.','First: select the field, plant wheat, sell existing produce on the order board, and build a timber workshop.'):(goals?T('Üret, sipariş tamamla ve belediye hedeflerini yerine getir.','Produce goods, complete orders and meet town hall goals.'):T('Altı kent göstergesini de en az 65 yap.','Raise all six city indicators to at least 65.'))));}
-const mh=$('metrics');mh.replaceChildren();for(const k of ['water','power','farm','nature','access','housing']){const item=el('div'),bar=el('progress');bar.max=100;bar.value=c[k];bar.setAttribute('aria-label',sectorName(k));item.append(el('small',sectorName(k)),el('strong',c[k]+'/100'),bar);mh.append(item);}mh.append(el('div',T('Nüfus: ','Population: ')+c.pop),el('div',T('Memnuniyet: ','Satisfaction: ')+c.satisfaction+'%'),el('div',T('İşsizlik: ','Unemployment: ')+c.unemployment+'%'));renderExtras(c);renderFun();renderTasks();renderProgress();localizeCloud();
+const mh=$('metrics');mh.replaceChildren();for(const k of ['water','power','farm','nature','access','housing']){const item=el('div'),bar=el('progress');bar.max=100;bar.value=c[k];bar.setAttribute('aria-label',sectorName(k));item.append(el('small',sectorName(k)),el('strong',c[k]+'/100'),bar);mh.append(item);}mh.append(el('div',T('Nüfus: ','Population: ')+c.pop),el('div',T('Memnuniyet: ','Satisfaction: ')+c.satisfaction+'%'),el('div',T('İşsizlik: ','Unemployment: ')+c.unemployment+'%'));renderExtras(c);renderFun();renderTasks();renderProgress();cloudControls.localize();
 const gb=$('goalBody');gb.replaceChildren();if(goals){const list=el('ul',undefined,'goal-list');list.append(el('li',(s.ordersDone>=goals.orders?'✓ ':'○ ')+T('Sipariş','Orders')+' '+s.ordersDone+'/'+goals.orders));for(const [id,l] of Object.entries(goals.levels))list.append(el('li',(s.levels[id]>=l?'✓ ':'○ ')+name(find(id))+' '+s.levels[id]+'/'+l));gb.append(list,button(T('Belediyeye git','Go to town hall'),()=>choose('hall',false),false,hallReady(s)));}else gb.append(el('p',T('Son hedef: tüm altı gösterge ≥ 65.','Final goal: all six indicators ≥ 65.')));
 const ob=$('orderBody');ob.replaceChildren(el('p',T('Günde 1 sipariş · depo kapasitesi ürün başına ','One order per day · storage per resource ')+capacity(s),'caption'));for(const o of orders(s)){const row=el('div',undefined,'item');row.append(el('strong',goodsIcon[o.good]+' '+o.amount+' '+goodsName(o.good)+' → 🪙 '+o.reward),button(T('Teslim et','Deliver'),()=>action(deliver(s,o.id),T('Sipariş teslim edildi!','Order delivered!')),s.lastOrder===s.day||s.goods[o.good]<o.amount));ob.append(row);}
 const bl=$('buildList');bl.replaceChildren();for(const p of PLOTS)bl.append(button(name(p)+' · '+(s.levels[p.id]?'LV '+s.levels[p.id]:p.unlock>s.levels.hall?'🔒 LV '+p.unlock:'＋'),()=>choose(p.id,false)));
@@ -77,7 +77,7 @@ function renderExtras(c){const locale=lang==='tr'?0:1,ss=season(s),seasonNames={
 const tech=$('techBody');tech.replaceChildren();for(const t of TECHS){const row=el('div',undefined,'item');row.append(el('strong',t.name[locale]+' · LV '+t.level),el('p',t.desc[locale],'caption'));const status=s.tech.includes(t.id)?T('Tamamlandı','Complete'):s.research?.id===t.id?T('Kalan: ','Remaining: ')+fmtSeconds((s.research.readyAt-Date.now())/1000):T('Araştır','Research')+' · '+t.cost+' 🪙 / '+fmtSeconds(researchSeconds(t));const tb=button(status,()=>action(research(s,t.id,Date.now()),T('Araştırma başladı.','Research started.')),s.tech.includes(t.id)||!!s.research||s.levels.hall<t.level||s.coins<t.cost);if(s.research?.id===t.id){tb.dataset.timerAt=String(s.research.readyAt);tb.dataset.timerPrefix=T('Kalan: ','Remaining: ');}row.append(tb);tech.append(row);}
 const qb=$('questBody');qb.replaceChildren();for(const q of quests(s)){if(q.id==='secret'&&s.levels.hall<8)continue;const row=el('div',undefined,'item');row.append(el('strong',q.who[locale]),el('p',q.label[locale]),button(s.claimed.includes(q.id)?T('Ödül alındı','Claimed'):T('Ödül al','Claim reward')+' · '+q.reward+' 🪙',()=>action(claimQuest(s,q.id),T('Görev tamamlandı.','Quest complete.')),!q.done||s.claimed.includes(q.id)));qb.append(row);}const badges={legacy5:T('V50 ustası','V50 veteran'),hall5:T('Kasaba kurucusu','Town founder'),hall10:T('Şehir mimarı','City architect'),hall15:T('2050 yöneticisi','2050 leader'),trade:T('Tüccar','Merchant'),science:T('Bilim öncüsü','Science pioneer'),green:T('Yeşil kent','Green city')};qb.append(el('p','🏅 '+(s.badges.map(x=>badges[x]).join(' · ')||T('Henüz başarım yok','No achievements yet'))));if(s.ending){const endings={balanced:T('Dengeli şehir','Balanced city'),green:T('Yeşil dönüşüm','Green transformation'),trade:T('Ticaret merkezi','Trade hub'),growth:T('Büyüyen kent','Growing city')};qb.append(el('h3',T('Hikâye sonu: ','Ending: ')+endings[s.ending]));}}
 function exportSave(){try{const blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='ulukent2050-story-save.json';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);}catch{$('toast').textContent=T('Yedek oluşturulamadı.','Could not export save.');}}
-async function importSave(file){if(!file||file.size>200000)return;try{const n=migrateSave(JSON.parse(await file.text()),Date.now());if(!n)throw Error('invalid');if(confirm(T('Mevcut ilerleme yedekteki kayıtla değiştirilsin mi?','Replace current progress with the backup?'))){placing=false;selected='hall';action(tickReal(n),T('Yedek geri yüklendi.','Backup restored.'));}}catch{$('toast').textContent=T('Geçersiz kayıt dosyası.','Invalid save file.');}}
+async function importSave(file){if(!file||file.size>200000)return;try{const n=migrateSave(JSON.parse(await file.text()),Date.now());if(!n)throw Error('invalid');if(confirm(T('Mevcut ilerleme yedekteki kayıtla değiştirilsin mi?','Replace current progress with the backup?'))){cloudControls.unlink();placing=false;selected='hall';action(tickReal(n),T('Yedek geri yüklendi.','Backup restored.'));}}catch{$('toast').textContent=T('Geçersiz kayıt dosyası.','Invalid save file.');}}
 
 
 function paintRescue(){if(!mini)return;const {id,board,path}=mini,host=$('rescueGrid'),last=path.at(-1);$('rescueTitle').textContent='🎮 '+MINI_NAMES[board.type][lang==='tr'?0:1];$('rescueHint').textContent=T('Başlangıçtan hedefe bitişik kareleri seçerek hat oluştur. Engel yok, çapraz yok; en fazla 9 kare. Başarılı olursan yapı ücretsiz onarılır.','Connect adjacent tiles from start to target. No obstacles or diagonals; at most 9 tiles. Success repairs the building free.');$('rescueCount').textContent=path.length+'/'+board.max;host.replaceChildren();for(let i=0;i<25;i++){const adjacent=Math.abs(i%5-last%5)+Math.abs(Math.floor(i/5)-Math.floor(last/5))===1;const blocked=board.block.includes(i),used=path.includes(i);const b=button(i===board.start?'⚑':i===board.end?'🏁':blocked?'🧱':used?'●':'·',()=>{if(path.length>=board.max||!adjacent||blocked||used)return;path.push(i);paintRescue();},blocked||used||!adjacent||path.length>=board.max);b.className='rescue-cell'+(used?' route':'')+(blocked?' blocked':'')+(i===board.end?' target':'');b.setAttribute('aria-label',T('Kare ','Tile ')+(i+1));host.append(b);}$('rescueReset').textContent=T('Yolu sıfırla','Reset path');$('rescueDone').textContent=T('Hattı tamamla','Complete route');$('rescueDone').disabled=last!==board.end;$('rescueClose').textContent=T('Vazgeç','Cancel');}
@@ -99,7 +99,43 @@ function renderTasks(){const board=taskBoard(s),host=$('taskList'),wait=$('taskW
  for(const x of board.blocked){if(x.kind==='orderGoal')row(blocked,T('Belediye için sipariş hedefi','Town hall order goal'),T('Kalan: ','Remaining: ')+x.remaining);else if(x.kind==='storage')row(blocked,goodsIcon[x.good]+' '+goodsName(x.good),T('Depo dolu; önce ürün sat.','Storage full; sell goods first.'));else if(x.kind==='land')row(blocked,T('Arazi genişletme','Land expansion'),T('Gerekli altın: ','Coins required: ')+x.price);else row(blocked,building(x.id)+(x.target?' → LV '+x.target:''),(status[x.status]||T('Hammadde veya altın eksik','Need materials or coins'))+(meta(x)?' · '+meta(x):''));}
  if(!board.blocked.length)blocked.append(el('p',T('Eksik hedef yok.','No blocked goals.'),'caption'));
 }
+function renderShortcuts(){
+  const host=$('shortcutActions'), now=Date.now();
+  function shortcut(next,message){
+    action(next,message);
+    $('shortcutResult').textContent=$('toast').textContent;
+  }
+  $('shortcutTitle').textContent=T('Tek tıkla şehir işlemleri','One-click city actions');
+  const fields=['field','field2'];
+  const plant=fields.find(id=>!s.crops[id]&&canProduce(s,id));
+  const ripe=fields.filter(id=>workReady(s,s.crops[id],now)&&s.goods.wheat<capacity(s));
+  const waiting=fields.map(id=>s.crops[id]).filter(j=>j?.readyAt>now).sort((a,b)=>a.readyAt-b.readyAt)[0];
+  host.replaceChildren(
+    button(T('Buğday ek','Plant wheat'),()=>shortcut(startProduction(s,plant,Date.now()),T('Buğday ekildi.','Wheat planted.')),!plant,true),
+    button(T('Buğdayı topla','Harvest wheat'),()=>{
+      const at=Date.now();
+      const next=fields.reduce((state,id)=>harvest(state,id,at)||state,s);
+      shortcut(next===s?null:next,T('Buğday toplandı.','Wheat harvested.'));
+    },!ripe.length,true),
+    button(T('Hazır tüm ürünleri topla','Collect all ready goods'),()=>shortcut(collectAll(s),T('Hazır ürünler toplandı.','Ready goods collected.')),
+      !Object.values(s.crops).some(job=>workReady(s,job,now)&&s.goods[job.good]<capacity(s))),
+  );
+  for(const id of ['field','water','hall']){
+    const label=name(find(id))+' → '+(s.levels[id]+1), state=buildStatus(s,id), price=cost(s,id);
+    if(state==='max')continue;
+    const queued=state==='crew'&&buildStatus(s,id,true)==='ok'&&(s.progress?.builds.length??0)<3;
+    const copy=queued?T('Sıraya al','Queue'):T('Yükselt','Upgrade');
+    host.append(button(copy+' · '+label+' · '+price.coins+' 🪙, '+price.wood+' 🪵, '+price.stone+' 🪨',
+      ()=>shortcut(queued?queueBuild(s,id):build(s,id,Date.now()),queued?T('İnşaat sıraya alındı.','Construction queued.'):T('Yükseltme başladı.','Upgrade started.')),
+      state!=='ok'&&!queued));
+  }
+  const status=$('shortcutHint');
+  status.replaceChildren();
+  if(waiting)status.append(timerNode('span',T('Buğday hasadına ','Wheat ready in '),waiting));
+  else if(!plant&&!ripe.length)status.textContent=T('Ekim için boş, çalışır bir tarla ve 3 altın gerekir.','Planting requires a free, working field and 3 coins.');
+}
 function renderProgress(){
+  renderShortcuts();
   const locale=lang==='tr'?0:1, p=s.progress;
   const host=$('progressBody'), title=$('progressTitle');
   const xp=p?.xp??0;
@@ -109,6 +145,14 @@ function renderProgress(){
   if(offlineReport?.coins||offlineReport?.goods){
     host.prepend(el('p',T('Çevrimdışı kazanç','Offline earnings')+' · '+offlineReport.coins+' 🪙 · '+offlineReport.goods+' '+T('ürün','goods'),'guide'));
   }
+  const milestones=el('section');
+  milestones.append(el('h3',T('Seviye ödülleri','Level rewards')));
+  for(const reward of LEVEL_REWARDS){
+    const claimed=p?.levelRewards?.includes(reward.level);
+    milestones.append(button(T('Seviye ','Level ')+reward.level+' · '+(claimed?T('Alındı','Claimed'):reward.coins+' 🪙'),
+      ()=>action(claimLevelReward(s,reward.level),T('Seviye ödülü alındı.','Level reward claimed.')),claimed||playerLevel(xp)<reward.level));
+  }
+  grid.append(milestones);
   const tasks=recurringQuests(s);
   for(const cadence of ['daily','weekly']){
     const col=el('section');
@@ -167,6 +211,17 @@ function renderProgress(){
       button(T('Keşfet','Explore')+' · '+r.cost+' 🪙',()=>action(exploreRegion(s),T('Bölge keşfedildi.','Region explored.')),
         i!==(p?.regions??0)||s.land<r.land||s.levels.hall<r.hall||playerLevel(xp)<r.level||s.coins<r.cost));
   }
+  if(p?.regions===2){
+    regions.append(el('h4',T('Deltanın koruma planı','Delta protection plan')));
+    for(const [id,plan] of Object.entries(DELTA_PLANS)){
+      if(p.deltaPlan&&p.deltaPlan!==id)continue;
+      regions.append(el('p',plan.name[locale]+' · '+plan.effect[locale]));
+      if(!p.deltaPlan)regions.append(button(T('Planı uygula','Apply plan')+' · '+plan.cost+' 🪙 · '+name(find(plan.plot))+' LV 2',()=>{
+        if(confirm(T('Bu koruma planı kalıcı. Uygulansın mı?','This protection plan is permanent. Apply it?')))
+          action(chooseDeltaPlan(s,id),T('Delta planı uygulandı.','Delta plan applied.'));
+      },s.levels[plan.plot]<2||s.coins<plan.cost));
+    }
+  }
   grid.append(regions);
   const tool=$('decorTool');
   tool.setAttribute('aria-label',T('Dekorasyon aracı','Decoration tool'));
@@ -178,7 +233,7 @@ function renderProgress(){
 }
 function zoom(){const scale=Number($('zoom').value)/100;const m=$('map');m.setAttribute('width',String(Math.round(1100*scale)));m.setAttribute('height',String(Math.round(636*scale)));}
 function center(){const v=$('viewport');v.scrollLeft=Math.max(0,(v.scrollWidth-v.clientWidth)/2);v.scrollTop=Math.max(0,(v.scrollHeight-v.clientHeight)/2);}
-const localizeCloud=setupStoryOnline({T,current:()=>s,buildingName:id=>name(find(id)),restore:raw=>{
+const cloudControls=setupStoryOnline({T,current:()=>s,buildingName:id=>name(find(id)),restore:raw=>{
  const migrated=migrateSave(raw,Date.now());if(!migrated)throw Error('invalid_save');placing=false;decorTool='';selected='hall';
  action(migrated,T('Bulut yedeği yüklendi.','Cloud backup restored.'));
 }});
@@ -192,5 +247,5 @@ window.addEventListener('storage',event=>{
  if(event.key!==key||!event.newValue)return;
  try{const next=migrateSave(JSON.parse(event.newValue),Date.now());if(next){s=next;render();}}catch{}
 });
-$('rescueReset').onclick=()=>{if(mini){mini.path=[mini.board.start];paintRescue();}};$('rescueClose').onclick=()=>{$('rescueDialog').close();mini=null;};$('rescueDone').onclick=()=>{if(!mini)return;const n=rescueResult(s,mini.id,mini.path);if(n){$('rescueDialog').close();mini=null;action(n,T('Afet çözüldü!','Hazard resolved!'));}};$('startAll').onclick=()=>{let n=s;for(const p of PLOTS)if(!n.crops[p.id]&&canProduce(n,p.id))n=startProduction(n,p.id,Date.now())||n;if(n!==s)action(n,T('Üretim başladı.','Production started.'));};$('night').onclick=()=>{night=!night;render();};$('sound').onclick=()=>{sound=!sound;beep();render();};$('lite').onclick=()=>{lite=!lite;render();};$('export').onclick=exportSave;$('import').onchange=e=>{void importSave(e.target.files?.[0]);e.target.value='';};$('zoom').oninput=zoom;$('center').onclick=center;$('collectAll').onclick=()=>action(collectAll(s),T('Hazır ürünler toplandı.','Ready goods collected.'));$('next').onclick=()=>action(advance(s,Date.now()),T('Yeni gün başladı.','A new day has started.'));$('lang').onclick=()=>{lang=lang==='tr'?'en':'tr';render();};$('reset').onclick=()=>{if(confirm(T('Bu cihazdaki hikâye ilerlemesi silinsin mi?','Delete story progress on this device?'))){s=newGame();selected='hall';save();render();center();}};render();zoom();center();if(!storageError)save();if(storageError)$('toast').textContent=T('Kayıt okunamadı veya kullanılamıyor.','Local save could not be loaded or is unavailable.');
+$('rescueReset').onclick=()=>{if(mini){mini.path=[mini.board.start];paintRescue();}};$('rescueClose').onclick=()=>{$('rescueDialog').close();mini=null;};$('rescueDone').onclick=()=>{if(!mini)return;const n=rescueResult(s,mini.id,mini.path);if(n){$('rescueDialog').close();mini=null;action(n,T('Afet çözüldü!','Hazard resolved!'));}};$('startAll').onclick=()=>{let n=s;for(const p of PLOTS)if(!n.crops[p.id]&&canProduce(n,p.id))n=startProduction(n,p.id,Date.now())||n;if(n!==s)action(n,T('Üretim başladı.','Production started.'));};$('night').onclick=()=>{night=!night;render();};$('sound').onclick=()=>{sound=!sound;beep();render();};$('lite').onclick=()=>{lite=!lite;render();};$('export').onclick=exportSave;$('import').onchange=e=>{void importSave(e.target.files?.[0]);e.target.value='';};$('zoom').oninput=zoom;$('center').onclick=center;$('collectAll').onclick=()=>action(collectAll(s),T('Hazır ürünler toplandı.','Ready goods collected.'));$('next').onclick=()=>action(advance(s,Date.now()),T('Yeni gün başladı.','A new day has started.'));$('lang').onclick=()=>{lang=lang==='tr'?'en':'tr';render();};$('reset').onclick=()=>{if(confirm(T('Bu cihazdaki hikâye ilerlemesi silinsin mi?','Delete story progress on this device?'))){cloudControls.unlink();s=newGame();selected='hall';save();render();center();}};render();zoom();center();if(!storageError)save();if(storageError)$('toast').textContent=T('Kayıt okunamadı veya kullanılamıyor.','Local save could not be loaded or is unavailable.');
 let questDay=Math.floor(Date.now()/86400000),lastCheckpoint=Date.now();let readySignature='';function readyKey(){return Object.entries(s.crops).filter(([,j])=>workReady(s,j)).map(([id])=>id).sort().join(',');}readySignature=readyKey();setInterval(()=>{if(document.hidden)return;const now=Date.now(),day=Math.floor(now/86400000);if(day!==questDay){questDay=day;renderProgress();}if(now-lastCheckpoint>=60000&&!storageError){lastCheckpoint=now;save();}const n=tickReal(s,now),key=readyKey();if(n!==s){s=n;save();readySignature=readyKey();render();return;}if(key!==readySignature){readySignature=key;render();return;}for(const node of document.querySelectorAll('[data-timer-at]'))node.textContent=node.dataset.timerPrefix+fmtSeconds((Number(node.dataset.timerAt)-Date.now())/1000);},1000);

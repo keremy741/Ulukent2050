@@ -1,20 +1,30 @@
 const DAY = 86_400_000;
 export const MAX_COINS = 1_000_000_000;
-const XP = { harvest: 3, complete: 12, order: 10, tech: 15, discovery: 8, rescue: 8 };
+const XP = { harvest: 3, complete: 12, order: 10, tech: 15, discovery: 8, rescue: 8, infrastructure: 4, repair: 4 };
 const TASKS = [
   ['harvest', ['Üretim partisi topla', 'Collect production batches'], 3, 12],
   ['order', ['Belediye siparişi teslim et', 'Deliver municipal orders'], 2, 8],
   ['complete', ['İnşaat tamamla', 'Complete construction jobs'], 1, 5],
+  ['infrastructure', ['Su, enerji veya ulaşım altyapısını geliştir', 'Upgrade water, power or transport infrastructure'], 1, 3],
+  ['repair', ['Onarım yap veya bir afeti çöz', 'Repair a building or resolve a hazard'], 1, 3],
+  ['tech', ['Bir teknoloji araştır', 'Research a technology'], 1, 2],
 ];
 const bounded = (n, max) => Number.isSafeInteger(n) && n >= 0 && n <= max;
 const period = (now, weekly) => Math.floor((Math.floor(now / DAY) + (weekly ? 3 : 0)) / (weekly ? 7 : 1));
-const windowState = id => ({ id, counts: [0, 0, 0], claims: 0 });
+const windowState = id => ({ id, counts: TASKS.map(() => 0), claims: 0 });
 
 export function freshProgress() {
   return { xp: 0, daily: windowState(0), weekly: windowState(0), checkpoint: 0, builds: [], decor: {}, regions: 0, chapter: 0, reservedCrews: 0 };
 }
 
 export const playerLevel = xp => 1 + Math.floor(xp / 100);
+export function upgradeProgress(p) {
+  if (!p) return freshProgress();
+  for (const key of ['daily','weekly']) {
+    if (p[key].counts.length === 3) p[key].counts.push(0,0,0);
+  }
+  return p;
+}
 export function recordProgress(save, event, now = Date.now()) {
   if (!Object.hasOwn(XP, event)) return;
   const p = save.progress ??= freshProgress();
@@ -26,7 +36,7 @@ export function recordProgress(save, event, now = Date.now()) {
     const id = period(now, weekly);
     if (p[key].id < id) p[key] = windowState(id);
     if (p[key].id === id) {
-      p[key].counts[index] = Math.min(TASKS[index][weekly ? 3 : 2], p[key].counts[index] + 1);
+      p[key].counts[index] = Math.min(TASKS[index][weekly ? 3 : 2], (p[key].counts[index] ?? 0) + 1);
     }
   }
 }
@@ -38,7 +48,7 @@ export function recurringQuests(save, now = Date.now()) {
     const current = p[cadence].id === period(now, weekly) ? p[cadence] : windowState(-1);
     return TASKS.map(([event, label, daily, week], i) => ({
       id: cadence + '-' + event, cadence, index: i, label,
-      target: weekly ? week : daily, count: current.counts[i],
+      target: weekly ? week : daily, count: current.counts[i] ?? 0,
       claimed: !!(current.claims & (1 << i)), coins: weekly ? 35 : 10, xp: weekly ? 40 : 15,
     }));
   });
@@ -59,6 +69,20 @@ export const REGIONS = [
   { name: ['Kuzey sırtı', 'North Ridge'], story: ['Deniz: Sırttaki gözlem noktası, yağmur suyunun vadiye nasıl aktığını gösteriyor.', 'Deniz: From the ridge we can see how stormwater drains into the valley.'], at: [9, 3], hall: 3, level: 2, land: 1, cost: 35 },
   { name: ['Nehir deltası', 'River Delta'], story: ['Selin: Eski taşkın çizgisini bulduk. Yeni binaları kıyının gerisine planlayalım.', 'Selin: We found the old flood line. Let’s plan new buildings away from the riverbank.'], at: [11, 8], hall: 8, level: 4, land: 2, cost: 70 },
 ];
+export const DELTA_PLANS = {
+  wetland: { name:['Sulak alanı koru','Protect the wetland'], effect:['Doğa +6, meyve hasadı +2','Nature +6, fruit yield +2'], cost:35, plot:'wetland' },
+  drainage: { name:['Drenaj hattını güçlendir','Strengthen the drainage network'], effect:['Su +6, taş üretimi +2','Water +6, stone yield +2'], cost:35, plot:'water' },
+};
+export function chooseDeltaPlan(save, id) {
+  if (!Object.hasOwn(DELTA_PLANS,id)) return null;
+  const plan=DELTA_PLANS[id];
+  if (save.progress?.regions !== 2 || save.progress.deltaPlan || save.levels[plan.plot]<2 || save.coins<plan.cost) return null;
+  const next=structuredClone(save);
+  next.progress.deltaPlan=id;
+  next.coins-=plan.cost;
+  next.progress.xp=Math.min(MAX_COINS,next.progress.xp+30);
+  return next;
+}
 
 export const CHAPTERS = [
   { title: ['Pazara giden yol', 'The road to market'], need: ['İlk siparişini teslim et.', 'Deliver your first order.'],
@@ -67,7 +91,23 @@ export const CHAPTERS = [
     lines: [['Deniz: Bir fırtına daha gelmeden drenajı iyileştirmeliyiz. Hangi sokakların su topladığını işaretledim.', 'Deniz: We need better drainage before another storm. I marked the streets where water pools.'], ['Selin: Altyapıyı güçlendirelim, sonra suyun doğal yollarını da inceleyelim.', 'Selin: Let’s upgrade the infrastructure, then see where the water naturally flows.']], ready: s => s.levels.water >= 2 },
   { title: ['Sırtın ötesi', 'Beyond the ridge'], need: ['Kuzey sırtını keşfet.', 'Explore North Ridge.'],
     lines: [['Hasan: Kuzey sırtından şehre bakınca tarla, nehir ve mahalle aynı hikâyenin parçası gibi görünüyor.', 'Hasan: From North Ridge you can see how the fields, river and neighborhoods fit together.'], ['Selin: Gözlemleri kent planına ekleyelim. Bir sonraki keşif bizi deltaya götürecek.', 'Selin: Let’s add our observations to the city plan. Our next expedition will take us to the delta.']], ready: s => (s.progress?.regions ?? 0) >= 1 },
+  { title:['Deltada yükselen su','Rising waters in the delta'], need:['Deltayı keşfet ve bir koruma planı uygula.','Explore the delta and put a protection plan in place.'],
+    lines:[['Deniz: Kuzeydeki yağmur deltaya ulaşıyor. Bugünkü kararımız sel mevsiminde hangi alanların korunacağını belirleyecek.','Deniz: Rain from the north is reaching the delta. Today’s choice will determine which areas are protected during flood season.'],
+      ['Selin: Sulak alan suyu tutar ve bahçelere destek olur. Drenaj hattı ise su altyapısını ve taş atölyesini güçlendirir.','Selin: A wetland holds water and supports orchards. Drainage strengthens the water network and the stone yard.']],
+    ready:s=>!!s.progress?.deltaPlan },
+  { title:['Deltanın yeni dengesi','A new balance in the delta'], need:['Belediye binasını 9. seviyeye yükselt.','Reach town hall level 9.'],
+    lines:[['Hasan: Yeni planın etkisini görüyoruz. Şimdi deltadan öğrendiklerimizi şehrin geri kalanına taşıyalım.','Hasan: We can see the results of the new plan. Now let’s take those lessons to the rest of the city.']],
+    ready:s=>s.levels.hall>=9 },
 ];
+export const LEVEL_REWARDS = [{level:2,coins:25},{level:4,coins:40},{level:6,coins:60}];
+export function claimLevelReward(save, level) {
+  const reward=LEVEL_REWARDS.find(item=>item.level===level);
+  if (!reward || playerLevel(save.progress?.xp??0)<level || save.progress?.levelRewards?.includes(level)) return null;
+  const next=structuredClone(save);
+  (next.progress.levelRewards??=[]).push(level);
+  next.coins=Math.min(MAX_COINS,next.coins+reward.coins);
+  return next;
+}
 
 export function finishChapter(save) {
   const chapter = save.progress?.chapter ?? 0;
@@ -104,7 +144,10 @@ export function validProgress(p, save, knownPlot, crews) {
   const occupied = new Set(Object.values(save.positions).map(at => at.join(',')));
   if (Object.entries(p.decor).some(([key, type]) => !/^(?:[1-9]|10|11),(?:[0-9]|10)$/.test(key) ||
       !Object.hasOwn(DECOR, type) || occupied.has(key))) return false;
+  if (p.deltaPlan !== undefined && (!Object.hasOwn(DELTA_PLANS,p.deltaPlan) || p.regions!==2)) return false;
+  if (p.levelRewards !== undefined && (!Array.isArray(p.levelRewards) || p.levelRewards.length>LEVEL_REWARDS.length ||
+      new Set(p.levelRewards).size!==p.levelRewards.length || p.levelRewards.some(level=>!LEVEL_REWARDS.some(r=>r.level===level)))) return false;
   return [p.daily, p.weekly].every((w, i) => w && bounded(w.id, 100_000_000) &&
-    bounded(w.claims, 7) && Array.isArray(w.counts) && w.counts.length === TASKS.length &&
+    Array.isArray(w.counts) && [3,TASKS.length].includes(w.counts.length) && bounded(w.claims,(1<<w.counts.length)-1) &&
     w.counts.every((count, index) => bounded(count, TASKS[index][i ? 3 : 2])));
 }
