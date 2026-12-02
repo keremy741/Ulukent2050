@@ -20,7 +20,7 @@ export function evolve(input,action,b,now){
  }else if(action==='day'){
   if(s.lastTurnAt&&now-s.lastTurnAt<60000)return fail('turn_cooldown');const newEvent=s.lastDay!==event.day;s.lastDay=event.day;s.lastTurnAt=now;s.day++;
   const count=k=>s.map.filter((t,i)=>t===k&&!s.damage.includes(i)).length;
-  s.coins=Math.min(100000,s.coins+8+count('house')*2+(event.type==='opportunity'?8:0));
+  s.coins=Math.min(100000,s.coins+8+count('house')*2+(newEvent&&event.type==='opportunity'?8:0));
   s.stock=s.stock.map((v,i)=>cap(v+[count('farm')*2-count('house'),count('factory')*2,count('solar')*2-count('factory')][i]+(s.branch===['farm','industry','technology'][i]?s.level:0),0,200));
   const d=[count('water')*2-count('house'),count('solar')*2-count('factory'),count('farm')*2-count('factory'),count('park')*2-count('factory'),count('road')*2-count('house'),count('house')*2];
   const specialty={farm:2,industry:1,technology:1,tourism:4,ecology:3}[s.branch];if(specialty!==undefined)d[specialty]+=s.level;
@@ -29,7 +29,7 @@ export function evolve(input,action,b,now){
   if(newEvent&&event.type!=='opportunity'){const targets=s.map.map((k,i)=>i).filter(i=>s.map[i]!=='empty'&&!s.damage.includes(i));if(targets.length)s.damage.push(targets[event.day%targets.length]);}
   news(s,'day',{event:newEvent?event.type:'normal'});
  }else if(action==='repair'){
-  if(!Number.isInteger(b.tile)||!s.damage.includes(b.tile)||s.coins<5)return fail('invalid_or_budget');s.coins-=5;s.damage=s.damage.filter(i=>i!==b.tile);s.values[0]=cap(s.values[0]+2);news(s,'repair',{tile:b.tile});
+  if(!Number.isInteger(b.tile)||!s.damage.includes(b.tile)||s.coins<5)return fail('invalid_or_budget');s.coins-=5;s.damage=s.damage.filter(i=>i!==b.tile);const sector={water:0,solar:1,farm:2,park:3,road:4,house:5,factory:1}[s.map[b.tile]];if(sector!==undefined)s.values[sector]=cap(s.values[sector]+2);news(s,'repair',{tile:b.tile});
  }else return fail('invalid_action');
  return {save:s};
 }
