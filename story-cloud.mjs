@@ -1,4 +1,4 @@
-import { migrateSave, PLOTS, capacity } from './public/story-engine.mjs';
+import { migrateSave, PLOTS, capacity, newGame } from './public/story-engine.mjs';
 import { makeStoryWeekly } from './story-weekly.mjs';
 import { makeStoryMarket } from './story-market.mjs';
 
@@ -97,6 +97,51 @@ export async function makeStoryCloud(db, auth, allow, json) {
   )`);
   const bridgeContext=db.prepare(`WITH f AS (${activeFriendships})
     SELECT f.first_id,f.second_id,f.created_at ${projectAlliance}`);
+
+  // A separate, non-ranked two-player sandbox. Never feeds personal saves, market or research.
+  await db.exec(`CREATE TABLE IF NOT EXISTS story_shared_cities (
+    first_id TEXT NOT NULL REFERENCES player_profiles(id),
+    second_id TEXT NOT NULL REFERENCES player_profiles(id),
+    friendship_at BIGINT NOT NULL,
+    revision INTEGER NOT NULL DEFAULT 1 CHECK(revision>0),
+    save JSONB NOT NULL,
+    first_actions INTEGER NOT NULL DEFAULT 0,
+    second_actions INTEGER NOT NULL DEFAULT 0,
+    updated_at BIGINT NOT NULL,
+    PRIMARY KEY(first_id,second_id,friendship_at),
+    CHECK(first_id<second_id)
+  )`);
+  const sharedSelect='SELECT revision,save,first_actions,second_actions,updated_at FROM story_shared_cities WHERE first_id=? AND second_id=? AND friendship_at=?';
+  const sharedPublic=(row,ctx,id)=>({revision:row.revision,save:row.save,ownActions:id===ctx.first_id?row.first_actions:row.second_actions,friendActions:id===ctx.first_id?row.second_actions:row.first_actions,updated_at:row.updated_at});
+  async function sharedCity(res,id,body){
+    const other=body.other;
+    if(typeof other!=='string'||!/^[a-f0-9]{32}$/.test(other)||other===id)return json(res,400,{error:'invalid_target'});
+    const ctx=await bridgeContext.get(id,id,id,id,other);
+    if(!ctx)return json(res,403,{error:'alliance_unavailable'});
+    const key=[ctx.first_id,ctx.second_id,ctx.created_at];
+    if(body.action==='shared-read'){
+      await db.prepare('INSERT INTO story_shared_cities(first_id,second_id,friendship_at,save,updated_at) VALUES(?,?,?,?,?) ON CONFLICT DO NOTHING').run(...key,JSON.stringify(newGame()),Date.now());
+      const row=await db.prepare(sharedSelect).get(...key);
+      return row?json(res,200,sharedPublic(row,ctx,id)):json(res,404,{error:'shared_missing'});
+    }
+    if(body.action==='shared-write'){
+      if(!Number.isInteger(body.revision)||body.revision<1||body.revision>=2147483647)return json(res,409,{error:'revision_conflict'});
+      let save;try{save=migrateSave(body.save);}catch{}
+      if(!save)return json(res,400,{error:'invalid_save'});
+      const data=JSON.stringify(save);
+      if(Buffer.byteLength(data)>60000)return json(res,400,{error:'invalid_save'});
+      const column=id===ctx.first_id?'first_actions':'second_actions';
+      // Both friendship and alliance are checked again in the same UPDATE statement.
+      const sql=`WITH f AS (${activeFriendships}) UPDATE story_shared_cities c
+        SET revision=c.revision+1,save=?,updated_at=?,${column}=c.${column}+1
+        FROM f JOIN story_alliances a ON a.first_id=f.first_id AND a.second_id=f.second_id AND a.friendship_at=f.created_at
+        WHERE f.id=? AND a.accepted=true AND c.first_id=f.first_id AND c.second_id=f.second_id AND c.friendship_at=f.created_at AND c.revision=?
+        RETURNING c.revision,c.save,c.first_actions,c.second_actions,c.updated_at`;
+      const row=await db.prepare(sql).get(id,id,id,id,data,Date.now(),other,body.revision);
+      return row?json(res,200,sharedPublic(row,ctx,id)):json(res,409,{error:'revision_conflict'});
+    }
+    return json(res,400,{error:'invalid_request'});
+  }
   const bridgeKey='first_id=? AND second_id=? AND friendship_at=?';
   const bridgeRow='SELECT stone_by,road_by FROM story_alliance_bridges WHERE '+bridgeKey;
 
@@ -131,6 +176,10 @@ export async function makeStoryCloud(db, auth, allow, json) {
       throw error;
     }
     const { id } = profile;
+    if(['shared-read','shared-write'].includes(body.action)){
+      if(!allow('story-shared:'+body.action+':'+id,body.action==='shared-read'?30:60,60000))return json(res,429,{error:'rate_limit'});
+      return sharedCity(res,id,body);
+    }
     if (!allow('story-cloud:' + id, 24, 60_000)) return json(res, 429, { error: 'rate_limit' });
     if (body.action==='supply-deliver'){
       const good=typeof body.good==='string'&&['wheat','wood','stone'].includes(body.good)?body.good:null;
