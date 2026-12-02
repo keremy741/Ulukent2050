@@ -9,6 +9,7 @@ import {makeLiving} from './living.mjs';
 import {makeAIUsage} from './ai-usage.mjs';
 import {makeSocial} from './social.mjs';
 import {makeStoryCloud} from './story-cloud.mjs';
+import {makeFederation} from './federation.mjs';
 const root=fileURLToPath(new URL('.',import.meta.url));
 const db=await openDatabase(root);
 if(db.mode!=='postgres')throw Error('V19 requires DATABASE_URL; refusing temporary storage');
@@ -32,6 +33,7 @@ aiUsage=await makeAIUsage(db);
 async function aiProfile(b){if(typeof b.profileToken!=='string'||!/^[a-f0-9]{64}$/.test(b.profileToken))throw Error('profile_required');const p=await db.prepare('SELECT id FROM player_profiles WHERE token_hash=? AND disabled=false').get(createHash('sha256').update(b.profileToken).digest('hex'));if(!p)throw Error('profile_required');return p;}
 const social=await makeSocial(db,aiProfile,allow,json);
 const storyCloud=await makeStoryCloud(db,aiProfile,allow,json);
+const federation=await makeFederation(db,aiProfile,allow,json);
 const localTranslations=JSON.parse(readFileSync(join(root,'i18n-v35-data.json'),'utf8'));
 const handleAdmin=await makeAdmin(db,root,allow,body,json,()=>({configured:!!apiKey,model,maxDaily,lastAIError}),ai,handleLiving.adminLive,aiUsage);
 const storyLabFiles=new Set(['belediye-ekibi.webp','delta-haritasi.webp','delta-once-sonra.webp','kopru-acilisi.webp','okul-mahallesi.webp','ulukent-vadi.webp',
@@ -60,7 +62,7 @@ if((req.method==='GET'||req.method==='HEAD')&&path.startsWith('/story-lab/gorsel
  res.on('close',()=>stream.destroy());
  return stream.pipe(res);
 }
-if(req.method==='GET'&&Object.hasOwn({'/story':1,'/story.html':1,'/story-engine.mjs':1,'/story-ui.mjs':1,'/story-progress.mjs':1,'/story-work.mjs':1,'/story-districts.mjs':1,'/story-online-ui.mjs':1},path)){const file=path==='/story'?'story.html':path.slice(1),mime=file.endsWith('.mjs')?'text/javascript':'text/html';res.writeHead(200,{'Content-Type':mime+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'});return res.end(readFileSync(join(root,'public',file)));}
+if(req.method==='GET'&&Object.hasOwn({'/federation.html':1,'/story':1,'/story.html':1,'/story-engine.mjs':1,'/story-ui.mjs':1,'/story-progress.mjs':1,'/story-work.mjs':1,'/story-districts.mjs':1,'/story-online-ui.mjs':1},path)){const file=path==='/story'?'story.html':path.slice(1),mime=file.endsWith('.mjs')?'text/javascript':'text/html';res.writeHead(200,{'Content-Type':mime+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'});return res.end(readFileSync(join(root,'public',file)));}
 if(req.method==='GET'&&Object.hasOwn({'/manifest.webmanifest':1,'/sw.js':1,'/ulukent-icon.svg':1,'/offline.html':1},path)){const mime={'/manifest.webmanifest':'application/manifest+json','/sw.js':'text/javascript','/ulukent-icon.svg':'image/svg+xml','/offline.html':'text/html'};res.writeHead(200,{'Content-Type':mime[path]+'; charset=utf-8','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'});return res.end(readFileSync(join(root,'public',path.slice(1))));}
 if(req.method==='GET'&&(path==='/'||path==='/index.html')){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store, max-age=0','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'});return res.end(html);}
 if(req.method==='GET'&&path==='/api/config')return json(res,200,{ai:!!apiKey,online:true,lastAIError,...handleLiving.publicConfig()});
@@ -71,6 +73,7 @@ const origin=req.headers.origin;if(origin){try{if(new URL(origin).host!==req.hea
 if(!allow('post:'+ip,180,60000))return json(res,429,{error:'rate_limit'});
 const b=await body(req);
 if(path==='/api/story-cloud')return await storyCloud(res,b);
+if(path==='/api/federation')return await federation(res,b);
 if(path==='/api/social')return await social(req,res,b,ip);
 if(path==='/api/feedback'){if(!allow('feedback:'+ip,6,3600000))return json(res,429,{error:'rate_limit'});if(typeof b.message!=='string'||!['private','public'].includes(b.visibility)||b.consent!==true)return json(res,400,{error:'invalid_feedback'});const message=b.message.trim();if(message.length<10||message.length>800||/[\u0000-\u0008\u000b-\u001f\u007f]/.test(message))return json(res,400,{error:'invalid_feedback'});if(/https?:\/\/|www\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?\d[\s().-]*){9,}/i.test(message))return json(res,400,{error:'feedback_personal'});const id=randomBytes(12).toString('hex'),created=Date.now();let profile;try{profile=await aiProfile(b);}catch(e){if(e.message==='profile_required')return json(res,401,{error:'profile_required'});throw e;}if(b.nameConsent!==true)return json(res,400,{error:'invalid_feedback'});const profileId=profile.id;await db.prepare('INSERT INTO feedback(id,message,visibility,created_at,profile_id) VALUES(?,?,?,?,?)').run(id,message,b.visibility,created,profileId);console.info('ULUKENT_FEEDBACK_SAVED '+JSON.stringify({id,visibility:b.visibility,date:new Date(created).toISOString()}));return json(res,201,{ok:true,id,visibility:b.visibility});}
 
