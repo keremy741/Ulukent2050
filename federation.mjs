@@ -5,7 +5,7 @@ export const BRANCHES=['farm','industry','technology','tourism','ecology'];
 export const TILES=['empty','road','park','house','farm','factory','solar','water'];
 const cap=(n,a=0,b=100)=>Math.max(a,Math.min(b,n));
 export const worldEvent=now=>({day:Math.floor(now/86400000),type:['drought','energy','migration','opportunity'][Math.floor(now/86400000)%4]});
-export const initial=()=>({day:0,coins:100,stock:[10,10,10],values:[50,50,50,50,50,50],map:Array.from({length:36},(_,i)=>i===14?'house':i===20?'road':i===21?'farm':'empty'),branch:null,level:0,damage:[],log:[],lastDay:-1,public:false});
+export const initial=()=>({day:0,coins:100,stock:[10,10,10],values:[50,50,50,50,50,50],map:Array.from({length:36},(_,i)=>i===14?'house':i===20?'road':i===21?'farm':'empty'),branch:null,level:0,damage:[],log:[],lastDay:-1,lastTurnAt:0,public:false});
 const news=(s,type,data)=>{s.log.push({day:s.day,type,data,values:s.values.slice(),coins:s.coins});s.log=s.log.slice(-60);};
 export function price(stock,i){return cap(Math.round([5,7,6][i]*100/(50+stock)),2,20);}
 export function evolve(input,action,b,now){
@@ -13,21 +13,21 @@ export function evolve(input,action,b,now){
  if(action==='visibility'){if(typeof b.enabled!=='boolean')return fail('invalid');s.public=b.enabled;}
  else if(action==='build'){
   const i=b.tile,k=b.kind;if(!Number.isInteger(i)||i<0||i>=36||!TILES.includes(k)||s.damage.includes(i)||s.map[i]===k)return fail('invalid');
-  const cost=k==='empty'?0:6;if(s.coins<cost)return fail('budget');s.coins-=cost;s.map[i]=k;news(s,'build',{tile:i,kind:k});
+  const cost=k==='empty'?0:6,materials=k==='empty'?0:1;if(s.coins<cost||s.stock[1]<materials)return fail('budget');s.coins-=cost;s.stock[1]-=materials;s.map[i]=k;news(s,'build',{tile:i,kind:k});
  }else if(action==='develop'){
   if(!BRANCHES.includes(b.branch)||s.branch&&s.branch!==b.branch||s.level>=5||s.coins<15+5*s.level)return fail('branch_or_budget');
   s.coins-=15+5*s.level;s.branch=b.branch;s.level++;news(s,'develop',{branch:s.branch,level:s.level});
  }else if(action==='day'){
-  if(s.lastDay===event.day)return fail('daily_done');s.lastDay=event.day;s.day++;
+  if(s.lastTurnAt&&now-s.lastTurnAt<60000)return fail('turn_cooldown');const newEvent=s.lastDay!==event.day;s.lastDay=event.day;s.lastTurnAt=now;s.day++;
   const count=k=>s.map.filter((t,i)=>t===k&&!s.damage.includes(i)).length;
   s.coins=Math.min(100000,s.coins+8+count('house')*2+(event.type==='opportunity'?8:0));
-  s.stock=s.stock.map((v,i)=>cap(v+[count('farm')*2,count('factory')*2,count('solar')*2][i]+(s.branch===['farm','industry','technology'][i]?s.level:0),0,200));
+  s.stock=s.stock.map((v,i)=>cap(v+[count('farm')*2-count('house'),count('factory')*2,count('solar')*2-count('factory')][i]+(s.branch===['farm','industry','technology'][i]?s.level:0),0,200));
   const d=[count('water')*2-count('house'),count('solar')*2-count('factory'),count('farm')*2-count('factory'),count('park')*2-count('factory'),count('road')*2-count('house'),count('house')*2];
   const specialty={farm:2,industry:1,technology:1,tourism:4,ecology:3}[s.branch];if(specialty!==undefined)d[specialty]+=s.level;
-  if(event.type==='drought')d[0]-=7;if(event.type==='energy')d[1]-=7;if(event.type==='migration')d[5]-=7;
+  if(newEvent){if(event.type==='drought')d[0]-=7;if(event.type==='energy')d[1]-=7;if(event.type==='migration')d[5]-=7;}
   s.values=s.values.map((v,i)=>cap(v+d[i]-2));
-  if(event.type!=='opportunity'){const targets=s.map.map((k,i)=>i).filter(i=>s.map[i]!=='empty'&&!s.damage.includes(i));if(targets.length)s.damage.push(targets[event.day%targets.length]);}
-  news(s,'day',{event:event.type});
+  if(newEvent&&event.type!=='opportunity'){const targets=s.map.map((k,i)=>i).filter(i=>s.map[i]!=='empty'&&!s.damage.includes(i));if(targets.length)s.damage.push(targets[event.day%targets.length]);}
+  news(s,'day',{event:newEvent?event.type:'normal'});
  }else if(action==='repair'){
   if(!Number.isInteger(b.tile)||!s.damage.includes(b.tile)||s.coins<5)return fail('invalid_or_budget');s.coins-=5;s.damage=s.damage.filter(i=>i!==b.tile);s.values[0]=cap(s.values[0]+2);news(s,'repair',{tile:b.tile});
  }else return fail('invalid_action');
