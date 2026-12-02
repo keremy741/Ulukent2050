@@ -2,6 +2,7 @@ import {randomBytes,scryptSync,timingSafeEqual,createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {normalizePlayerName} from './competition.mjs';
 import {summarizeResearch,studySummary,researchQuality,RESEARCH_INSTRUCTIONS} from './research-ai.mjs';
+import {twin} from './digital-twin.mjs';
 export async function makeAdmin(db,root,allow,body,json,aiStatus,ai,adminLive,aiUsage){
  await db.exec("CREATE TABLE IF NOT EXISTS results(id TEXT PRIMARY KEY,created_at INTEGER NOT NULL,scenario TEXT NOT NULL,score INTEGER NOT NULL,water INTEGER NOT NULL,power INTEGER NOT NULL,farm INTEGER NOT NULL,nature INTEGER NOT NULL,access INTEGER NOT NULL,housing INTEGER NOT NULL)");
  await db.exec('CREATE TABLE IF NOT EXISTS admin_kdy_grants(id TEXT PRIMARY KEY,profile_id TEXT NOT NULL REFERENCES player_profiles(id),amount INTEGER NOT NULL CHECK(amount>0),reason TEXT NOT NULL,created_at BIGINT NOT NULL)');
@@ -46,6 +47,14 @@ export async function makeAdmin(db,root,allow,body,json,aiStatus,ai,adminLive,ai
    const t=randomBytes(32).toString('hex');sessions.set(digest(t),Date.now()+8*3600000);res.setHeader('Set-Cookie',cookie(t,28800));json(res,200,{ok:true});return true;
   }
   const auth=session(req);if(!auth){json(res,401,{error:'login_required'});return true;}
+  if(a==='digital-twin'&&req.method==='POST'){
+   if(!allow('digital-twin-admin',20,60000)){json(res,429,{error:'rate_limit'});return true;}
+   const b=await body(req);let scenarios;try{if(!Array.isArray(b.scenarios)||b.scenarios.length!==2)throw Error('invalid');scenarios=b.scenarios.map(x=>twin(x.growth,x.investment,x.protection));}catch{json(res,400,{error:'invalid_assumptions'});return true;}
+   if(b.useAI!==true){json(res,200,{scenarios,usedAI:false});return true;}
+   if(!aiStatus?.().configured||!ai){json(res,503,{error:'ai_not_configured'});return true;}
+   if(!allow('digital-twin-ai',3,3600000)){json(res,429,{error:'rate_limit'});return true;}
+   try{const analysis=await ai('Türkçe, iki varsayımsal senaryoyu karşılaştır. Sadece sağlanan rakamları kullan. 2019 verileri gerçek tarihsel tablodur; 2050 sonuçları ölçüm veya tahmin değil varsayımdır. Gerçek kapasite, hektar, bilimsel etki, izin veya model doğruluğu iddia etme. En fazla 150 kelime.',JSON.stringify(scenarios),700);json(res,200,{scenarios,usedAI:true,analysis});}catch{json(res,503,{error:'ai_unavailable'});}return true;
+  }
   if(a==='profile-recovery'&&req.method==='POST'){if(!allow('admin-profile-sensitive-global',12,900000)||!allow('admin-recovery:'+auth,8,900000)){json(res,429,{error:'rate_limit'});return true;}const b=await body(req);if(!verify(b.password)){json(res,403,{error:'wrong_password'});return true;}if(!/^[a-f0-9]{32}$/.test(b.profileId||'')){json(res,400,{error:'invalid_profile'});return true;}const code=randomBytes(20).toString('hex'),expires=Date.now()+900000;const p=await db.prepare('UPDATE player_profiles SET recovery_hash=?,recovery_expires=? WHERE id=? AND disabled=false RETURNING id,name').get(digest(code),expires,b.profileId);if(!p){json(res,404,{error:'profile_missing'});return true;}json(res,200,{code,name:p.name,expires});return true;}
   if(a==='profile-release-name'&&req.method==='POST'){if(!allow('admin-profile-sensitive-global',12,900000)||!allow('admin-release:'+auth,8,900000)){json(res,429,{error:'rate_limit'});return true;}const b=await body(req);if(!verify(b.password)){json(res,403,{error:'wrong_password'});return true;}if(typeof b.name!=='string'||b.name.length<2||b.name.length>24||!(/^[\p{L}\p{M}\p{N} _.-]+$/u.test(b.name))){json(res,400,{error:'invalid_name'});return true;}const k=normalizePlayerName(b.name);const row=await db.prepare('DELETE FROM player_name_claims c WHERE c.name_key=? AND NOT EXISTS(SELECT 1 FROM player_profiles p WHERE p.name_key=c.name_key AND p.disabled=false) RETURNING name_key').get(k);if(!row){json(res,409,{error:'name_active_or_not_reserved'});return true;}json(res,200,{ok:true});return true;}
   if(a==='logout'&&req.method==='POST'){sessions.delete(auth);res.setHeader('Set-Cookie',cookie('',0));json(res,200,{ok:true});return true;}
