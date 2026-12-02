@@ -135,6 +135,34 @@ button:not(.map-tab),.v34-admin-link{border-color:#6884a2}button.ghost,.v34-head
 #v136Exit{background:#304b69;color:#f4f7fb;min-height:44px}.v136-game-actions{display:flex;gap:6px;flex-wrap:wrap}.v136-game-actions button{margin:0}
 #v40MobileNav:not([hidden]){background:#15263b;border-color:#536b87}#v40MobileNav button[aria-pressed=true]{background:#83ded6;color:#102f39;border-color:#83ded6}#v40MiniIndicators>div{background:#20314a;border-color:#536b87}
 @media(max-width:700px){.v34-header-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}.v34-header-actions #v136FriendsBtn{grid-column:1/-1}.v136-game-actions{width:100%}.v136-game-actions button{flex:1;min-height:44px}#setup #v136StoryFriends{order:2;margin:0!important}}
+</style><style id="v137-unified-palette">
+/* UI surfaces only; keep geography, map and hazard colors intact. */
+#v12Review,.reflection-panel,#v14Tutor,.citizen-forum,.action-plan,.geo-review,.geo-intro,.v15-report,.v32-guide,.v18-dialog,.v16-map-dialog,.v30-voice{background:#20314a;color:#f4f7fb;border-color:#536b87}
+#v12Review .review-post,#v12Review textarea,.reflection-panel textarea,.reflection-result,.community-metrics>div,.community-list details,.citizen,.impact-box,.solution-list li,.problem-plan,.brief-grid div,.event-summary,.event-list article,.priority-note,.v18-metrics>div,.v28-chat-list,.v21-avatar,.v33-setup-section .v21-profile-row{background:#17283d;border-color:#536b87;color:#f4f7fb}
+#v12Review .review-choices label{background:#253b55;border-color:#6884a2;color:#f4f7fb}
+#v12Review .review-choices label:has(input:checked){background:#304b69;border-color:#83ded6;color:#f4f7fb}
+#v12Review [role=status],.geo-review h5,.community-metrics strong{color:#83ded6}
+#v12Review small,.geo-review p,.geo-review .geo-evidence,.priority-note,.v30-voice small,.reflection-panel p,.citizen p{color:#c0cede}
+#v12Review input,input[type=checkbox],input[type=radio]{accent-color:#83ded6}
+.v18-dialog::backdrop,.v16-map-dialog::backdrop{background:#080f1ccc}
+.v18-dialog fieldset,.v28-chat-line,.geo-review .geo-evidence{border-color:#536b87}
+.v18-box input:not([type=checkbox]):not([type=radio]),.v18-box select,.v18-dialog input:not([type=checkbox]):not([type=radio]),.v18-dialog select,.v18-dialog textarea,.language-switch select,.v16-voice select{background:#17283d;color:#f4f7fb;border-color:#6884a2}
+.language-switch,.v21-shop,.v21-item,.v21-player{background:#20314a;border-color:#536b87;color:#f4f7fb}
+.language-switch button[aria-pressed=true],button.primary,.map-tab.active{background:#83ded6;color:#102f39;border-color:#83ded6}
+.v34-quiz-close{background:#253b55!important;color:#f4f7fb!important;border-color:#83ded6!important}
+.v34-admin-link:hover,button.ghost:hover{background:#3d5e80}
+#game .stat{background:#20314a;border-color:#536b87}
+.citizen-top .avatar{background:#304b69;color:#83ded6}
+.helper-stage{background:radial-gradient(ellipse at 0% 50%,#304b69,#20314a 65%);border-color:#83ded6;box-shadow:0 0 25px #83ded625}
+.mystery-choice{background:#253b55!important;border-color:#6884a2!important}
+.mystery-verdict:not(.bad){background:#20314a;border-color:#83ded6}
+.v28-victory{background:radial-gradient(ellipse at center,#3d506a,#20314a);border-color:#f4cc80}
+.v30-global-notice{background:#20314a;border-color:#f4cc80}
+.sources details,.sources table,.sources th,.sources td{border-color:#536b87}
+#v26Rating,#v10Community{color:#f4f7fb}
+#v12Review button:not(.ghost),#v26Rating button:not(.ghost),#v14Tutor button:not(.ghost),.reflection-panel button:not(.ghost){background:#304b69;color:#f4f7fb;border-color:#6884a2}
+#v26Rating button[aria-pressed=true],#v26Rating button.selected,#v26Rating button.active{background:#83ded6;color:#102f39;border-color:#83ded6}
+#v12Review :focus-visible,#v26Rating :focus-visible,.v18-dialog :focus-visible{outline:2px solid #83ded6;outline-offset:2px}
 </style></head>
 <body><header><div class="wrap top"><div class="brand"><div class="brand-icon">▦</div><div><strong>ULUKENT<span>2050</span></strong><small>KENT PLANLAMA LABORATUVARI</small></div></div><div class="language-switch" role="group" aria-label="Language / Dil"><label id="v10LangLabel" for="v10Language">Dil</label><select id="v10Language"><option value="tr">TR · Türkçe</option><option value="en">EN · English</option><option value="az">AZ · Azərbaycanca</option><option value="es">ES · Español</option><option value="de">DE · Deutsch</option><option value="fr">FR · Français</option><option value="ar">AR · العربية</option><option value="ru">RU · Русский</option></select><button hidden id="langTR" type="button" aria-pressed="true">TR</button><button hidden id="langEN" type="button" aria-pressed="false">EN</button></div><div class="v34-header-actions"><button type="button" class="ghost" id="v136FriendsBtn">👥 Arkadaş ekle / arkadaşlarım</button><button type="button" class="ghost" id="v34GuideBtn">💡 Hızlı site turu</button><a class="v34-admin-link" href="/admin" id="v34AdminLink">🔒 Admin girişi</a></div><div class="header-right"><span class="online-dot"></span> EĞİTİM SİMÜLASYONU <span class="header-sep">|</span> MENEMEN · İZMİR</div></div></header>
 <main class="wrap"><p id="v10LangNotice" class="v10-notice" role="status" hidden></p><section id="setup" class="setup"><div class="hero"><div class="hero-content"><span class="v33-release">V106 · ULUKENT 2050</span><span class="eyebrow hero-kicker">COĞRAFYA / SÜRDÜRÜLEBİLİR KENTLEŞME</span><h1>Bir kentin<br>geleceği <em>senin<br>kararlarında.</em></h1><p>Ulukent'in geleceğini şekillendir. Konut ihtiyacı ile tarım alanlarını, altyapıyı ve çevreyi dengede tutabilecek misin?</p><div class="hero-metrics"><div><strong>20</strong><small>Karar turu</small></div><div><strong>6</strong><small>Kent göstergesi</small></div><div><strong>3</strong><small>Senaryo</small></div></div></div><div class="hero-map"></div></div>
