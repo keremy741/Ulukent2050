@@ -6,7 +6,7 @@ export const TILES=['empty','road','park','house','farm','factory','solar','wate
 const cap=(n,a=0,b=100)=>Math.max(a,Math.min(b,n));
 export const worldEvent=now=>({day:Math.floor(now/86400000),type:['drought','energy','migration','opportunity'][Math.floor(now/86400000)%4]});
 export const initial=()=>({day:0,coins:100,stock:[10,10,10],values:[50,50,50,50,50,50],map:Array.from({length:36},(_,i)=>i===14?'house':i===20?'road':i===21?'farm':'empty'),branch:null,level:0,damage:[],log:[],lastDay:-1,lastTurnAt:0,public:false});
-const news=(s,type,data)=>{s.log.push({day:s.day,type,data,values:s.values.slice(),coins:s.coins});s.log=s.log.slice(-60);};
+const news=(s,type,data)=>{s.log.push({day:s.day,type,data,values:s.values.slice(),map:s.map.slice(),coins:s.coins});s.log=s.log.slice(-60);};
 export function price(stock,i){return cap(Math.round([5,7,6][i]*100/(50+stock)),2,20);}
 export function evolve(input,action,b,now){
  const s=JSON.parse(JSON.stringify(input)),event=worldEvent(now),fail=e=>({error:e});
@@ -61,7 +61,7 @@ export async function makeFederation(db,auth,allow,json){
   if(action==='trade'){const r=marketTrade(s,pool,b);if(r.error)return r;s=r.save;pool=r.pool;await q('UPDATE federation_market SET stock=? WHERE id=1').run(JSON.stringify(pool));}
   else if(['vote','propose','accept','contribute','leave'].includes(action)){
    const other=b.other;if(typeof other!=='string'||!/^[a-f0-9]{32}$/.test(other)||other===id)return {error:'invalid_target'};
-   const target=await q("SELECT c.profile_id FROM federation_cities c JOIN player_profiles p ON p.id=c.profile_id WHERE c.profile_id=? AND p.disabled=false AND c.save->>'public'='true'").get(other);
+   const target=await q("SELECT c.profile_id FROM federation_cities c JOIN player_profiles p ON p.id=c.profile_id WHERE c.profile_id=? AND p.disabled=false AND c.save->>'public'='true' AND NOT EXISTS (SELECT 1 FROM social_links l WHERE l.state='blocked' AND ((l.sender=? AND l.recipient=c.profile_id) OR (l.recipient=? AND l.sender=c.profile_id)))").get(other,id,id);
    if(action!=='leave'&&(!s.public||!target))return {error:'not_public'};
    if(action==='vote'){await q('INSERT INTO federation_votes(voter,city) VALUES(?,?) ON CONFLICT DO NOTHING').run(id,other);}
    else{
@@ -78,7 +78,7 @@ export async function makeFederation(db,auth,allow,json){
    }
   }else if(action!=='get'){const r=evolve(s,action,b,now);if(r.error)return r;s=r.save;}
   if(action!=='get'){rev++;await q('UPDATE federation_cities SET save=?,revision=? WHERE profile_id=?').run(JSON.stringify(s),rev,id);}
-  const cities=await q("SELECT c.profile_id AS id,p.name,c.save->'map' AS map,c.save->'values' AS values,c.save->>'branch' AS branch,(SELECT COUNT(*)::int FROM federation_votes v WHERE v.city=c.profile_id) AS votes FROM federation_cities c JOIN player_profiles p ON p.id=c.profile_id WHERE p.disabled=false AND c.save->>'public'='true' AND c.profile_id<>? ORDER BY votes DESC,c.profile_id LIMIT 30").all(id);
+  const cities=await q("SELECT c.profile_id AS id,p.name,c.save->'map' AS map,c.save->'values' AS values,c.save->>'branch' AS branch,(SELECT COUNT(*)::int FROM federation_votes v WHERE v.city=c.profile_id) AS votes FROM federation_cities c JOIN player_profiles p ON p.id=c.profile_id WHERE p.disabled=false AND c.save->>'public'='true' AND c.profile_id<>? AND NOT EXISTS (SELECT 1 FROM social_links l WHERE l.state='blocked' AND ((l.sender=? AND l.recipient=c.profile_id) OR (l.recipient=? AND l.sender=c.profile_id))) ORDER BY votes DESC,c.profile_id LIMIT 30").all(id,id,id);
   const treaties=await q('SELECT a,b,proposer,accepted,contrib_a,contrib_b FROM federation_treaties WHERE a=? OR b=? LIMIT 50').all(id,id);
   return {save:s,revision:rev,market:pool.map((stock,i)=>({resource:RES[i],stock,price:price(stock,i)})),event:worldEvent(now),cities,treaties:treaties.map(t=>({other:t.a===id?t.b:t.a,ownInvite:t.proposer===id,accepted:t.accepted,own:t.a===id?t.contrib_a:t.contrib_b,partner:t.a===id?t.contrib_b:t.contrib_a}))};
  });
