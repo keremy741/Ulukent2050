@@ -45,7 +45,7 @@ export function tacticalScore(city,round){
  return Math.round(clamp(.70*mean+.20*min-.08*gap+Math.min(6,city.budget/20)+4*(city.tactics?.missions||0)/Math.max(1,round)+2*(city.tactics?.combos||0)/Math.max(1,round)));
 }
 export function tacticalPreview(city,scenario,hazard,round){
- return {objective:tacticalObjective(round,scenario,hazard),hazard:hazard||null,cards:CITY_KEYS.map((key,i)=>{const next=tacticalStep(city,key,scenario,hazard,round);return {key,cost:TACTICS[i][0]+(city.tactics?.recent||[]).filter(k=>k===key).length,maintenance:next.tactics.last.maintenance,changes:next.values.map((v,j)=>v-city.values[j]),budget:next.budget,score:tacticalScore(next,round),mission:next.tactics.last.completed,combo:next.tactics.last.combo};})};
+ return {objective:tacticalObjective(round,scenario,hazard),hazard:hazard||null,cards:CITY_KEYS.map((key,i)=>{const next=tacticalStep(city,key,scenario,hazard,round);return {key,cost:next.tactics.last.cost,repeat:next.tactics.last.repeat,maintenance:next.tactics.last.maintenance,changes:next.values.map((v,j)=>v-city.values[j]),budget:next.budget,score:tacticalScore(next,round),mission:next.tactics.last.completed,combo:next.tactics.last.combo};})};
 }
 
 export function initShared(r){if(sharedMode(r))r.sharedCities=Object.fromEntries([...new Set([...r.players.values()].map(p=>p.team))].filter(Boolean).map(t=>[t,initialCity()]));}
