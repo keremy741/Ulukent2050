@@ -6,16 +6,57 @@ import {PLOTS,GOODS,HALL_GOALS,newGame,validSave,capacity,city,dailyIncome,cost,
 const $=id=>document.getElementById(id),key='ulukent-story-city-v1';
 const artRoot='/story-lab/gorseller/';
 const guideKey=key+'-first-guide';
+const sharedOther=new URLSearchParams(location.search).get('shared');
+const sharedMode=sharedOther!==null;
+let sharedRev=0,sharedBusy=false,sharedReady=false,sharedOwn=0,sharedFriend=0;
+function sharedStatus(tr,en){$('sharedStatus').textContent=T(tr,en);}
+async function sharedRequest(action,fields={}){
+ let profileToken;try{profileToken=JSON.parse(localStorage.getItem('ulukent-v20-profile'))?.token;}catch{}
+ if(!profileToken)throw Error('profile_required');
+ if(!/^[a-f0-9]{32}$/.test(sharedOther))throw Error('invalid_target');
+ const response=await fetch('/api/story-cloud',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({profileToken,action,other:sharedOther,...fields}),signal:AbortSignal.timeout(10000)});
+ const data=await response.json();if(!response.ok)throw Error(data.error||'unavailable');
+ let currentToken;try{currentToken=JSON.parse(localStorage.getItem('ulukent-v20-profile'))?.token;}catch{}
+ if(currentToken!==profileToken)throw Error('profile_required');
+ return data;
+}
+function sharedApply(data){
+ const n=migrateSave(data.save,Date.now());if(!n)throw Error('invalid_save');
+ const changed=sharedRev!==data.revision||!sharedReady;
+ sharedRev=data.revision;sharedOwn=data.ownActions;sharedFriend=data.friendActions;sharedReady=true;
+ $('sharedCounts').textContent=T('Senin işlemlerin: ','Your actions: ')+sharedOwn+T(' · Arkadaşının işlemleri: ',' · Friend actions: ')+sharedFriend;
+ if(changed){s=tickReal(n);render();} $('sharedPlay').inert=false;
+}
+function sharedError(error){
+ if(['profile_required','alliance_unavailable','invalid_target'].includes(error.message)){sharedReady=false;$('sharedPlay').inert=true;sharedStatus('Erişim yok. Ana oyundan profil aç ve karşılıklı ittifak kur.','Access denied. Open a profile and accept a mutual alliance.');}
+ else if(error.message==='revision_conflict')sharedStatus('Arkadaşın önce işlem yaptı. Şehir yenileniyor; kararını tekrar seç.','Your friend acted first. Refreshing; choose your action again.');
+ else sharedStatus('Bağlantı kurulamadı. Kayıt değiştirilmedi; yeniden dene.','Connection failed. Save not changed; retry.');
+}
+async function sharedRefresh(){
+ if(sharedBusy||document.hidden)return;
+ sharedBusy=true;
+ try{sharedApply(await sharedRequest('shared-read'));sharedStatus('Ortak şehir bağlı · iki oyuncu · ayrı kayıt','Shared city connected · two players · separate save');}
+ catch(error){sharedError(error);}
+ finally{sharedBusy=false;}
+}
+async function sharedAction(n,message){
+ if(!sharedReady||sharedBusy){sharedStatus('Bağlantı veya önceki işlem tamamlanmadı.','Connection or previous action is pending.');return;}
+ sharedBusy=true;$('sharedPlay').inert=true;
+ try{sharedApply(await sharedRequest('shared-write',{revision:sharedRev,save:tickReal(n)}));beep();$('toast').textContent=message;sharedStatus('Ortak karar kaydedildi.','Shared action saved.');}
+ catch(error){sharedError(error);if(error.message==='revision_conflict'){try{sharedApply(await sharedRequest('shared-read'));}catch(e){sharedError(e);}}}
+ finally{sharedBusy=false;$('sharedPlay').inert=!sharedReady;}
+}
+
 let lang=new URLSearchParams(location.search).get('lang')==='tr'||!new URLSearchParams(location.search).has('lang')?'tr':'en';
 const T=(a,b)=>lang==='tr'?a:b, name=p=>p.name[lang==='tr'?0:1], find=id=>PLOTS.find(p=>p.id===id);
 const goodsName=k=>({wheat:T('Buğday','Wheat'),fruit:T('Meyve','Fruit'),wood:T('Kereste','Timber'),stone:T('Taş','Stone'),flour:T('Un','Flour'),bread:T('Ekmek','Bread'),milk:T('Süt','Milk'),cheese:T('Peynir','Cheese'),juice:T('Meyve suyu','Juice'),furniture:T('Mobilya','Furniture')})[k];
 const goodsIcon={wheat:'🌾',fruit:'🍎',wood:'🪵',stone:'🪨',flour:'🥣',bread:'🍞',milk:'🥛',cheese:'🧀',juice:'🧃',furniture:'🪑'};
 const sectorName=k=>({water:T('Su','Water'),power:T('Elektrik','Power'),farm:T('Tarım','Farming'),nature:T('Çevre','Nature'),access:T('Ulaşım','Transport'),housing:T('Konut','Housing')})[k];
 let s=newGame(),selected='hall',storageError=false,placing=false,night=false,sound=false,lite=false,mini=null, decorTool='', offlineReport=null;
-try{const raw=localStorage.getItem(key);if(raw){const saved=JSON.parse(raw);const migrated=migrateSave(saved,Date.now());if(migrated){offlineReport=resumeStory(migrated);s=offlineReport.state;}else storageError=true;}}catch{storageError=true;}
+try{const raw=sharedMode?null:localStorage.getItem(key);if(raw){const saved=JSON.parse(raw);const migrated=migrateSave(saved,Date.now());if(migrated){offlineReport=resumeStory(migrated);s=offlineReport.state;}else storageError=true;}}catch{storageError=true;}
 let firstGuide=false;
 try{
-  firstGuide=localStorage.getItem(guideKey)==='open'||!localStorage.getItem(key);
+  firstGuide=!sharedMode&&(localStorage.getItem(guideKey)==='open'||!localStorage.getItem(key));
   if(firstGuide)localStorage.setItem(guideKey,'open');
 }catch{firstGuide=!storageError;}
 if(firstGuide&&!s.ordersDone)selected='field';
@@ -23,8 +64,8 @@ const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)
 function button(txt,fn,disabled=false,primary=false){const b=el('button',txt,primary?'primary':undefined);b.type='button';b.disabled=disabled;b.onclick=fn;return b;}
 const fmtSeconds=n=>{const v=Math.max(0,Math.ceil(n));if(v>=3600)return Math.floor(v/3600)+T(' sa ','h ')+String(Math.floor(v%3600/60)).padStart(2,'0')+T(' dk ','m ')+String(v%60).padStart(2,'0')+T(' sn','s');return v>=60?Math.floor(v/60)+T(' dk ','m ')+(v%60)+T(' sn','s'):v+T(' sn','s');};
 function timerNode(tag,prefix,j,cls){const node=el(tag,prefix+fmtSeconds((j.readyAt-Date.now())/1000),cls);node.dataset.timerAt=String(j.readyAt);node.dataset.timerPrefix=prefix;return node;}
-function save(){try{if(s.progress)s.progress.checkpoint=Math.max(s.progress.checkpoint,Date.now());localStorage.setItem(key,JSON.stringify(s));}catch{storageError=true;}}
-function beep(){if(!sound)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=new AC(),o=c.createOscillator(),g=c.createGain();o.frequency.value=520;g.gain.value=.035;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.09);o.onended=()=>c.close();}catch{}}function action(n,message){if(!n){$('toast').textContent=T('Bu işlem şu anda yapılamıyor.','This action is unavailable right now.');return;}s=tickReal(n);save();beep();render();$('toast').textContent=message+(storageError?' · '+T('Kayıt yapılamadı.','Save unavailable.'):'');}
+function save(){if(sharedMode)return;try{if(s.progress)s.progress.checkpoint=Math.max(s.progress.checkpoint,Date.now());localStorage.setItem(key,JSON.stringify(s));}catch{storageError=true;}}
+function beep(){if(!sound)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=new AC(),o=c.createOscillator(),g=c.createGain();o.frequency.value=520;g.gain.value=.035;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.09);o.onended=()=>c.close();}catch{}}function action(n,message){if(!n){$('toast').textContent=T('Bu işlem şu anda yapılamıyor.','This action is unavailable right now.');return;}if(sharedMode){void sharedAction(n,message);return;}s=tickReal(n);save();beep();render();$('toast').textContent=message+(storageError?' · '+T('Kayıt yapılamadı.','Save unavailable.'):'');}
 const xy=(x,y)=>[640+(x-y)*54,54+(x+y)*29];
 const diamond=(x,y,a=52,b=27)=>'<polygon points="'+x+','+(y-b)+' '+(x+a)+','+y+' '+x+','+(y+b)+' '+(x-a)+','+y+'"';
 const tree=(x,y,scale=1)=>'<g transform="translate('+x+' '+y+') scale('+scale+')" pointer-events="none"><ellipse cx="5" cy="4" rx="14" ry="6" fill="#2f603e" opacity=".35"/><path d="M-2 4V-12H3V4" fill="#835c38"/><circle cx="-6" cy="-14" r="12" fill="#387b49"/><circle cx="6" cy="-15" r="12" fill="#4e9752"/><circle cy="-24" r="10" fill="#72ad58"/><path d="M-8 -22Q-3 -28 2 -26" fill="none" stroke="#a2c76d" stroke-width="3"/></g>';
@@ -138,7 +179,7 @@ const messages={land:T('Önce şehir yönetiminden araziyi genişlet.','Expand l
 if(status!=='max'){host.append(el('p','🪙 '+c.coins+' · 🪵 '+c.wood+' · 🪨 '+c.stone+' · '+fmtSeconds(buildSeconds(s,p.id)),'caption'));controls.append(button(l?T('Seviye yükselt','Upgrade')+' → '+(l+1):T('İnşa et','Build'),()=>action(build(s,p.id,Date.now()),T('İnşaat başladı.','Construction started.')),status!=='ok',!pr));}
 if(status==='crew'&&buildStatus(s,p.id,true)==='ok')controls.append(button(T('İnşaat kuyruğuna ekle','Add to construction queue'),()=>action(queueBuild(s,p.id),T('İnşaat sıraya alındı.','Construction queued.')),(s.progress?.builds.length??0)>=3));
 if(messages[status])controls.append(el('p',messages[status],'caption'));controls.append(button(placing?T('Taşımayı iptal et','Cancel move'):T('Haritada taşı · 4 altın','Move on map · 4 coins'),()=>{placing=!placing;decorTool='';$('decorTool').value='';renderMap();renderSelected();$('viewport').scrollIntoView({block:'center'});},!!j||s.coins<4));host.append(controls,button(T('Haritaya dön','Return to map'),()=>{$('viewport').scrollIntoView({block:'center',behavior:'smooth'});const [x,y]=xy(...s.positions[p.id]),v=$('viewport'),m=$('map');v.scrollLeft=Math.max(0,x/1280*m.clientWidth-v.clientWidth/2);v.scrollTop=Math.max(0,y/740*m.clientHeight-v.clientHeight/2); }));}
-function render(){document.documentElement.lang=lang;document.title='Ulukent 2050 · '+T('Şehir Hikâyesi','City Story');$('title').textContent=T('Şehir Hikâyesi','City Story');$('home').textContent=T('← Ana oyun','← Main game');$('lang').textContent=lang==='tr'?'EN':'TR';$('reset').textContent=T('Sıfırla','Reset');$('next').textContent=T('Yeni belediye günü','New municipal day');$('next').disabled=!!municipalWait(s);if(municipalWait(s)){$('next').dataset.timerAt=String(s.economy.lastDayAt+60000);$('next').dataset.timerPrefix=T('Yeni gün: ','New day: ');}else{delete $('next').dataset.timerAt;delete $('next').dataset.timerPrefix;}$('collectAll').textContent=T('Hazır ürünleri topla','Collect ready goods');$('collectAll').disabled=!Object.entries(s.crops).some(([,p])=>workReady(s,p)&&s.goods[p.good]<capacity(s));$('speedNote').textContent=T('Üretim 15–60 sn, yeni binalar 20 sn, ileri seviye yükseltmeler 6–12 saat. Sayaçlar oyun kapalıyken de ilerler.','Production 15–60s, new buildings 20s, advanced upgrades 6–12h. Timers continue when the game is closed.');$('mapTitle').textContent=T('Ulukent · Şehir haritası','Ulukent · City map');$('mapHint').textContent=T('Binalara dokun, haritayı kaydır veya yakınlaştır.','Tap buildings, pan or zoom the map.');$('zoomLabel').textContent=T('Yakınlık','Zoom');$('center').textContent=T('Merkez','Center');$('goalsTitle').textContent=T('Belediye hedefleri','Town hall goals');$('ordersTitle').textContent=T('Sipariş panosu','Order board');$('directoryTitle').textContent=T('Tüm binalar','All buildings');$('journalTitle').textContent=T('Şehir günlüğü','City journal');$('model').textContent=T('Harita özgün ve temsilidir. Göstergeler, altın ve süreler kurgusal eğitim modelidir; gerçek Ulukent ölçümleri değildir.','Original illustrative map. Indicators, coins and time are fictional educational model values, not measurements of Ulukent.');$('footer').textContent=T('Oyun otomatik olarak bu cihazda kaydedilir. Rank, KDY, araştırma verisi veya gerçek para ile bağlantısı yoktur.','Automatically saved on this device. Independent of rank, KDY, research data and real money.');
+function render(){document.documentElement.lang=lang;document.title='Ulukent 2050 · '+T('Şehir Hikâyesi','City Story');$('title').textContent=T('Şehir Hikâyesi','City Story');$('home').textContent=T('← Çıkış / Ana sayfa','← Exit / Home');$('lang').textContent=lang==='tr'?'EN':'TR';$('reset').textContent=T('Sıfırla','Reset');$('next').textContent=T('Yeni belediye günü','New municipal day');$('next').disabled=!!municipalWait(s);if(municipalWait(s)){$('next').dataset.timerAt=String(s.economy.lastDayAt+60000);$('next').dataset.timerPrefix=T('Yeni gün: ','New day: ');}else{delete $('next').dataset.timerAt;delete $('next').dataset.timerPrefix;}$('collectAll').textContent=T('Hazır ürünleri topla','Collect ready goods');$('collectAll').disabled=!Object.entries(s.crops).some(([,p])=>workReady(s,p)&&s.goods[p.good]<capacity(s));$('speedNote').textContent=T('Üretim 15–60 sn, yeni binalar 20 sn, ileri seviye yükseltmeler 6–12 saat. Sayaçlar oyun kapalıyken de ilerler.','Production 15–60s, new buildings 20s, advanced upgrades 6–12h. Timers continue when the game is closed.');$('mapTitle').textContent=T('Ulukent · Şehir haritası','Ulukent · City map');$('mapHint').textContent=T('Binalara dokun, haritayı kaydır veya yakınlaştır.','Tap buildings, pan or zoom the map.');$('zoomLabel').textContent=T('Yakınlık','Zoom');$('center').textContent=T('Merkez','Center');$('goalsTitle').textContent=T('Belediye hedefleri','Town hall goals');$('ordersTitle').textContent=T('Sipariş panosu','Order board');$('directoryTitle').textContent=T('Tüm binalar','All buildings');$('journalTitle').textContent=T('Şehir günlüğü','City journal');$('model').textContent=T('Harita özgün ve temsilidir. Göstergeler, altın ve süreler kurgusal eğitim modelidir; gerçek Ulukent ölçümleri değildir.','Original illustrative map. Indicators, coins and time are fictional educational model values, not measurements of Ulukent.');$('footer').textContent=T('Oyun otomatik olarak bu cihazda kaydedilir. Rank, KDY, araştırma verisi veya gerçek para ile bağlantısı yoktur.','Automatically saved on this device. Independent of rank, KDY, research data and real money.');
 const c=city(s),income=dailyIncome(s),hud=$('hud');hud.replaceChildren();for(const [title,val,cls] of [[T('Gün','Day'),s.day],[T('Altın','Coins'),'🪙 '+s.coins,'gold'],...GOODS.slice(0,4).map(k=>[goodsName(k),goodsIcon[k]+' '+s.goods[k]]),[T('Belediye','Town hall'),'LV '+s.levels.hall]]){const box=el('div');box.append(el('small',title),el('strong',val,cls));hud.append(box);}
 $('income').textContent=T('Vergi','Tax')+' +'+income.tax+' · '+T('Bakım','Upkeep')+' −'+income.maintenance+' · '+T('Net','Net')+' +'+income.net+(income.support?' · '+T('Destek','Support')+' +'+income.support:'')+(income.idle?' · '+T('Üretim durgunluğu: gelir azaldı','Idle economy: income reduced'):'');
 const goals=HALL_GOALS[s.levels.hall],guide=$('guide');guide.replaceChildren();if(s.won){guide.append(el('strong','🏆 '+T('Sürdürülebilir Ulukent hedefine ulaştın!','You reached the sustainable Ulukent goal!')),el('p',T('Şehrini geliştirmeye devam edebilirsin.','Keep developing your city.')));}else{const chapter=T('Bölüm ','Chapter ')+s.levels.hall+'/15 · '+(s.levels.hall<=2?T('İlk yatırımlar','First investments'):s.levels.hall<=5?T('Üretim ve lojistik','Production and logistics'):s.levels.hall<=8?T('Sosyal altyapı','Social infrastructure'):s.levels.hall<=11?T('Bölgesel ulaşım ve eğitim','Regional access and education'):T('Akıllı ve sürdürülebilir kent','Smart sustainable city'));guide.append(el('strong',chapter),el('p',s.day===1?T('İlk adım: tarlayı seç, buğday ek ve sipariş panosunda mevcut ürünü sat. İnşaatlar için kereste atölyesini aç.','First: select the field, plant wheat, sell existing produce on the order board, and build a timber workshop.'):(goals?T('Üret, sipariş tamamla ve belediye hedeflerini yerine getir.','Produce goods, complete orders and meet town hall goals.'):T('Altı kent göstergesini de en az 65 yap.','Raise all six city indicators to at least 65.'))));}
@@ -178,7 +219,7 @@ function renderTasks(){const board=taskBoard(s),host=$('taskList'),wait=$('taskW
 }
 function setFirstGuide(open){
   firstGuide=open;
-  try{localStorage.setItem(guideKey,open?'open':'closed');}catch{}
+  try{if(!sharedMode)localStorage.setItem(guideKey,open?'open':'closed');}catch{}
 }
 function renderFirstGuide(){
   const panel=$('firstGuide'),title=$('firstGuideTitle'),toggle=$('guideToggle'),body=$('firstGuideActions');
@@ -465,19 +506,28 @@ function centerStart(){
   v.scrollLeft=Math.max(0,x/1280*m.clientWidth-v.clientWidth/2);
   v.scrollTop=Math.max(0,y/740*m.clientHeight-v.clientHeight/2);
 }
-const cloudControls=setupStoryOnline({T,current:()=>s,buildingName:id=>name(find(id)),bridgeReady:()=>bridgeBuilt(s),openBridge:()=>action(openAllianceBridge(s),T('Ortak köprü açıldı.','Alliance bridge opened.')),restore:raw=>{
+const cloudControls=sharedMode?{localize(){},unlink(){}}:setupStoryOnline({T,current:()=>s,buildingName:id=>name(find(id)),bridgeReady:()=>bridgeBuilt(s),openBridge:()=>action(openAllianceBridge(s),T('Ortak köprü açıldı.','Alliance bridge opened.')),restore:raw=>{
  const migrated=migrateSave(raw,Date.now());if(!migrated)throw Error('invalid_save');setFirstGuide(false);placing=false;decorTool='';selected='hall';
  action(migrated,T('Bulut yedeği yüklendi.','Cloud backup restored.'));
 }});
 $('decorTool').onchange=e=>{decorTool=e.target.value;placing=false;renderMap();renderSelected();};
 document.addEventListener('visibilitychange',()=>{
+ if(sharedMode){if(!document.hidden)void sharedRefresh();return;}
  if(storageError)return;
  if(document.hidden){save();return;}
  const result=resumeStory(s);s=result.state;offlineReport=result;save();render();
 });
 window.addEventListener('storage',event=>{
- if(event.key!==key||!event.newValue)return;
+ if(sharedMode||event.key!==key||!event.newValue)return;
  try{const next=migrateSave(JSON.parse(event.newValue),Date.now());if(next){s=next;render();}}catch{}
 });
-$('rescueReset').onclick=()=>{if(mini){mini.path=[mini.board.start];paintRescue();}};$('rescueClose').onclick=()=>{$('rescueDialog').close();mini=null;};$('rescueDone').onclick=()=>{if(!mini)return;const n=rescueResult(s,mini.id,mini.path);if(n){$('rescueDialog').close();mini=null;action(n,T('Afet çözüldü!','Hazard resolved!'));}};$('startAll').onclick=()=>{let n=s;for(const p of PLOTS)if(!n.crops[p.id]&&canProduce(n,p.id))n=startProduction(n,p.id,Date.now())||n;if(n!==s)action(n,T('Üretim başladı.','Production started.'));};$('night').onclick=()=>{night=!night;render();};$('sound').onclick=()=>{sound=!sound;beep();render();};$('lite').onclick=()=>{lite=!lite;render();};$('export').onclick=exportSave;$('import').onchange=e=>{void importSave(e.target.files?.[0]);e.target.value='';};$('zoom').oninput=zoom;$('center').onclick=center;$('collectAll').onclick=()=>action(collectAll(s),T('Hazır ürünler toplandı.','Ready goods collected.'));$('next').onclick=()=>action(advanceMunicipal(s,Date.now()),T('Yeni gün başladı.','A new day has started.'));$('lang').onclick=()=>{lang=lang==='tr'?'en':'tr';render();};$('reset').onclick=()=>{if(confirm(T('Bu cihazdaki hikâye ilerlemesi silinsin mi?','Delete story progress on this device?'))){cloudControls.unlink();s=newGame();setFirstGuide(true);selected='field';save();render();centerStart();}};render();zoom();centerStart();if(!storageError)save();if(storageError)$('toast').textContent=T('Kayıt okunamadı veya kullanılamıyor.','Local save could not be loaded or is unavailable.');
-let questDay=Math.floor(Date.now()/86400000),lastCheckpoint=Date.now();let readySignature='';function readyKey(){return Object.entries(s.crops).filter(([,j])=>workReady(s,j)).map(([id])=>id).sort().join(',')+'|'+Number(!!orderAvailability(s).wait)+'|'+Number(!!municipalWait(s));}readySignature=readyKey();setInterval(()=>{if(document.hidden)return;const now=Date.now(),day=Math.floor(now/86400000);if(day!==questDay){questDay=day;renderProgress();}if(now-lastCheckpoint>=60000&&!storageError){lastCheckpoint=now;save();}const n=tickReal(s,now),key=readyKey();if(n!==s){s=n;save();readySignature=readyKey();render();return;}if(key!==readySignature){readySignature=key;render();return;}for(const node of document.querySelectorAll('[data-timer-at]'))node.textContent=node.dataset.timerPrefix+fmtSeconds((Number(node.dataset.timerAt)-Date.now())/1000);},1000);
+$('rescueReset').onclick=()=>{if(mini){mini.path=[mini.board.start];paintRescue();}};$('rescueClose').onclick=()=>{$('rescueDialog').close();mini=null;};$('rescueDone').onclick=()=>{if(!mini)return;const n=rescueResult(s,mini.id,mini.path);if(n){$('rescueDialog').close();mini=null;action(n,T('Afet çözüldü!','Hazard resolved!'));}};$('startAll').onclick=()=>{let n=s;for(const p of PLOTS)if(!n.crops[p.id]&&canProduce(n,p.id))n=startProduction(n,p.id,Date.now())||n;if(n!==s)action(n,T('Üretim başladı.','Production started.'));};$('night').onclick=()=>{night=!night;render();};$('sound').onclick=()=>{sound=!sound;beep();render();};$('lite').onclick=()=>{lite=!lite;render();};$('export').onclick=exportSave;$('import').onchange=e=>{void importSave(e.target.files?.[0]);e.target.value='';};$('zoom').oninput=zoom;$('center').onclick=center;$('collectAll').onclick=()=>action(collectAll(s),T('Hazır ürünler toplandı.','Ready goods collected.'));$('next').onclick=()=>action(advanceMunicipal(s,Date.now()),T('Yeni gün başladı.','A new day has started.'));$('lang').onclick=()=>{lang=lang==='tr'?'en':'tr';render();};$('reset').onclick=()=>{if(sharedMode)return;if(confirm(T('Bu cihazdaki hikâye ilerlemesi silinsin mi?','Delete story progress on this device?'))){cloudControls.unlink();s=newGame();setFirstGuide(true);selected='field';save();render();centerStart();}};render();zoom();centerStart();if(sharedMode){
+ $('sharedBanner').hidden=false;$('sharedPlay').inert=true;
+ for(const id of ['cloudPanel','weeklyPanel','marketPanel','backup','reset','guideToggle'])$(id).hidden=true;
+ $('sharedRefresh').onclick=()=>void sharedRefresh();
+ void sharedRefresh();setInterval(sharedRefresh,8000);
+}else if(new URLSearchParams(location.search).has('friends')){
+ $('cloudPanel').open=true;$('cloudPanel').scrollIntoView({block:'start'});$('allianceList').click();
+}
+if(!storageError)save();if(storageError)$('toast').textContent=T('Kayıt okunamadı veya kullanılamıyor.','Local save could not be loaded or is unavailable.');
+let questDay=Math.floor(Date.now()/86400000),lastCheckpoint=Date.now();let readySignature='';function readyKey(){return Object.entries(s.crops).filter(([,j])=>workReady(s,j)).map(([id])=>id).sort().join(',')+'|'+Number(!!orderAvailability(s).wait)+'|'+Number(!!municipalWait(s));}readySignature=readyKey();setInterval(()=>{if(document.hidden||(sharedMode&&(!sharedReady||sharedBusy)))return;const now=Date.now(),day=Math.floor(now/86400000);if(day!==questDay){questDay=day;renderProgress();}if(now-lastCheckpoint>=60000&&!storageError){lastCheckpoint=now;save();}const n=tickReal(s,now),key=readyKey();if(n!==s){s=n;save();readySignature=readyKey();render();return;}if(key!==readySignature){readySignature=key;render();return;}for(const node of document.querySelectorAll('[data-timer-at]'))node.textContent=node.dataset.timerPrefix+fmtSeconds((Number(node.dataset.timerAt)-Date.now())/1000);},1000);
