@@ -235,6 +235,8 @@ export function setupStoryOnline({ T, current, restore, buildingName,bridgeReady
         else control('leave', 'Daveti kapat', 'Dismiss invitation');
       }
       if (friend.state === 'accepted'){
+        const shared=document.createElement('a');shared.className='shared-city-link';shared.href='/story?shared='+encodeURIComponent(friend.id)+'&lang='+T('tr','en');shared.textContent=T('🤝 Birlikte hikâye oyna','🤝 Play shared story');row.append(shared);
+        const hint=document.createElement('p');hint.className='caption';hint.textContent=T('Aynı şehirde üretim, inşaat, siparişler, afetler ve görevler. İki oyuncunun ayrı ortak kaydı.','Produce, build, deliver orders and solve hazards together in a separate two-player save.');row.append(hint);
         for(const kind of ['production','construction']){const b=document.createElement('button');b.type='button';b.textContent=kind==='production'?T('Üretim yardımı gönder','Send production aid'):T('İnşaat yardımı gönder','Send construction aid');b.onclick=()=>run(async request=>{await request('aid-offer',{other:friend.id,kind});status('Yardım gönderildi.','Aid sent.');});row.append(b);}
         const project=document.createElement('div');
         const open=document.createElement('button');
@@ -444,7 +446,7 @@ export function setupStoryOnline({ T, current, restore, buildingName,bridgeReady
       ['cloudHide', 'Şehir paylaşımını kapat', 'Turn off city sharing'],
       ['cloudFriends', 'Arkadaş şehirlerini göster', 'Show friend cities'],
       ['allianceTitle', 'Belediye ittifakları', 'Municipal alliances'],
-      ['allianceList', 'İttifakları yönet', 'Manage alliances'],['aidList','Gelen müttefik yardımları','Incoming ally aid'],
+      ['allianceList', 'Arkadaşlarla hikâye / ittifaklar', 'Shared story / alliances'],['aidList','Gelen müttefik yardımları','Incoming ally aid'],
       ['weeklyTitle','Haftalık şehir geliştirme yarışması','Weekly city development competition'],
       ['weeklyNote','Herkes aynı senaryoda beş karar verir. Sonraki yarışma ',
         'Everyone makes five decisions in the same scenario. Next competition '],
