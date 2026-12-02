@@ -20,12 +20,17 @@ async function sharedRequest(action,fields={}){
  if(currentToken!==profileToken)throw Error('profile_required');
  return data;
 }
+function sharedGoals(){
+ const node=$('sharedGoals');if(!node)return;
+ const goals=[[T('İki oyuncu da en az 5 işlem yapsın','Both players complete at least 5 actions'),Math.min(sharedOwn,5)+Math.min(sharedFriend,5),10],[T('5 ortak siparişi tamamlayın','Complete 5 shared orders'),Math.min(s.ordersDone,5),5],[T('Belediye binasını 2. seviyeye çıkarın','Upgrade town hall to level 2'),Math.min(s.levels.hall,2),2],[T('3 belediye gününe ulaşın','Reach municipal day 3'),Math.min(s.day,3),3]];
+ node.replaceChildren(...goals.map(([label,value,target])=>{const line=document.createElement('p');line.textContent=(value>=target?'✓ ':'○ ')+label+' · '+value+'/'+target;return line;}));
+}
 function sharedApply(data){
  const n=migrateSave(data.save,Date.now());if(!n)throw Error('invalid_save');
  const changed=sharedRev!==data.revision||!sharedReady;
  sharedRev=data.revision;sharedOwn=data.ownActions;sharedFriend=data.friendActions;sharedReady=true;
  $('sharedCounts').textContent=T('Senin işlemlerin: ','Your actions: ')+sharedOwn+T(' · Arkadaşının işlemleri: ',' · Friend actions: ')+sharedFriend;
- if(changed){s=tickReal(n);render();} $('sharedPlay').inert=false;
+ if(changed){s=tickReal(n);render();} sharedGoals();$('sharedPlay').inert=false;
 }
 function sharedError(error){
  if(['profile_required','alliance_unavailable','invalid_target'].includes(error.message)){sharedReady=false;$('sharedPlay').inert=true;sharedStatus('Erişim yok. Ana oyundan profil aç ve karşılıklı ittifak kur.','Access denied. Open a profile and accept a mutual alliance.');}
@@ -521,7 +526,7 @@ window.addEventListener('storage',event=>{
  if(sharedMode||event.key!==key||!event.newValue)return;
  try{const next=migrateSave(JSON.parse(event.newValue),Date.now());if(next){s=next;render();}}catch{}
 });
-$('rescueReset').onclick=()=>{if(mini){mini.path=[mini.board.start];paintRescue();}};$('rescueClose').onclick=()=>{$('rescueDialog').close();mini=null;};$('rescueDone').onclick=()=>{if(!mini)return;const n=rescueResult(s,mini.id,mini.path);if(n){$('rescueDialog').close();mini=null;action(n,T('Afet çözüldü!','Hazard resolved!'));}};$('startAll').onclick=()=>{let n=s;for(const p of PLOTS)if(!n.crops[p.id]&&canProduce(n,p.id))n=startProduction(n,p.id,Date.now())||n;if(n!==s)action(n,T('Üretim başladı.','Production started.'));};$('night').onclick=()=>{night=!night;render();};$('sound').onclick=()=>{sound=!sound;beep();render();};$('lite').onclick=()=>{lite=!lite;render();};$('export').onclick=exportSave;$('import').onchange=e=>{void importSave(e.target.files?.[0]);e.target.value='';};$('zoom').oninput=zoom;$('center').onclick=center;$('collectAll').onclick=()=>action(collectAll(s),T('Hazır ürünler toplandı.','Ready goods collected.'));$('next').onclick=()=>action(advanceMunicipal(s,Date.now()),T('Yeni gün başladı.','A new day has started.'));$('lang').onclick=()=>{lang=lang==='tr'?'en':'tr';render();};$('reset').onclick=()=>{if(sharedMode)return;if(confirm(T('Bu cihazdaki hikâye ilerlemesi silinsin mi?','Delete story progress on this device?'))){cloudControls.unlink();s=newGame();setFirstGuide(true);selected='field';save();render();centerStart();}};render();zoom();centerStart();if(sharedMode){
+$('rescueReset').onclick=()=>{if(mini){mini.path=[mini.board.start];paintRescue();}};$('rescueClose').onclick=()=>{$('rescueDialog').close();mini=null;};$('rescueDone').onclick=()=>{if(!mini)return;const n=rescueResult(s,mini.id,mini.path);if(n){$('rescueDialog').close();mini=null;action(n,T('Afet çözüldü!','Hazard resolved!'));}};$('startAll').onclick=()=>{let n=s;for(const p of PLOTS)if(!n.crops[p.id]&&canProduce(n,p.id))n=startProduction(n,p.id,Date.now())||n;if(n!==s)action(n,T('Üretim başladı.','Production started.'));};$('night').onclick=()=>{night=!night;render();};$('sound').onclick=()=>{sound=!sound;beep();render();};$('lite').onclick=()=>{lite=!lite;render();};$('export').onclick=exportSave;$('import').onchange=e=>{void importSave(e.target.files?.[0]);e.target.value='';};$('zoom').oninput=zoom;$('center').onclick=center;$('collectAll').onclick=()=>action(collectAll(s),T('Hazır ürünler toplandı.','Ready goods collected.'));$('next').onclick=()=>action(advanceMunicipal(s,Date.now()),T('Yeni gün başladı.','A new day has started.'));$('lang').onclick=()=>{lang=lang==='tr'?'en':'tr';render();if(sharedMode)sharedGoals();};$('reset').onclick=()=>{if(sharedMode)return;if(confirm(T('Bu cihazdaki hikâye ilerlemesi silinsin mi?','Delete story progress on this device?'))){cloudControls.unlink();s=newGame();setFirstGuide(true);selected='field';save();render();centerStart();}};render();zoom();centerStart();if(sharedMode){
  $('sharedBanner').hidden=false;$('sharedPlay').inert=true;
  for(const id of ['cloudPanel','weeklyPanel','marketPanel','backup','reset','guideToggle'])$(id).hidden=true;
  $('sharedRefresh').onclick=()=>void sharedRefresh();
